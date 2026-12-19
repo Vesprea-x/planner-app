@@ -2,6 +2,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { App as AntdApp, ConfigProvider } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
+import { HashRouter } from 'react-router-dom'
 import { App } from './App'
 import './styles.css'
 
@@ -30,7 +31,9 @@ createRoot(rootElement).render(
       }}
     >
       <AntdApp>
-        <App />
+        <HashRouter>
+          <App />
+        </HashRouter>
       </AntdApp>
     </ConfigProvider>
   </React.StrictMode>

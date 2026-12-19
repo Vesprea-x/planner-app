@@ -1,0 +1,112 @@
+import { currentMonthKey, todayKey } from '../../shared/date'
+import type { PlannerModuleKey } from '../../shared/presets'
+import { PRESET_MODULES } from '../../shared/presets'
+
+export type NavKey =
+  | 'home'
+  | 'day'
+  | 'week'
+  | 'month'
+  | 'year'
+  | PlannerModuleKey
+  | 'finance'
+  | 'wishes'
+  | 'matrix'
+  | 'settings'
+
+export interface NavItem {
+  key: NavKey
+  label: string
+  glyph: string
+}
+
+const MODULE_GLYPHS: Readonly<Record<PlannerModuleKey, string>> = {
+  books: '读',
+  movies: '影',
+  sports: '动',
+  food: '食',
+  study: '学',
+  travel: '行'
+}
+
+const PLANNER_ITEMS: readonly NavItem[] = [
+  { key: 'home', label: '首页日历', glyph: '历' },
+  { key: 'day', label: '日计划', glyph: '日' },
+  { key: 'week', label: '周计划', glyph: '周' },
+  { key: 'month', label: '月计划', glyph: '月' },
+  { key: 'year', label: '年计划', glyph: '年' }
+]
+
+const MODULE_ITEMS: readonly NavItem[] = PRESET_MODULES.map((module) => ({
+  key: module.key,
+  label: `${module.name}记录`,
+  glyph: MODULE_GLYPHS[module.key]
+}))
+
+const OTHER_ITEMS: readonly NavItem[] = [
+  { key: 'finance', label: '财务记录', glyph: '财' },
+  { key: 'wishes', label: '心愿', glyph: '愿' },
+  { key: 'matrix', label: '月度打卡表', glyph: '表' },
+  { key: 'settings', label: '设置', glyph: '设' }
+]
+
+export const NAV_ITEMS: readonly NavItem[] = [...PLANNER_ITEMS, ...MODULE_ITEMS, ...OTHER_ITEMS]
+
+export function isPlannerModuleKey(value: string): value is PlannerModuleKey {
+  return PRESET_MODULES.some((module) => module.key === value)
+}
+
+export function getNavPath(key: NavKey, now: Date = new Date()): string {
+  switch (key) {
+    case 'home':
+      return '/'
+    case 'day':
+      return `/day/${todayKey(now)}`
+    case 'week':
+      return `/week/${todayKey(now)}`
+    case 'month':
+      return `/month/${currentMonthKey(now)}`
+    case 'year':
+      return `/year/${now.getFullYear()}`
+    case 'finance':
+      return '/finance'
+    case 'wishes':
+      return '/wishes'
+    case 'matrix':
+      return '/matrix'
+    case 'settings':
+      return '/settings'
+    default:
+      return isPlannerModuleKey(key) ? `/modules/${key}` : '/'
+  }
+}
+
+export function getActiveNavKey(pathname: string): NavKey | null {
+  const cleanPath = pathname.replace(/\/+$/, '') || '/'
+  if (cleanPath === '/') {
+    return 'home'
+  }
+
+  const segments = cleanPath.split('/').filter(Boolean)
+  const [root, second] = segments
+
+  switch (root) {
+    case 'day':
+    case 'week':
+    case 'month':
+    case 'year':
+      return root
+    case 'modules':
+      return second && isPlannerModuleKey(second) ? second : null
+    case 'finance':
+      return 'finance'
+    case 'wishes':
+      return 'wishes'
+    case 'matrix':
+      return 'matrix'
+    case 'settings':
+      return 'settings'
+    default:
+      return null
+  }
+}
