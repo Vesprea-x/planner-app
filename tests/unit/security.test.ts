@@ -23,6 +23,7 @@ import type {
   SetManualWishInput,
   UpdateWishInput
 } from '../../src/shared/wishes'
+import type { SetBackupDirectoryInput, SetThemeInput } from '../../src/shared/settings'
 import { getWindowOptions } from '../../src/main/window-options'
 import { WINDOW_SECURITY } from '../../src/shared/security'
 import {
@@ -56,6 +57,7 @@ describe('M0 bridge and window policy', () => {
       'modules',
       'month',
       'rewards',
+      'settings',
       'week',
       'wishes',
       'year'
@@ -101,6 +103,15 @@ describe('M0 bridge and window policy', () => {
       'onChanged'
     ])
     expect(Object.keys(api.matrix)).toEqual(['get'])
+    expect(Object.keys(api.settings)).toEqual([
+      'get',
+      'setTheme',
+      'setBackupDirectory',
+      'runBackup',
+      'getBackupStatus',
+      'exportJson',
+      'exportCsv'
+    ])
     expect((api as unknown as Record<string, unknown>).invoke).toBeUndefined()
     expect((api as unknown as Record<string, unknown>).ipcRenderer).toBeUndefined()
 
@@ -240,6 +251,16 @@ describe('M0 bridge and window policy', () => {
     await api.wishes.setManualAchieved(wishManualInput)
     await api.matrix.get(month)
 
+    const themeInput: SetThemeInput = { base: 'dark', schemeId: 'tri-01' }
+    const backupDirectoryInput: SetBackupDirectoryInput = { directory: 'C:\\planner-backups' }
+    await api.settings.get()
+    await api.settings.setTheme(themeInput)
+    await api.settings.setBackupDirectory(backupDirectoryInput)
+    await api.settings.runBackup()
+    await api.settings.getBackupStatus()
+    await api.settings.exportJson()
+    await api.settings.exportCsv()
+
     expect(calls).toEqual([
       { channel: IPC_CHANNELS.appInfo, args: [] },
       { channel: IPC_CHANNELS.databaseStatus, args: [] },
@@ -294,7 +315,14 @@ describe('M0 bridge and window policy', () => {
       { channel: IPC_CHANNELS.wishesUpdate, args: [wishUpdateInput] },
       { channel: IPC_CHANNELS.wishesDelete, args: [wishDeleteInput] },
       { channel: IPC_CHANNELS.wishesSetManualAchieved, args: [wishManualInput] },
-      { channel: IPC_CHANNELS.matrixGet, args: [month] }
+      { channel: IPC_CHANNELS.matrixGet, args: [month] },
+      { channel: IPC_CHANNELS.settingsGet, args: [] },
+      { channel: IPC_CHANNELS.settingsSetTheme, args: [themeInput] },
+      { channel: IPC_CHANNELS.settingsSetBackupDirectory, args: [backupDirectoryInput] },
+      { channel: IPC_CHANNELS.settingsRunBackup, args: [] },
+      { channel: IPC_CHANNELS.settingsGetBackupStatus, args: [] },
+      { channel: IPC_CHANNELS.settingsExportJson, args: [] },
+      { channel: IPC_CHANNELS.settingsExportCsv, args: [] }
     ])
     expect([...ALLOWED_IPC_CHANNELS].sort()).toEqual(Object.values(IPC_CHANNELS).sort())
 

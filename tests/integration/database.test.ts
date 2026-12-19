@@ -360,8 +360,8 @@ describe('M0 SQLite baseline', () => {
         SETTING_KEYS.seedDefaultsApplied
       ].sort()
     )
-    expect(JSON.parse(settingMap[SETTING_KEYS.seedDefaultsApplied] ?? 'false')).toBe(true)
-    expect(JSON.parse(settingMap[SETTING_KEYS.themeBase] ?? 'null')).toBe('light')
+    expect(settingMap[SETTING_KEYS.seedDefaultsApplied]).toBe('true')
+    expect(settingMap[SETTING_KEYS.themeBase]).toBe('light')
 
     const habitCountAfterSeed = countRows(db, 'habits')
     const moduleCountAfterSeed = countRows(db, 'module_defs')

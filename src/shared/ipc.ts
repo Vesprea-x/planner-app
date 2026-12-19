@@ -55,6 +55,15 @@ import type {
   WishPageData
 } from './wishes'
 import type { MatrixPageData } from './matrix'
+import type {
+  BackupRunResult,
+  BackupStatus,
+  ExportResult,
+  SetBackupDirectoryInput,
+  SetBackupDirectoryResult,
+  SetThemeInput,
+  SettingsData
+} from './settings'
 
 export const IPC_CHANNELS = {
   appInfo: 'planner:app-info',
@@ -101,7 +110,14 @@ export const IPC_CHANNELS = {
   wishesUpdate: 'planner:wishes:update',
   wishesDelete: 'planner:wishes:delete',
   wishesSetManualAchieved: 'planner:wishes:set-manual-achieved',
-  matrixGet: 'planner:matrix:get'
+  matrixGet: 'planner:matrix:get',
+  settingsGet: 'planner:settings:get',
+  settingsSetTheme: 'planner:settings:set-theme',
+  settingsSetBackupDirectory: 'planner:settings:set-backup-directory',
+  settingsRunBackup: 'planner:settings:run-backup',
+  settingsGetBackupStatus: 'planner:settings:get-backup-status',
+  settingsExportJson: 'planner:settings:export-json',
+  settingsExportCsv: 'planner:settings:export-csv'
 } as const
 
 /** Fixed event sent by main when wish achievement state was evaluated. */
@@ -219,5 +235,16 @@ export interface PlannerApi {
   }
   matrix: {
     get: (month: string) => Promise<IpcResult<MatrixPageData>>
+  }
+  settings: {
+    get: () => Promise<IpcResult<SettingsData>>
+    setTheme: (input: SetThemeInput) => Promise<IpcResult<SettingsData>>
+    setBackupDirectory: (
+      input: SetBackupDirectoryInput
+    ) => Promise<IpcResult<SetBackupDirectoryResult>>
+    runBackup: () => Promise<IpcResult<BackupRunResult>>
+    getBackupStatus: () => Promise<IpcResult<BackupStatus>>
+    exportJson: () => Promise<IpcResult<ExportResult>>
+    exportCsv: () => Promise<IpcResult<ExportResult>>
   }
 }

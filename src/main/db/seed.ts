@@ -50,10 +50,10 @@ export function seedDatabase(db: Database.Database): boolean {
 
     const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)')
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
-      insertSetting.run(key, JSON.stringify(value))
+      insertSetting.run(key, value)
     }
 
-    insertSetting.run(SETTING_KEYS.seedDefaultsApplied, JSON.stringify(true))
+    insertSetting.run(SETTING_KEYS.seedDefaultsApplied, 'true')
     return true
   })
 

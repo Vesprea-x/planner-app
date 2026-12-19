@@ -64,6 +64,15 @@ import type {
   WishPageData
 } from '../shared/wishes'
 import type { MatrixPageData } from '../shared/matrix'
+import type {
+  BackupRunResult,
+  BackupStatus,
+  ExportResult,
+  SetBackupDirectoryInput,
+  SetBackupDirectoryResult,
+  SetThemeInput,
+  SettingsData
+} from '../shared/settings'
 
 export type PlannerInvoke = <T>(
   channel: IpcChannel,
@@ -190,6 +199,17 @@ export function createPlannerApi(
     },
     matrix: {
       get: (month: string) => invoke<MatrixPageData>(IPC_CHANNELS.matrixGet, month)
+    },
+    settings: {
+      get: () => invoke<SettingsData>(IPC_CHANNELS.settingsGet),
+      setTheme: (input: SetThemeInput) =>
+        invoke<SettingsData>(IPC_CHANNELS.settingsSetTheme, input),
+      setBackupDirectory: (input: SetBackupDirectoryInput) =>
+        invoke<SetBackupDirectoryResult>(IPC_CHANNELS.settingsSetBackupDirectory, input),
+      runBackup: () => invoke<BackupRunResult>(IPC_CHANNELS.settingsRunBackup),
+      getBackupStatus: () => invoke<BackupStatus>(IPC_CHANNELS.settingsGetBackupStatus),
+      exportJson: () => invoke<ExportResult>(IPC_CHANNELS.settingsExportJson),
+      exportCsv: () => invoke<ExportResult>(IPC_CHANNELS.settingsExportCsv)
     }
   }
 }

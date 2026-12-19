@@ -17,6 +17,7 @@ import {
   type ModuleDefinition
 } from '../../../shared/modules'
 import { notifyModulesChanged } from '../navigation'
+import { PreferencesPanel } from '../components/PreferencesPanel'
 
 const SCOPE_LABELS: Readonly<Record<PlannerScope, string>> = {
   daily: '每日',
@@ -500,6 +501,8 @@ export function SettingsPage() {
               阅读、观影、运动、美食、学习、旅行和财务是内置模块，不能删除。
             </p>
           </section>
+
+          <PreferencesPanel />
         </div>
 
           {moduleEditing && (
@@ -573,7 +576,7 @@ export function SettingsPage() {
         </>
       )}
 
-      <p className="settings-footnote">主题、备份和导出将在后续阶段接入这一页。</p>
+      <p className="settings-footnote">主题、备份和导出只作用于这台电脑上的计划本数据。</p>
     </section>
   )
 }

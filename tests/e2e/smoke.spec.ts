@@ -98,7 +98,8 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
         attachmentsMethods: Object.keys(planner.attachments as object),
         financeMethods: Object.keys(planner.finance as object),
         wishesMethods: Object.keys(planner.wishes as object),
-        matrixMethods: Object.keys(planner.matrix as object)
+        matrixMethods: Object.keys(planner.matrix as object),
+        settingsMethods: Object.keys(planner.settings as object)
       }
     })
 
@@ -117,6 +118,7 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
       'modules',
       'month',
       'rewards',
+      'settings',
       'week',
       'wishes',
       'year'
@@ -162,6 +164,15 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
       'onChanged'
     ])
     expect(exposure.matrixMethods).toEqual(['get'])
+    expect(exposure.settingsMethods).toEqual([
+      'get',
+      'setTheme',
+      'setBackupDirectory',
+      'runBackup',
+      'getBackupStatus',
+      'exportJson',
+      'exportCsv'
+    ])
 
     const screenshotPath = process.env.E_PLANNER_E2E_SCREENSHOT_PATH
     if (screenshotPath) {

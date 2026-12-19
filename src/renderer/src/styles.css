@@ -18,6 +18,18 @@
   font-family: var(--planner-font);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  --planner-primary-rgb: 91, 140, 133;
+  --planner-primary-strong-rgb: 49, 95, 86;
+  --planner-secondary-rgb: 232, 176, 75;
+  --planner-background-rgb: 247, 247, 245;
+  --planner-panel-rgb: 255, 255, 255;
+  --planner-text-rgb: 44, 44, 44;
+  --planner-muted-rgb: 138, 138, 138;
+  --planner-flower-rgb: 232, 106, 106;
+  --planner-danger: #b84a4a;
+  --planner-danger-rgb: 184, 74, 74;
+  --planner-on-primary: #1a1a1a;
+  --planner-shadow-rgb: 54, 83, 76;
 }
 
 * {
@@ -56,7 +68,7 @@ button {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
-  outline: 2px solid rgba(91, 140, 133, 0.65);
+  outline: 2px solid rgba(var(--planner-primary-rgb), 0.65);
   outline-offset: 2px;
 }
 
@@ -80,9 +92,9 @@ select:focus-visible {
   min-height: 100vh;
   padding: 24px;
   background:
-    radial-gradient(circle at 12% 10%, rgba(91, 140, 133, 0.16), transparent 32%),
-    radial-gradient(circle at 88% 6%, rgba(232, 176, 75, 0.18), transparent 28%),
-    linear-gradient(135deg, #f7f7f5 0%, #f1f4f1 100%);
+    radial-gradient(circle at 12% 10%, rgba(var(--planner-primary-rgb), 0.16), transparent 32%),
+    radial-gradient(circle at 88% 6%, rgba(var(--planner-secondary-rgb), 0.18), transparent 28%),
+    linear-gradient(135deg, var(--planner-background) 0%, color-mix(in srgb, var(--planner-background) 95%, var(--planner-muted) 5%) 100%);
 }
 
 .boot-panel {
@@ -90,7 +102,7 @@ select:focus-visible {
   padding: clamp(28px, 4vw, 44px);
   border: 1px solid var(--planner-line);
   border-radius: 26px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--planner-panel-rgb), 0.9);
   box-shadow: var(--planner-shadow);
   text-align: center;
 }
@@ -110,7 +122,7 @@ select:focus-visible {
 
 .boot-title {
   margin: 0;
-  color: #274842;
+  color: var(--planner-text);
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -122,7 +134,7 @@ select:focus-visible {
   justify-content: center;
   gap: 10px;
   margin-top: 22px;
-  color: #71827e;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 13px;
 }
 
@@ -139,7 +151,7 @@ select:focus-visible {
   padding: 8px 18px;
   border: 1px solid var(--planner-line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--planner-panel);
   color: var(--planner-primary-strong);
   cursor: pointer;
   font-size: 12px;
@@ -165,8 +177,8 @@ select:focus-visible {
   overflow: hidden;
   border-right: 1px solid var(--planner-line);
   background:
-    linear-gradient(180deg, rgba(253, 254, 252, 0.98), rgba(247, 250, 247, 0.94));
-  box-shadow: 8px 0 34px rgba(62, 91, 85, 0.04);
+    linear-gradient(180deg, rgba(var(--planner-panel-rgb), 0.98), rgba(var(--planner-background-rgb), 0.94));
+  box-shadow: 8px 0 34px rgba(var(--planner-shadow-rgb), 0.04);
 }
 
 .app-sider .ant-layout-sider-children {
@@ -207,7 +219,7 @@ select:focus-visible {
 .brand-title {
   margin: 0;
   overflow: hidden;
-  color: #274842;
+  color: var(--planner-text);
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -219,7 +231,7 @@ select:focus-visible {
 .brand-subtitle {
   display: block;
   margin-top: 4px;
-  color: #8d9d98;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   letter-spacing: 0.24em;
 }
@@ -230,7 +242,7 @@ select:focus-visible {
   overflow-y: auto;
   padding: 2px 0;
   scrollbar-width: thin;
-  scrollbar-color: rgba(91, 140, 133, 0.22) transparent;
+  scrollbar-color: rgba(var(--planner-primary-rgb), 0.22) transparent;
 }
 
 .nav-region::-webkit-scrollbar {
@@ -239,14 +251,14 @@ select:focus-visible {
 
 .nav-region::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(91, 140, 133, 0.22);
+  background: rgba(var(--planner-primary-rgb), 0.22);
 }
 
 .nav-menu.ant-menu {
   width: 100%;
   border-inline-end: 0 !important;
   background: transparent !important;
-  color: #526a64;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 13px;
 }
 
@@ -269,13 +281,13 @@ select:focus-visible {
 }
 
 .nav-menu.ant-menu .ant-menu-item:hover {
-  background: rgba(91, 140, 133, 0.075) !important;
+  background: rgba(var(--planner-primary-rgb), 0.075) !important;
   color: var(--planner-primary-strong);
 }
 
 .nav-menu.ant-menu .ant-menu-item-selected {
-  background: rgba(91, 140, 133, 0.13) !important;
-  color: #2d5b52;
+  background: rgba(var(--planner-primary-rgb), 0.13) !important;
+  color: var(--planner-text);
   font-weight: 600;
 }
 
@@ -299,8 +311,8 @@ select:focus-visible {
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  background: rgba(91, 140, 133, 0.08);
-  color: #4f7a72;
+  background: rgba(var(--planner-primary-rgb), 0.08);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0;
@@ -309,7 +321,7 @@ select:focus-visible {
 
 .nav-menu.ant-menu .ant-menu-item-selected .nav-glyph {
   background: var(--planner-primary);
-  color: #fff;
+  color: var(--planner-on-primary);
 }
 
 .sidebar-status {
@@ -317,16 +329,16 @@ select:focus-visible {
   flex-direction: column;
   gap: 6px;
   padding: 10px 11px;
-  border: 1px solid rgba(91, 140, 133, 0.11);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.11);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(var(--planner-panel-rgb), 0.7);
 }
 
 .status-heading {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #617873;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -337,13 +349,13 @@ select:focus-visible {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #64a092;
-  box-shadow: 0 0 0 3px rgba(100, 160, 146, 0.12);
+  background: var(--planner-primary);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.12);
 }
 
 .status-version {
   margin-left: auto;
-  color: #9aa8a4;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-family: var(--planner-mono);
   font-size: 10px;
   font-weight: 400;
@@ -354,12 +366,12 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: #8a9a95;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
 .status-row strong {
-  color: #47675f;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-family: var(--planner-mono);
   font-size: 11px;
   font-weight: 600;
@@ -370,8 +382,8 @@ select:focus-visible {
   max-width: 100%;
   padding: 5px 7px;
   border-radius: 7px;
-  background: rgba(91, 140, 133, 0.06);
-  color: #758781;
+  background: rgba(var(--planner-primary-rgb), 0.06);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-family: var(--planner-mono);
   font-size: 10px;
   line-height: 1.55;
@@ -391,8 +403,8 @@ select:focus-visible {
   padding: 0 10px;
   border: 1px solid var(--planner-line);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.55);
-  color: #617873;
+  background: rgba(var(--planner-panel-rgb), 0.55);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   cursor: pointer;
   font-size: 11px;
   letter-spacing: 0.02em;
@@ -403,7 +415,7 @@ select:focus-visible {
 }
 
 .nav-toggle:hover {
-  border-color: rgba(91, 140, 133, 0.26);
+  border-color: rgba(var(--planner-primary-rgb), 0.26);
   background: var(--planner-primary-soft);
   color: var(--planner-primary-strong);
 }
@@ -419,11 +431,11 @@ select:focus-visible {
   overflow-y: auto;
   padding: clamp(20px, 2.8vw, 40px);
   background:
-    radial-gradient(circle at 92% 0%, rgba(232, 176, 75, 0.11), transparent 27%),
-    radial-gradient(circle at 10% 88%, rgba(91, 140, 133, 0.08), transparent 30%),
+    radial-gradient(circle at 92% 0%, rgba(var(--planner-secondary-rgb), 0.11), transparent 27%),
+    radial-gradient(circle at 10% 88%, rgba(var(--planner-primary-rgb), 0.08), transparent 30%),
     var(--planner-background);
   scrollbar-width: thin;
-  scrollbar-color: rgba(91, 140, 133, 0.25) transparent;
+  scrollbar-color: rgba(var(--planner-primary-rgb), 0.25) transparent;
 }
 
 .app-content::-webkit-scrollbar {
@@ -433,7 +445,7 @@ select:focus-visible {
 .app-content::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: rgba(91, 140, 133, 0.25);
+  background: rgba(var(--planner-primary-rgb), 0.25);
   background-clip: padding-box;
 }
 
@@ -462,7 +474,7 @@ select:focus-visible {
 
 .page-kicker {
   margin: 0 0 8px;
-  color: #6c9189;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -470,7 +482,7 @@ select:focus-visible {
 
 .page-title {
   margin: 0;
-  color: #274842;
+  color: var(--planner-text);
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -479,7 +491,7 @@ select:focus-visible {
 
 .page-lead {
   margin: 8px 0 0;
-  color: #879894;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -498,10 +510,10 @@ select:focus-visible {
 
 .calendar-panel {
   padding: clamp(16px, 2.4vw, 28px);
-  border: 1px solid rgba(91, 140, 133, 0.12);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.12);
   border-radius: 26px;
   background:
-    linear-gradient(148deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.83));
+    linear-gradient(148deg, rgba(var(--planner-panel-rgb), 0.96), rgba(var(--planner-panel-rgb), 0.83));
   box-shadow: var(--planner-shadow);
 }
 
@@ -522,9 +534,9 @@ select:focus-visible {
   padding: 0 14px;
   border: 1px solid var(--planner-line);
   border-radius: 999px;
-  background: #fff;
-  color: #4c6962;
-  box-shadow: 0 5px 16px rgba(62, 91, 85, 0.055);
+  background: var(--planner-panel);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
+  box-shadow: 0 5px 16px rgba(var(--planner-shadow-rgb), 0.055);
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
@@ -536,7 +548,7 @@ select:focus-visible {
 }
 
 .calendar-nav-button:hover:not(:disabled) {
-  border-color: rgba(91, 140, 133, 0.28);
+  border-color: rgba(var(--planner-primary-rgb), 0.28);
   background: var(--planner-primary-soft);
   color: var(--planner-primary-strong);
   transform: translateY(-1px);
@@ -564,7 +576,7 @@ select:focus-visible {
   gap: 2px;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(91, 140, 133, 0.06);
+  background: rgba(var(--planner-primary-rgb), 0.06);
 }
 
 .calendar-title-link {
@@ -573,7 +585,7 @@ select:focus-visible {
   gap: 2px;
   padding: 6px 9px;
   border-radius: 999px;
-  color: #274842;
+  color: var(--planner-text);
   font-size: 20px;
   font-weight: 700;
   line-height: 1.1;
@@ -584,13 +596,13 @@ select:focus-visible {
 }
 
 .calendar-title-link small {
-  color: #788b86;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
   font-weight: 500;
 }
 
 .calendar-title-link:hover {
-  background: #fff;
+  background: var(--planner-panel);
   color: var(--planner-primary-strong);
 }
 
@@ -603,7 +615,7 @@ select:focus-visible {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #6e8882;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   cursor: pointer;
   font-size: 16px;
   line-height: 1;
@@ -613,7 +625,7 @@ select:focus-visible {
 }
 
 .calendar-picker-trigger:hover {
-  background: #fff;
+  background: var(--planner-panel);
   color: var(--planner-primary-strong);
 }
 
@@ -631,7 +643,7 @@ select:focus-visible {
 }
 
 .calendar-weekday-cells span {
-  color: #98a59f;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.09em;
@@ -641,7 +653,7 @@ select:focus-visible {
 .calendar-weekday-jump {
   display: grid;
   place-items: center;
-  color: #a4aea9;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   letter-spacing: 0.08em;
 }
@@ -675,8 +687,8 @@ select:focus-visible {
   min-height: clamp(58px, 7.6vh, 88px);
   border: 1px solid transparent;
   border-radius: 16px;
-  background: rgba(249, 251, 248, 0.72);
-  color: #3c5851;
+  background: rgba(var(--planner-background-rgb), 0.72);
+  color: var(--planner-text);
   text-decoration: none;
   transition:
     background 160ms ease,
@@ -686,20 +698,20 @@ select:focus-visible {
 }
 
 .calendar-day:hover {
-  border-color: rgba(91, 140, 133, 0.2);
+  border-color: rgba(var(--planner-primary-rgb), 0.2);
   background: var(--planner-primary-soft);
-  box-shadow: 0 8px 22px rgba(62, 91, 85, 0.06);
+  box-shadow: 0 8px 22px rgba(var(--planner-shadow-rgb), 0.06);
   transform: translateY(-1px);
 }
 
 .calendar-day.is-outside {
-  background: rgba(247, 248, 246, 0.28);
-  color: #bac5c1;
+  background: rgba(var(--planner-background-rgb), 0.28);
+  color: var(--planner-panel);
 }
 
 .calendar-day.is-today {
-  border-color: rgba(91, 140, 133, 0.32);
-  background: rgba(91, 140, 133, 0.075);
+  border-color: rgba(var(--planner-primary-rgb), 0.32);
+  background: rgba(var(--planner-primary-rgb), 0.075);
 }
 
 .calendar-day-number {
@@ -715,18 +727,18 @@ select:focus-visible {
 
 .calendar-day.is-today .calendar-day-number {
   background: var(--planner-primary);
-  color: #fff;
-  box-shadow: 0 6px 15px rgba(91, 140, 133, 0.28);
+  color: var(--planner-on-primary);
+  box-shadow: 0 6px 15px rgba(var(--planner-primary-rgb), 0.28);
 }
 
 .calendar-week-link {
   display: grid;
   place-items: center;
   min-height: clamp(58px, 7.6vh, 88px);
-  border: 1px solid rgba(232, 176, 75, 0.22);
+  border: 1px solid rgba(var(--planner-secondary-rgb), 0.22);
   border-radius: 16px;
-  background: rgba(232, 176, 75, 0.09);
-  color: #927025;
+  background: rgba(var(--planner-secondary-rgb), 0.09);
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -738,15 +750,15 @@ select:focus-visible {
 }
 
 .calendar-week-link:hover {
-  border-color: rgba(232, 176, 75, 0.4);
-  background: rgba(232, 176, 75, 0.17);
+  border-color: rgba(var(--planner-secondary-rgb), 0.4);
+  background: rgba(var(--planner-secondary-rgb), 0.17);
   transform: translateY(-1px);
 }
 
 .calendar-picker-popover .ant-popover-inner {
   padding: 14px;
   border-radius: 16px;
-  box-shadow: 0 16px 40px rgba(47, 74, 68, 0.16);
+  box-shadow: 0 16px 40px rgba(var(--planner-shadow-rgb), 0.16);
 }
 
 .calendar-picker {
@@ -760,7 +772,7 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #6e837e;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -772,8 +784,8 @@ select:focus-visible {
   padding: 0 10px;
   border: 1px solid var(--planner-line);
   border-radius: 10px;
-  background: #fff;
-  color: #35544d;
+  background: var(--planner-panel);
+  color: var(--planner-text);
   cursor: pointer;
   font-size: 13px;
 }
@@ -783,10 +795,10 @@ select:focus-visible {
 .placeholder-panel {
   margin-top: 8px;
   padding: clamp(26px, 4vw, 48px);
-  border: 1px solid rgba(91, 140, 133, 0.12);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.12);
   border-radius: 26px;
   background:
-    linear-gradient(148deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.82));
+    linear-gradient(148deg, rgba(var(--planner-panel-rgb), 0.95), rgba(var(--planner-panel-rgb), 0.82));
   box-shadow: var(--planner-shadow);
   text-align: center;
 }
@@ -802,12 +814,12 @@ select:focus-visible {
   color: var(--planner-primary-strong);
   font-size: 30px;
   font-weight: 700;
-  box-shadow: inset 0 0 0 1px rgba(91, 140, 133, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(var(--planner-primary-rgb), 0.1);
 }
 
 .placeholder-title {
   margin: 0;
-  color: #304e47;
+  color: var(--planner-text);
   font-size: 18px;
   font-weight: 650;
   letter-spacing: 0.01em;
@@ -816,7 +828,7 @@ select:focus-visible {
 .placeholder-copy {
   max-width: 640px;
   margin: 12px auto 0;
-  color: #788b86;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 13px;
   line-height: 1.9;
 }
@@ -835,19 +847,19 @@ select:focus-visible {
   padding: 10px 14px;
   border: 1px solid var(--planner-line);
   border-radius: 12px;
-  background: rgba(247, 250, 247, 0.72);
+  background: rgba(var(--planner-background-rgb), 0.72);
   text-align: left;
 }
 
 .placeholder-fact dt {
   margin-bottom: 5px;
-  color: #93a39e;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
 .placeholder-fact dd {
   margin: 0;
-  color: #3d5d55;
+  color: var(--planner-text);
   font-family: var(--planner-mono);
   font-size: 12px;
   font-weight: 600;
@@ -862,7 +874,7 @@ select:focus-visible {
   padding: 8px 16px;
   border: 1px solid var(--planner-line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--planner-panel);
   color: var(--planner-primary-strong);
   font-size: 12px;
   font-weight: 600;
@@ -873,7 +885,7 @@ select:focus-visible {
 }
 
 .placeholder-back:hover {
-  border-color: rgba(91, 140, 133, 0.26);
+  border-color: rgba(var(--planner-primary-rgb), 0.26);
   background: var(--planner-primary-soft);
 }
 
@@ -977,11 +989,11 @@ select:focus-visible {
   align-items: center;
   font-size: 18px;
   line-height: 1;
-  filter: drop-shadow(0 3px 4px rgba(232, 106, 106, 0.22));
+  filter: drop-shadow(0 3px 4px rgba(var(--planner-flower-rgb), 0.22));
 }
 
 .daily-progress {
-  color: #8b9d98;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
@@ -995,9 +1007,9 @@ select:focus-visible {
 
 .daily-retry-button {
   padding: 6px 12px;
-  border: 1px solid rgba(91, 140, 133, 0.25);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.25);
   border-radius: 999px;
-  background: #fff;
+  background: var(--planner-panel);
   color: var(--planner-primary-strong);
   font-size: 12px;
   cursor: pointer;
@@ -1015,8 +1027,8 @@ select:focus-visible {
   min-height: 420px;
   border: 1px solid var(--planner-line);
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.55);
-  color: #839590;
+  background: rgba(var(--planner-panel-rgb), 0.55);
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 13px;
 }
 
@@ -1045,9 +1057,9 @@ select:focus-visible {
 .daily-panel {
   min-width: 0;
   padding: 16px;
-  border: 1px solid rgba(91, 140, 133, 0.12);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.12);
   border-radius: 24px;
-  background: linear-gradient(148deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.84));
+  background: linear-gradient(148deg, rgba(var(--planner-panel-rgb), 0.96), rgba(var(--planner-panel-rgb), 0.84));
   box-shadow: var(--planner-shadow);
 }
 
@@ -1078,7 +1090,7 @@ select:focus-visible {
 
 .panel-kicker {
   margin: 0 0 5px;
-  color: #6c9189;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -1086,7 +1098,7 @@ select:focus-visible {
 
 .panel-heading h3 {
   margin: 0;
-  color: #2e4d47;
+  color: var(--planner-text);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
@@ -1094,7 +1106,7 @@ select:focus-visible {
 
 .panel-hint {
   padding-top: 2px;
-  color: #97a5a1;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   white-space: nowrap;
 }
@@ -1109,7 +1121,7 @@ select:focus-visible {
 
 .mini-calendar-month {
   margin: 0;
-  color: #2e4d47;
+  color: var(--planner-text);
   font-size: 14px;
   font-weight: 700;
 }
@@ -1133,7 +1145,7 @@ select:focus-visible {
 
 .mini-calendar-weekdays {
   margin-bottom: 3px;
-  color: #a0aaa7;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 9.5px;
 }
 
@@ -1149,20 +1161,20 @@ select:focus-visible {
   height: 23px;
   margin: 0 auto;
   border-radius: 50%;
-  color: #55665f;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 10.5px;
   line-height: 1;
 }
 
 .mini-calendar-day.is-outside {
-  color: #c2c9c6;
+  color: var(--planner-panel);
 }
 
 .mini-calendar-day.is-selected {
   background: var(--planner-primary);
-  color: #fff;
+  color: var(--planner-on-primary);
   font-weight: 700;
-  box-shadow: 0 5px 12px rgba(49, 95, 86, 0.28);
+  box-shadow: 0 5px 12px rgba(var(--planner-primary-strong-rgb), 0.28);
 }
 
 .daily-status-group + .daily-status-group {
@@ -1174,7 +1186,7 @@ select:focus-visible {
   align-items: center;
   gap: 6px;
   margin-bottom: 6px;
-  color: #546c66;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
 }
@@ -1199,10 +1211,10 @@ select:focus-visible {
   min-width: 0;
   min-height: 50px;
   padding: 4px 1px;
-  border: 1px solid rgba(91, 140, 133, 0.13);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.13);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.75);
-  color: #5c706a;
+  background: rgba(var(--planner-panel-rgb), 0.75);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 9px;
   line-height: 1.12;
   text-align: center;
@@ -1224,15 +1236,15 @@ select:focus-visible {
 }
 
 .daily-status-option:hover:not(:disabled) {
-  border-color: rgba(91, 140, 133, 0.3);
+  border-color: rgba(var(--planner-primary-rgb), 0.3);
   background: var(--planner-primary-soft);
 }
 
 .daily-status-option.is-selected {
   border-color: var(--planner-primary);
-  background: linear-gradient(150deg, #5b8c85, #47756d);
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(49, 95, 86, 0.22);
+  background: linear-gradient(150deg, var(--planner-primary), color-mix(in srgb, var(--planner-primary) 78%, var(--planner-panel)));
+  color: var(--planner-on-primary);
+  box-shadow: 0 8px 18px rgba(var(--planner-primary-strong-rgb), 0.22);
 }
 
 .daily-status-option.is-selected .daily-status-option-icon {
@@ -1258,7 +1270,7 @@ select:focus-visible {
 }
 
 .timeline-hour {
-  color: #93a29d;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-family: var(--planner-mono);
   font-size: 10px;
   letter-spacing: -0.02em;
@@ -1272,8 +1284,8 @@ select:focus-visible {
   border: 1px solid transparent;
   border-radius: 8px;
   outline: none;
-  background: rgba(247, 247, 245, 0.65);
-  color: #40514c;
+  background: rgba(var(--planner-background-rgb), 0.65);
+  color: var(--planner-text);
   font-size: 11px;
   transition:
     background 140ms ease,
@@ -1282,13 +1294,13 @@ select:focus-visible {
 }
 
 .timeline-input::placeholder {
-  color: #bcc6c3;
+  color: var(--planner-panel);
 }
 
 .timeline-input:focus {
-  border-color: rgba(91, 140, 133, 0.4);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+  border-color: rgba(var(--planner-primary-rgb), 0.4);
+  background: var(--planner-panel);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.08);
 }
 
 .timeline-input:disabled {
@@ -1309,7 +1321,7 @@ select:focus-visible {
   gap: 5px;
   min-height: 42px;
   padding: 3px 0;
-  border-bottom: 1px dashed rgba(91, 140, 133, 0.13);
+  border-bottom: 1px dashed rgba(var(--planner-primary-rgb), 0.13);
 }
 
 .daily-habit-row:last-child {
@@ -1343,7 +1355,7 @@ select:focus-visible {
 
 .habit-name {
   overflow-wrap: anywhere;
-  color: #35534c;
+  color: var(--planner-text);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
@@ -1354,7 +1366,7 @@ select:focus-visible {
 }
 
 .daily-habit-row.is-rest .habit-name {
-  color: #8a9b96;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
 }
 
 .habit-icon-button {
@@ -1367,7 +1379,7 @@ select:focus-visible {
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
-  color: #a3b1ad;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
@@ -1388,9 +1400,9 @@ select:focus-visible {
 }
 
 .habit-rest-button {
-  border-color: rgba(91, 140, 133, 0.15);
+  border-color: rgba(var(--planner-primary-rgb), 0.15);
   border-radius: 999px;
-  color: #7b908a;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
   font-weight: 700;
 }
@@ -1398,7 +1410,7 @@ select:focus-visible {
 .habit-rest-button.is-active {
   border-color: var(--planner-primary);
   background: var(--planner-primary);
-  color: #fff;
+  color: var(--planner-on-primary);
 }
 
 .habit-flower {
@@ -1406,7 +1418,7 @@ select:focus-visible {
   margin-left: 1px;
   font-size: 14px;
   line-height: 1;
-  filter: drop-shadow(0 2px 2px rgba(232, 106, 106, 0.25));
+  filter: drop-shadow(0 2px 2px rgba(var(--planner-flower-rgb), 0.25));
 }
 
 .habit-icon-button:disabled,
@@ -1420,13 +1432,13 @@ select:focus-visible {
   flex-direction: column;
   gap: 0;
   padding-top: 4px;
-  color: #93a29e;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 12px;
 }
 
 .daily-empty-notebook > span {
   height: 27px;
-  border-bottom: 1px solid rgba(91, 140, 133, 0.12);
+  border-bottom: 1px solid rgba(var(--planner-primary-rgb), 0.12);
 }
 
 .daily-empty-notebook p {
@@ -1439,7 +1451,7 @@ select:focus-visible {
   min-height: 150px;
   padding: 12px 14px;
   resize: none;
-  border: 1px solid rgba(91, 140, 133, 0.16);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.16);
   border-radius: 16px;
   outline: none;
   background:
@@ -1447,11 +1459,11 @@ select:focus-visible {
       to bottom,
       transparent 0,
       transparent 27px,
-      rgba(91, 140, 133, 0.1) 27px,
-      rgba(91, 140, 133, 0.1) 28px
+      rgba(var(--planner-primary-rgb), 0.1) 27px,
+      rgba(var(--planner-primary-rgb), 0.1) 28px
     ),
-    rgba(255, 255, 255, 0.72);
-  color: #40514c;
+    rgba(var(--planner-panel-rgb), 0.72);
+  color: var(--planner-text);
   font: inherit;
   font-size: 13px;
   line-height: 28px;
@@ -1462,25 +1474,25 @@ select:focus-visible {
 }
 
 .daily-notes-input::placeholder {
-  color: #bcc6c3;
+  color: var(--planner-panel);
 }
 
 .daily-notes-input:focus {
-  border-color: rgba(91, 140, 133, 0.4);
-  background-color: #fff;
-  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+  border-color: rgba(var(--planner-primary-rgb), 0.4);
+  background-color: var(--planner-panel);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.08);
 }
 
 .save-status {
   padding-top: 1px;
-  color: #97a5a1;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   white-space: nowrap;
 }
 
 .save-status.is-pending,
 .save-status.is-saving {
-  color: #b0894a;
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
 }
 
 .save-status.is-saved {
@@ -1488,7 +1500,7 @@ select:focus-visible {
 }
 
 .save-status.is-error {
-  color: #c45454;
+  color: var(--planner-danger);
   font-weight: 600;
 }
 
@@ -1553,7 +1565,7 @@ select:focus-visible {
   padding: 0 14px;
   border: 1px solid var(--planner-line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(var(--planner-panel-rgb), 0.72);
   color: var(--planner-primary-strong);
   font-size: 12px;
   font-weight: 600;
@@ -1564,7 +1576,7 @@ select:focus-visible {
 }
 
 .period-back:hover {
-  border-color: rgba(91, 140, 133, 0.3);
+  border-color: rgba(var(--planner-primary-rgb), 0.3);
   background: var(--planner-primary-soft);
 }
 
@@ -1583,17 +1595,17 @@ select:focus-visible {
   padding: 6px 12px;
   border: 1px solid var(--planner-line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.64);
+  background: rgba(var(--planner-panel-rgb), 0.64);
 }
 
 .period-facts dt {
-  color: #8b9c98;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
 .period-facts dd {
   margin: 0;
-  color: #35544d;
+  color: var(--planner-text);
   font-size: 12px;
   font-weight: 600;
 }
@@ -1601,10 +1613,10 @@ select:focus-visible {
 .period-panel {
   min-width: 0;
   padding: clamp(16px, 2vw, 24px);
-  border: 1px solid rgba(91, 140, 133, 0.12);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.12);
   border-radius: 24px;
   background:
-    linear-gradient(148deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.82));
+    linear-gradient(148deg, rgba(var(--planner-panel-rgb), 0.96), rgba(var(--planner-panel-rgb), 0.82));
   box-shadow: var(--planner-shadow);
 }
 
@@ -1618,7 +1630,7 @@ select:focus-visible {
 
 .period-panel-heading h3 {
   margin: 0;
-  color: #2f4c45;
+  color: var(--planner-text);
   font-size: 16px;
   font-weight: 700;
   line-height: 1.4;
@@ -1626,7 +1638,7 @@ select:focus-visible {
 
 .period-panel-kicker {
   margin: 0 0 5px;
-  color: #7c9891;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -1642,7 +1654,7 @@ select:focus-visible {
 }
 
 .period-help {
-  color: #9aa9a5;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   line-height: 1.5;
   text-align: right;
@@ -1654,7 +1666,7 @@ select:focus-visible {
   justify-content: center;
   min-height: 32px;
   padding: 0 14px;
-  border: 1px solid rgba(91, 140, 133, 0.3);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.3);
   border-radius: 999px;
   background: var(--planner-primary-soft);
   color: var(--planner-primary-strong);
@@ -1668,8 +1680,8 @@ select:focus-visible {
 }
 
 .period-action-button:hover:not(:disabled) {
-  border-color: rgba(91, 140, 133, 0.46);
-  background: rgba(91, 140, 133, 0.16);
+  border-color: rgba(var(--planner-primary-rgb), 0.46);
+  background: rgba(var(--planner-primary-rgb), 0.16);
   transform: translateY(-1px);
 }
 
@@ -1680,7 +1692,7 @@ select:focus-visible {
 
 .period-subtle {
   margin: 12px 0 0;
-  color: #93a39f;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
   line-height: 1.7;
 }
@@ -1695,7 +1707,7 @@ select:focus-visible {
 
 .period-loading-panel {
   align-items: center;
-  color: #73867f;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 12px;
 }
 
@@ -1715,14 +1727,14 @@ select:focus-visible {
 
 .period-habit {
   padding: 11px 12px;
-  border: 1px solid rgba(91, 140, 133, 0.1);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.1);
   border-radius: 14px;
-  background: rgba(248, 251, 248, 0.74);
+  background: rgba(var(--planner-background-rgb), 0.74);
 }
 
 .period-habit.is-full {
-  border-color: rgba(232, 176, 75, 0.24);
-  background: rgba(255, 251, 242, 0.72);
+  border-color: rgba(var(--planner-secondary-rgb), 0.24);
+  background: rgba(var(--planner-background-rgb), 0.72);
 }
 
 .period-habit-title-row {
@@ -1734,7 +1746,7 @@ select:focus-visible {
 
 .period-habit-title-row h4 {
   margin: 0;
-  color: #35544d;
+  color: var(--planner-text);
   font-size: 13px;
   font-weight: 700;
 }
@@ -1752,20 +1764,20 @@ select:focus-visible {
 
 .period-todo-label {
   margin: 5px 0 0;
-  color: #456861;
+  color: var(--planner-text);
   font-size: 12px;
   font-weight: 600;
 }
 
 .period-habit-meta {
   margin: 4px 0 0;
-  color: #718680;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
 }
 
 .period-habit-subtle {
   margin: 3px 0 0;
-  color: #a0aeaa;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
 }
 
@@ -1780,10 +1792,10 @@ select:focus-visible {
   gap: 7px;
   margin: 0;
   padding: 9px 11px;
-  border: 1px solid rgba(232, 176, 75, 0.18);
+  border: 1px solid rgba(var(--planner-secondary-rgb), 0.18);
   border-radius: 12px;
   background: var(--planner-secondary-soft);
-  color: #806425;
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
   font-size: 11px;
   line-height: 1.6;
 }
@@ -1792,13 +1804,13 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   padding-top: 2px;
-  color: #93a29e;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
 .period-empty-notebook > span {
   height: 26px;
-  border-bottom: 1px solid rgba(91, 140, 133, 0.12);
+  border-bottom: 1px solid rgba(var(--planner-primary-rgb), 0.12);
 }
 
 .period-empty-notebook p {
@@ -1813,7 +1825,7 @@ select:focus-visible {
   padding: 12px 14px;
   flex: 1 1 auto;
   resize: vertical;
-  border: 1px solid rgba(91, 140, 133, 0.16);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.16);
   border-radius: 16px;
   outline: none;
   background:
@@ -1821,11 +1833,11 @@ select:focus-visible {
       to bottom,
       transparent 0,
       transparent 27px,
-      rgba(91, 140, 133, 0.1) 27px,
-      rgba(91, 140, 133, 0.1) 28px
+      rgba(var(--planner-primary-rgb), 0.1) 27px,
+      rgba(var(--planner-primary-rgb), 0.1) 28px
     ),
-    rgba(255, 255, 255, 0.72);
-  color: #40514c;
+    rgba(var(--planner-panel-rgb), 0.72);
+  color: var(--planner-text);
   font: inherit;
   font-size: 13px;
   line-height: 28px;
@@ -1836,13 +1848,13 @@ select:focus-visible {
 }
 
 .period-note-input::placeholder {
-  color: #bcc6c3;
+  color: var(--planner-panel);
 }
 
 .period-note-input:focus {
-  border-color: rgba(91, 140, 133, 0.4);
-  background-color: #fff;
-  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+  border-color: rgba(var(--planner-primary-rgb), 0.4);
+  background-color: var(--planner-panel);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.08);
 }
 
 .period-page input,
@@ -1872,7 +1884,7 @@ select:focus-visible {
 
 .week-table th {
   padding: 2px 2px 0;
-  color: #6c817b;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
   text-align: left;
@@ -1889,7 +1901,7 @@ select:focus-visible {
 .week-table-date {
   display: block;
   margin-top: 3px;
-  color: #9aa8a4;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   font-weight: 400;
 }
@@ -1909,11 +1921,11 @@ select:focus-visible {
   width: 100%;
   min-height: 76px;
   padding: 10px 11px;
-  border: 1px solid rgba(91, 140, 133, 0.14);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.14);
   border-radius: 14px;
   outline: none;
-  background: rgba(249, 251, 248, 0.82);
-  color: #40514c;
+  background: rgba(var(--planner-background-rgb), 0.82);
+  color: var(--planner-text);
   font-size: 12px;
   line-height: 1.6;
   transition:
@@ -1923,13 +1935,13 @@ select:focus-visible {
 }
 
 .week-plan-input::placeholder {
-  color: #b8c3c0;
+  color: var(--planner-panel);
 }
 
 .week-plan-input:focus {
-  border-color: rgba(91, 140, 133, 0.4);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+  border-color: rgba(var(--planner-primary-rgb), 0.4);
+  background: var(--planner-panel);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.08);
 }
 
 .week-plan-cell .save-status {
@@ -1967,7 +1979,7 @@ select:focus-visible {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 7px;
-  color: #93a39f;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   text-align: center;
 }
@@ -1988,8 +2000,8 @@ select:focus-visible {
   min-height: 56px;
   border: 1px solid transparent;
   border-radius: 13px;
-  background: rgba(249, 251, 248, 0.72);
-  color: #3c5851;
+  background: rgba(var(--planner-background-rgb), 0.72);
+  color: var(--planner-text);
   text-decoration: none;
   transition:
     background 150ms ease,
@@ -1998,19 +2010,19 @@ select:focus-visible {
 }
 
 .month-day:hover {
-  border-color: rgba(91, 140, 133, 0.2);
+  border-color: rgba(var(--planner-primary-rgb), 0.2);
   background: var(--planner-primary-soft);
   transform: translateY(-1px);
 }
 
 .month-day.is-outside {
-  background: rgba(247, 248, 246, 0.28);
-  color: #bac5c1;
+  background: rgba(var(--planner-background-rgb), 0.28);
+  color: var(--planner-panel);
 }
 
 .month-day.has-flower {
-  border-color: rgba(232, 176, 75, 0.2);
-  background: rgba(255, 251, 242, 0.72);
+  border-color: rgba(var(--planner-secondary-rgb), 0.2);
+  background: rgba(var(--planner-background-rgb), 0.72);
 }
 
 .month-day-number {
@@ -2062,10 +2074,10 @@ select:focus-visible {
   gap: 4px;
   min-height: 46px;
   padding: 7px 10px;
-  border: 1px solid rgba(91, 140, 133, 0.12);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.12);
   border-radius: 13px;
-  background: rgba(249, 251, 248, 0.72);
-  color: #3c5851;
+  background: rgba(var(--planner-background-rgb), 0.72);
+  color: var(--planner-text);
   text-decoration: none;
   transition:
     background 150ms ease,
@@ -2074,14 +2086,14 @@ select:focus-visible {
 }
 
 .year-month-card:hover {
-  border-color: rgba(91, 140, 133, 0.28);
+  border-color: rgba(var(--planner-primary-rgb), 0.28);
   background: var(--planner-primary-soft);
   transform: translateY(-1px);
 }
 
 .year-month-card.has-flower {
-  border-color: rgba(232, 176, 75, 0.22);
-  background: rgba(255, 251, 242, 0.72);
+  border-color: rgba(var(--planner-secondary-rgb), 0.22);
+  background: rgba(var(--planner-background-rgb), 0.72);
 }
 
 .year-month-number {
@@ -2119,7 +2131,7 @@ select:focus-visible {
 }
 
 .year-goal-index {
-  color: #a2afab;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-family: var(--planner-mono);
   font-size: 10px;
 }
@@ -2128,18 +2140,18 @@ select:focus-visible {
   width: 100%;
   min-height: 34px;
   padding: 5px 10px;
-  border: 1px solid rgba(91, 140, 133, 0.14);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.14);
   border-radius: 10px;
   outline: none;
-  background: rgba(249, 251, 248, 0.82);
-  color: #40514c;
+  background: rgba(var(--planner-background-rgb), 0.82);
+  color: var(--planner-text);
   font-size: 12px;
 }
 
 .year-goal-input:focus {
-  border-color: rgba(91, 140, 133, 0.4);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+  border-color: rgba(var(--planner-primary-rgb), 0.4);
+  background: var(--planner-panel);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.08);
 }
 
 .year-goal-remove {
@@ -2147,17 +2159,17 @@ select:focus-visible {
   place-items: center;
   width: 26px;
   height: 26px;
-  border: 1px solid rgba(196, 84, 84, 0.18);
+  border: 1px solid rgba(var(--planner-danger-rgb), 0.18);
   border-radius: 50%;
-  background: rgba(255, 250, 248, 0.7);
-  color: #c45454;
+  background: rgba(var(--planner-panel-rgb), 0.7);
+  color: var(--planner-danger);
   cursor: pointer;
   font-size: 16px;
   line-height: 1;
 }
 
 .year-goal-remove:hover {
-  background: rgba(196, 84, 84, 0.1);
+  background: rgba(var(--planner-danger-rgb), 0.1);
 }
 
 .year-summary-panel {
@@ -2199,9 +2211,9 @@ select:focus-visible {
   justify-content: space-between;
   gap: 12px;
   padding: 12px;
-  border: 1px solid rgba(91, 140, 133, 0.1);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.1);
   border-radius: 15px;
-  background: rgba(248, 251, 248, 0.74);
+  background: rgba(var(--planner-background-rgb), 0.74);
 }
 
 .settings-item-main {
@@ -2210,7 +2222,7 @@ select:focus-visible {
 
 .settings-item-main h4 {
   margin: 0;
-  color: #35544d;
+  color: var(--planner-text);
   font-size: 13px;
   font-weight: 700;
 }
@@ -2233,7 +2245,7 @@ select:focus-visible {
 
 .settings-item-meta {
   margin: 7px 0 0;
-  color: #80948e;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   line-height: 1.7;
 }
@@ -2255,12 +2267,12 @@ select:focus-visible {
 }
 
 .settings-link-button:hover {
-  color: #284f47;
+  color: var(--planner-text);
   text-decoration: underline;
 }
 
 .settings-link-button.is-danger {
-  color: #bd5555;
+  color: var(--planner-danger);
 }
 
 .settings-editor {
@@ -2268,21 +2280,21 @@ select:focus-visible {
   gap: 12px;
   margin: 0 0 14px;
   padding: 14px;
-  border: 1px dashed rgba(91, 140, 133, 0.28);
+  border: 1px dashed rgba(var(--planner-primary-rgb), 0.28);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.62);
+  background: rgba(var(--planner-panel-rgb), 0.62);
 }
 
 .settings-editor h4 {
   margin: 0;
-  color: #35544d;
+  color: var(--planner-text);
   font-size: 13px;
 }
 
 .settings-field {
   display: grid;
   gap: 6px;
-  color: #6e837e;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
 }
@@ -2296,16 +2308,16 @@ select:focus-visible {
   border: 1px solid var(--planner-line);
   border-radius: 10px;
   outline: none;
-  background: #fff;
-  color: #35544d;
+  background: var(--planner-panel);
+  color: var(--planner-text);
   font-size: 12px;
 }
 
 .settings-field input:focus,
 .settings-field select:focus,
 .settings-allowance input:focus {
-  border-color: rgba(91, 140, 133, 0.4);
-  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+  border-color: rgba(var(--planner-primary-rgb), 0.4);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.08);
 }
 
 .settings-fieldset {
@@ -2318,7 +2330,7 @@ select:focus-visible {
 .settings-fieldset legend {
   margin-bottom: 7px;
   padding: 0;
-  color: #80948e;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   font-weight: 600;
 }
@@ -2337,7 +2349,7 @@ select:focus-visible {
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  color: #5f7771;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   line-height: 1.5;
 }
@@ -2367,7 +2379,7 @@ select:focus-visible {
 .settings-allowance {
   display: grid;
   gap: 5px;
-  color: #718680;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 10px;
 }
 
@@ -2377,7 +2389,7 @@ select:focus-visible {
 
 .settings-hint {
   margin: 0;
-  color: #95a6a1;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
   line-height: 1.7;
 }
@@ -2385,8 +2397,8 @@ select:focus-visible {
 .settings-form-error {
   padding: 8px 10px;
   border-radius: 10px;
-  background: rgba(196, 84, 84, 0.08);
-  color: #b24d4d;
+  background: rgba(var(--planner-danger-rgb), 0.08);
+  color: var(--planner-danger);
   font-size: 11px;
   line-height: 1.6;
 }
@@ -2406,7 +2418,7 @@ select:focus-visible {
 
 .settings-footnote {
   margin: 18px 4px 0;
-  color: #9aa9a5;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
@@ -2484,8 +2496,8 @@ select:focus-visible {
   padding: 0 12px;
   border: 1px solid var(--planner-line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.64);
-  color: #55766e;
+  background: rgba(var(--planner-panel-rgb), 0.64);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 12px;
   font-weight: 600;
 }
@@ -2504,7 +2516,7 @@ select:focus-visible {
 
 .module-count {
   margin: 0;
-  color: #7e938d;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 12px;
 }
 
@@ -2529,7 +2541,7 @@ select:focus-visible {
 
 .module-item-header h3 {
   margin: 0;
-  color: #2f4c45;
+  color: var(--planner-text);
   font-size: 16px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -2537,7 +2549,7 @@ select:focus-visible {
 
 .module-item-date {
   margin: 4px 0 0;
-  color: #93a39f;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
@@ -2557,14 +2569,14 @@ select:focus-visible {
 }
 
 .module-item-fields dt {
-  color: #93a39f;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   line-height: 1.5;
 }
 
 .module-item-fields dd {
   margin: 4px 0 0;
-  color: #3c5b53;
+  color: var(--planner-text);
   font-size: 12px;
   line-height: 1.75;
   overflow-wrap: anywhere;
@@ -2573,10 +2585,10 @@ select:focus-visible {
 .module-item-reflection {
   margin: 0;
   padding: 10px 12px;
-  border-left: 3px solid rgba(91, 140, 133, 0.28);
+  border-left: 3px solid rgba(var(--planner-primary-rgb), 0.28);
   border-radius: 0 12px 12px 0;
-  background: rgba(244, 249, 247, 0.8);
-  color: #5d756e;
+  background: rgba(var(--planner-background-rgb), 0.8);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 12px;
   line-height: 1.8;
   white-space: pre-wrap;
@@ -2586,15 +2598,15 @@ select:focus-visible {
   display: grid;
   gap: 12px;
   padding: 26px;
-  border: 1px dashed rgba(91, 140, 133, 0.28);
+  border: 1px dashed rgba(var(--planner-primary-rgb), 0.28);
   border-radius: 24px;
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.84), rgba(246, 250, 248, 0.72));
+    linear-gradient(160deg, rgba(var(--planner-panel-rgb), 0.84), rgba(var(--planner-background-rgb), 0.72));
 }
 
 .module-empty-copy {
   margin: 0;
-  color: #4d6e64;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 14px;
   font-weight: 600;
 }
@@ -2609,9 +2621,9 @@ select:focus-visible {
   min-height: 38px;
   padding: 8px 0;
   border: 0;
-  border-bottom: 1px solid rgba(91, 140, 133, 0.16);
+  border-bottom: 1px solid rgba(var(--planner-primary-rgb), 0.16);
   background: transparent;
-  color: #9aa9a5;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   cursor: text;
   font: inherit;
   font-size: 12px;
@@ -2622,13 +2634,13 @@ select:focus-visible {
 }
 
 .module-notebook-line:hover {
-  border-color: rgba(91, 140, 133, 0.4);
-  color: #55766e;
+  border-color: rgba(var(--planner-primary-rgb), 0.4);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
 }
 
 .module-empty-hint {
   margin: 0;
-  color: #9aa9a5;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
@@ -2648,7 +2660,7 @@ select:focus-visible {
 
 .module-editor-heading h3 {
   margin: 0;
-  color: #2f4c45;
+  color: var(--planner-text);
   font-size: 16px;
   line-height: 1.5;
 }
@@ -2663,7 +2675,7 @@ select:focus-visible {
   display: grid;
   gap: 6px;
   min-width: 0;
-  color: #6e837e;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
 }
@@ -2679,7 +2691,7 @@ select:focus-visible {
 }
 
 .module-required {
-  color: #c06b5d;
+  color: var(--planner-danger);
 }
 
 .module-field input,
@@ -2689,8 +2701,8 @@ select:focus-visible {
   border: 1px solid var(--planner-line);
   border-radius: 11px;
   outline: none;
-  background: #fff;
-  color: #35544d;
+  background: var(--planner-panel);
+  color: var(--planner-text);
   font-family: inherit;
   font-size: 12px;
   font-weight: 400;
@@ -2711,8 +2723,8 @@ select:focus-visible {
 .module-field input:focus,
 .module-field select:focus,
 .module-field textarea:focus {
-  border-color: rgba(91, 140, 133, 0.42);
-  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+  border-color: rgba(var(--planner-primary-rgb), 0.42);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.08);
 }
 
 .module-attachments {
@@ -2732,13 +2744,13 @@ select:focus-visible {
 
 .module-attachments-head h4 {
   margin: 0 0 4px;
-  color: #35544d;
+  color: var(--planner-text);
   font-size: 13px;
 }
 
 .module-hint {
   margin: 0;
-  color: #95a6a1;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
   line-height: 1.75;
 }
@@ -2767,8 +2779,8 @@ select:focus-visible {
   padding: 6px 8px 6px 10px;
   border: 1px solid var(--planner-line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  color: #4f6f66;
+  background: rgba(var(--planner-panel-rgb), 0.72);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   overflow-wrap: anywhere;
 }
@@ -2782,7 +2794,7 @@ select:focus-visible {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #b45555;
+  color: var(--planner-danger);
   cursor: pointer;
   font: inherit;
   font-size: 10px;
@@ -2799,7 +2811,7 @@ select:focus-visible {
 }
 
 .module-attachment-empty {
-  color: #9aa9a5;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
@@ -2807,8 +2819,8 @@ select:focus-visible {
   margin: 0;
   padding: 8px 10px;
   border-radius: 10px;
-  background: rgba(196, 84, 84, 0.08);
-  color: #b24d4d;
+  background: rgba(var(--planner-danger-rgb), 0.08);
+  color: var(--planner-danger);
   font-size: 11px;
   line-height: 1.6;
 }
@@ -2824,7 +2836,7 @@ select:focus-visible {
   padding: 3px 4px;
   border: 0;
   background: transparent;
-  color: #7b918b;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   cursor: pointer;
   font: inherit;
   font-size: 11px;
@@ -2832,7 +2844,7 @@ select:focus-visible {
 }
 
 .module-form-cancel:hover {
-  color: #35544d;
+  color: var(--planner-text);
   text-decoration: underline;
 }
 
@@ -2868,12 +2880,12 @@ select:focus-visible {
   height: 124px;
   border: 1px solid var(--planner-line);
   border-radius: 12px;
-  background: #f7faf8;
+  background: color-mix(in srgb, var(--planner-primary) 5%, var(--planner-panel) 95%);
   object-fit: cover;
 }
 
 .module-attachment-image figcaption {
-  color: #7e938d;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 10px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -2887,8 +2899,8 @@ select:focus-visible {
   padding: 8px 10px;
   border: 1px solid var(--planner-line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.7);
-  color: #3f6258;
+  background: rgba(var(--planner-panel-rgb), 0.7);
+  color: var(--planner-text);
   cursor: pointer;
   font: inherit;
   font-size: 11px;
@@ -2897,14 +2909,14 @@ select:focus-visible {
 }
 
 .module-attachment-file:hover {
-  border-color: rgba(91, 140, 133, 0.44);
-  background: rgba(244, 249, 247, 0.9);
+  border-color: rgba(var(--planner-primary-rgb), 0.44);
+  background: rgba(var(--planner-background-rgb), 0.9);
 }
 
 .module-attachment-error {
   grid-column: 1 / -1;
   margin: 0;
-  color: #b24d4d;
+  color: var(--planner-danger);
   font-size: 11px;
 }
 
@@ -2916,7 +2928,7 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(29, 44, 39, 0.32);
+  background: rgba(var(--planner-shadow-rgb), 0.32);
   backdrop-filter: blur(4px);
 }
 
@@ -2925,21 +2937,21 @@ select:focus-visible {
   gap: 12px;
   width: min(440px, 100%);
   padding: 22px;
-  border: 1px solid rgba(91, 140, 133, 0.18);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.18);
   border-radius: 22px;
-  background: #fbfdfc;
-  box-shadow: 0 24px 70px rgba(30, 50, 43, 0.22);
+  background: color-mix(in srgb, var(--planner-panel) 65%, var(--planner-background) 35%);
+  box-shadow: 0 24px 70px rgba(var(--planner-shadow-rgb), 0.22);
 }
 
 .module-modal h3 {
   margin: 0;
-  color: #2f4c45;
+  color: var(--planner-text);
   font-size: 16px;
 }
 
 .module-modal p {
   margin: 0;
-  color: #627871;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 12px;
   line-height: 1.75;
 }
@@ -2949,7 +2961,7 @@ select:focus-visible {
   align-items: center;
   gap: 8px;
   margin-top: 4px;
-  color: #35544d;
+  color: var(--planner-text);
   cursor: pointer;
   font-size: 12px;
 }
@@ -2969,14 +2981,14 @@ select:focus-visible {
 
 .module-delete-confirm {
   padding: 8px 14px;
-  border: 1px solid rgba(189, 85, 85, 0.25);
+  border: 1px solid rgba(var(--planner-danger-rgb), 0.25);
   border-radius: 999px;
-  background: rgba(189, 85, 85, 0.08);
+  background: rgba(var(--planner-danger-rgb), 0.08);
   font-size: 12px;
 }
 
 .module-delete-confirm:hover {
-  background: rgba(189, 85, 85, 0.14);
+  background: rgba(var(--planner-danger-rgb), 0.14);
   text-decoration: none;
 }
 
@@ -3040,7 +3052,7 @@ select:focus-visible {
   padding: 18px 22px;
   border-radius: 22px;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(245, 250, 247, 0.82));
+    linear-gradient(135deg, rgba(var(--planner-panel-rgb), 0.86), rgba(var(--planner-background-rgb), 0.82));
 }
 
 .finance-month-field {
@@ -3048,7 +3060,7 @@ select:focus-visible {
   grid-template-columns: auto minmax(150px, 190px);
   align-items: center;
   gap: 10px;
-  color: #6e837e;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
 }
@@ -3060,15 +3072,15 @@ select:focus-visible {
   border: 1px solid var(--planner-line);
   border-radius: 12px;
   outline: none;
-  background: #fff;
-  color: #35544d;
+  background: var(--planner-panel);
+  color: var(--planner-text);
   font-family: inherit;
   font-size: 13px;
 }
 
 .finance-month-field input:focus {
-  border-color: rgba(91, 140, 133, 0.42);
-  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+  border-color: rgba(var(--planner-primary-rgb), 0.42);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.08);
 }
 
 .finance-summary {
@@ -3084,7 +3096,7 @@ select:focus-visible {
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
-  color: #7b918b;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -3098,11 +3110,11 @@ select:focus-visible {
 }
 
 .finance-summary-item.is-income strong {
-  color: #3f8063;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
 }
 
 .finance-summary-item.is-expense strong {
-  color: #b7655c;
+  color: var(--planner-danger);
 }
 
 .finance-record {
@@ -3132,13 +3144,13 @@ select:focus-visible {
 }
 
 .finance-type-chip.is-income {
-  background: rgba(63, 128, 99, 0.12);
-  color: #3f8063;
+  background: rgba(var(--planner-primary-strong-rgb), 0.12);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
 }
 
 .finance-type-chip.is-expense {
-  background: rgba(183, 101, 92, 0.12);
-  color: #b7655c;
+  background: rgba(var(--planner-danger-rgb), 0.12);
+  color: var(--planner-danger);
 }
 
 .finance-record-side {
@@ -3159,18 +3171,18 @@ select:focus-visible {
 }
 
 .finance-record-amount.is-income {
-  color: #3f8063;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
 }
 
 .finance-record-amount.is-expense {
-  color: #b7655c;
+  color: var(--planner-danger);
 }
 
 .finance-record-place {
   margin: 0;
   padding-top: 9px;
   border-top: 1px dashed var(--planner-line);
-  color: #627871;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 12px;
   line-height: 1.7;
 }
@@ -3184,11 +3196,11 @@ select:focus-visible {
   justify-items: start;
   gap: 9px;
   padding: 28px 26px;
-  border: 1px dashed rgba(91, 140, 133, 0.28);
+  border: 1px dashed rgba(var(--planner-primary-rgb), 0.28);
   border-radius: 24px;
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.84), rgba(246, 250, 248, 0.72));
-  color: #7e938d;
+    linear-gradient(160deg, rgba(var(--planner-panel-rgb), 0.84), rgba(var(--planner-background-rgb), 0.72));
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 12px;
   line-height: 1.75;
 }
@@ -3198,7 +3210,7 @@ select:focus-visible {
 }
 
 .finance-empty-title {
-  color: #4d6e64;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 15px;
   font-weight: 600;
 }
@@ -3243,7 +3255,7 @@ select:focus-visible {
 
 .custom-module-note {
   margin: 12px 0 0;
-  color: #95a6a1;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
   line-height: 1.7;
 }
@@ -3264,7 +3276,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #6e837e;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
 }
@@ -3286,9 +3298,9 @@ select:focus-visible {
   align-items: end;
   gap: 10px;
   padding: 10px;
-  border: 1px solid rgba(91, 140, 133, 0.12);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.12);
   border-radius: 12px;
-  background: rgba(248, 251, 248, 0.74);
+  background: rgba(var(--planner-background-rgb), 0.74);
 }
 
 .custom-module-field-required {
@@ -3330,11 +3342,11 @@ select:focus-visible {
   width: min(1240px, 100%);
   margin: 0 auto 18px;
   padding: 14px 20px;
-  border: 1px solid rgba(226, 176, 99, 0.34);
+  border: 1px solid rgba(var(--planner-secondary-rgb), 0.34);
   border-radius: 20px;
   background:
-    linear-gradient(135deg, rgba(255, 250, 239, 0.96), rgba(247, 251, 247, 0.92));
-  box-shadow: 0 10px 30px rgba(86, 70, 43, 0.06);
+    linear-gradient(135deg, rgba(var(--planner-background-rgb), 0.96), rgba(var(--planner-background-rgb), 0.92));
+  box-shadow: 0 10px 30px rgba(var(--planner-secondary-rgb), 0.06);
 }
 
 .wish-reminder-heading {
@@ -3344,14 +3356,14 @@ select:focus-visible {
 }
 
 .wish-reminder-title {
-  color: #8d602b;
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 .wish-reminder-subtitle {
-  color: #94846b;
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
   font-size: 11px;
 }
 
@@ -3368,13 +3380,13 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #544637;
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
   font-size: 12px;
   line-height: 1.7;
 }
 
 .wish-reminder-flower {
-  color: #d7953f;
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
   font-size: 14px;
 }
 
@@ -3388,7 +3400,7 @@ select:focus-visible {
 
 .wish-empty h3 {
   margin: 0;
-  color: #2f4c45;
+  color: var(--planner-text);
   font-size: 16px;
 }
 
@@ -3402,8 +3414,8 @@ select:focus-visible {
 }
 
 .wish-item.is-achieved {
-  border-color: rgba(226, 176, 99, 0.36);
-  background: linear-gradient(150deg, rgba(255, 252, 245, 0.94), rgba(248, 251, 248, 0.88));
+  border-color: rgba(var(--planner-secondary-rgb), 0.36);
+  background: linear-gradient(150deg, rgba(var(--planner-background-rgb), 0.94), rgba(var(--planner-background-rgb), 0.88));
 }
 
 .wish-item-header {
@@ -3412,14 +3424,14 @@ select:focus-visible {
 
 .wish-item-header h3 {
   margin: 0;
-  color: #2f4c45;
+  color: var(--planner-text);
   font-size: 17px;
   line-height: 1.5;
 }
 
 .wish-condition {
   margin: 7px 0 0;
-  color: #5c756d;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 12px;
   line-height: 1.75;
 }
@@ -3427,19 +3439,19 @@ select:focus-visible {
 .wish-status {
   flex: 0 0 auto;
   padding: 3px 11px;
-  border: 1px solid rgba(91, 140, 133, 0.18);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.18);
   border-radius: 999px;
-  background: rgba(91, 140, 133, 0.07);
-  color: #6b7f79;
+  background: rgba(var(--planner-primary-rgb), 0.07);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .wish-status.is-achieved {
-  border-color: rgba(217, 149, 63, 0.38);
-  background: rgba(250, 231, 199, 0.55);
-  color: #986025;
+  border-color: rgba(var(--planner-secondary-rgb), 0.38);
+  background: rgba(var(--planner-background-rgb), 0.55);
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
 }
 
 .wish-meta {
@@ -3448,12 +3460,12 @@ select:focus-visible {
   align-items: center;
   gap: 6px 16px;
   margin-top: 10px;
-  color: #7a8e88;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
 .wish-meta time {
-  color: #5c756d;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
 }
 
 .wish-item-actions {
@@ -3475,7 +3487,7 @@ select:focus-visible {
 .wish-inline-editor .wish-editor {
   padding: 12px 0 0;
   border-radius: 0;
-  border-top: 1px dashed rgba(91, 140, 133, 0.2);
+  border-top: 1px dashed rgba(var(--planner-primary-rgb), 0.2);
 }
 
 .wish-editor {
@@ -3499,24 +3511,24 @@ select:focus-visible {
 .wish-add-dialog .wish-editor {
   padding: 14px 0 0;
   border-radius: 0;
-  border-top: 1px solid rgba(91, 140, 133, 0.16);
+  border-top: 1px solid rgba(var(--planner-primary-rgb), 0.16);
 }
 
 .wish-add-dialog .wish-condition-hint {
-  color: #788c86;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
 }
 
 .wish-condition-box {
   padding: 14px;
-  border: 1px solid rgba(91, 140, 133, 0.14);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.14);
   border-radius: 16px;
-  background: rgba(248, 251, 248, 0.68);
+  background: rgba(var(--planner-background-rgb), 0.68);
 }
 
 .wish-condition-hint {
   margin: 0;
-  color: #7d908a;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
   font-size: 11px;
   line-height: 1.65;
 }
@@ -3532,10 +3544,10 @@ select:focus-visible {
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
-  border: 1px solid rgba(91, 140, 133, 0.18);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.18);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.68);
-  color: #4f6861;
+  background: rgba(var(--planner-panel-rgb), 0.68);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
   cursor: pointer;
   font-size: 12px;
   line-height: 1.5;
@@ -3546,13 +3558,13 @@ select:focus-visible {
 }
 
 .wish-habit-option:hover {
-  border-color: rgba(91, 140, 133, 0.4);
+  border-color: rgba(var(--planner-primary-rgb), 0.4);
 }
 
 .wish-habit-option.is-selected {
-  border-color: rgba(91, 140, 133, 0.46);
+  border-color: rgba(var(--planner-primary-rgb), 0.46);
   background: var(--planner-primary-soft);
-  color: #31564f;
+  color: var(--planner-text);
 }
 
 .wish-habit-option input {
@@ -3567,14 +3579,14 @@ select:focus-visible {
 
 .wish-delete-confirm {
   border-color: transparent;
-  background: #b65b4d;
-  color: #fff;
+  background: var(--planner-danger);
+  color: var(--planner-on-primary);
 }
 
 .wish-delete-confirm:hover {
   border-color: transparent;
-  background: #a54d40;
-  color: #fff;
+  background: var(--planner-danger);
+  color: var(--planner-on-primary);
 }
 
 .wish-delete-confirm:disabled {
@@ -3712,7 +3724,7 @@ select:focus-visible {
 }
 
 .matrix-cell.is-done {
-  background: rgba(91, 140, 133, 0.08);
+  background: rgba(var(--planner-primary-rgb), 0.08);
   color: var(--planner-primary-strong);
 }
 
@@ -3740,5 +3752,203 @@ select:focus-visible {
   .matrix-table .matrix-date-column,
   .matrix-table .matrix-date-cell {
     min-width: 96px;
+  }
+}
+
+/* M7: themes, backup and export */
+.settings-preferences-panel {
+  grid-column: 1 / -1;
+}
+
+.preferences-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.preferences-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--planner-line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--planner-panel) 86%, var(--planner-background));
+}
+
+.preferences-card h4 {
+  margin: 0;
+  color: var(--planner-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.preferences-subheading {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--planner-line);
+}
+
+.preferences-card .module-field {
+  min-width: 0;
+}
+
+.preferences-card .module-field-input {
+  width: 100%;
+}
+
+.theme-base-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.theme-base-button,
+.theme-scheme-button {
+  font: inherit;
+  color: var(--planner-text);
+  cursor: pointer;
+}
+
+.theme-base-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid var(--planner-line);
+  border-radius: 999px;
+  background: var(--planner-panel);
+}
+
+.theme-base-dot {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--planner-line);
+  border-radius: 50%;
+}
+
+.theme-base-button.is-active,
+.theme-scheme-button.is-active {
+  border-color: var(--planner-primary);
+  box-shadow: 0 0 0 2px var(--planner-primary-soft);
+}
+
+.theme-scheme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+  max-height: 360px;
+  padding: 2px 4px 2px 2px;
+  overflow: auto;
+}
+
+.theme-scheme-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--planner-line);
+  border-radius: 12px;
+  background: var(--planner-panel);
+}
+
+.theme-base-button:hover:not(:disabled),
+.theme-scheme-button:hover:not(:disabled) {
+  border-color: var(--planner-primary);
+}
+
+.theme-base-button:disabled,
+.theme-scheme-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.theme-scheme-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-swatch-row {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.theme-swatch {
+  flex: 1 1 0;
+}
+
+.preferences-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.preferences-facts {
+  display: grid;
+  gap: 7px;
+  margin: 2px 0 0;
+}
+
+.preferences-facts > div {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.preferences-facts dt {
+  color: var(--planner-muted);
+  font-size: 12px;
+}
+
+.preferences-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--planner-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.settings-inline-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--planner-danger) 35%, var(--planner-line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--planner-danger) 12%, transparent);
+  color: var(--planner-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+  .preferences-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .preferences-card {
+    padding: 14px;
+  }
+
+  .preferences-facts > div {
+    grid-template-columns: 68px minmax(0, 1fr);
   }
 }

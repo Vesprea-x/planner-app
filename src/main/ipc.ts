@@ -1,4 +1,5 @@
-import { BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { join } from 'node:path'
 import type { AppInfo, DatabaseStatus, IpcChannel, IpcResult } from '../shared/ipc'
 import { IPC_CHANNELS, WISH_CHANGED_CHANNEL } from '../shared/ipc'
 import type {
@@ -44,12 +45,19 @@ import type {
   UpdateWishInput,
   WishEvaluationResult
 } from '../shared/wishes'
+import type {
+  SetBackupDirectoryInput,
+  SetThemeInput
+} from '../shared/settings'
 import type { AggregationService } from './services/aggregation-service'
 import type { AttachmentService } from './services/attachment-service'
+import type { BackupService } from './services/backup-service'
 import type { DailyService } from './services/daily-service'
+import type { ExportService } from './services/export-service'
 import type { FinanceService } from './services/finance-service'
 import type { HabitService } from './services/habit-service'
 import type { ModuleService } from './services/module-service'
+import type { SettingsService } from './services/settings-service'
 import type { WishService } from './services/wish-service'
 
 interface IpcHandlerDependencies {
@@ -62,6 +70,50 @@ interface IpcHandlerDependencies {
   attachments: AttachmentService
   finance: FinanceService
   wishes: WishService
+  settings: SettingsService
+  backup: BackupService
+  exportService: ExportService
+}
+
+function exportStamp(): string {
+  const now = new Date()
+  const pad = (value: number): string => value.toString().padStart(2, '0')
+  return [
+    now.getFullYear(),
+    pad(now.getMonth() + 1),
+    pad(now.getDate()),
+    '-',
+    pad(now.getHours()),
+    pad(now.getMinutes()),
+    pad(now.getSeconds())
+  ].join('')
+}
+
+async function chooseExportPath(kind: 'json' | 'csv'): Promise<string | null> {
+  const defaultPath = join(
+    app.getPath('documents'),
+    `planner-export-${exportStamp()}.${kind}`
+  )
+  const options =
+    kind === 'json'
+      ? {
+          title: '导出 JSON 备份',
+          defaultPath,
+          filters: [{ name: 'JSON 备份', extensions: ['json'] }]
+        }
+      : {
+          title: '导出财务 CSV',
+          defaultPath,
+          filters: [{ name: 'CSV 表格', extensions: ['csv'] }]
+        }
+  const focused = BrowserWindow.getFocusedWindow()
+  const result = focused
+    ? await dialog.showSaveDialog(focused, options)
+    : await dialog.showSaveDialog(options)
+  if (result.canceled || !result.filePath) {
+    return null
+  }
+  return result.filePath
 }
 
 function registerSafeHandler<Args extends unknown[], T>(
@@ -266,4 +318,31 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
     IPC_CHANNELS.wishesSetManualAchieved,
     (input: SetManualWishInput) => dependencies.wishes.setManualAchieved(input)
   )
+
+  registerSafeHandler(IPC_CHANNELS.settingsGet, () => dependencies.settings.getSettings())
+  registerSafeHandler(IPC_CHANNELS.settingsSetTheme, (input: SetThemeInput) =>
+    dependencies.settings.setTheme(input)
+  )
+  registerSafeHandler(
+    IPC_CHANNELS.settingsSetBackupDirectory,
+    (input: SetBackupDirectoryInput) => dependencies.backup.setDirectoryAndRun(input.directory)
+  )
+  registerSafeHandler(IPC_CHANNELS.settingsRunBackup, () => dependencies.backup.runDaily())
+  registerSafeHandler(IPC_CHANNELS.settingsGetBackupStatus, () => dependencies.backup.getStatus())
+  registerSafeHandler(IPC_CHANNELS.settingsExportJson, async () => {
+    const filePath = await chooseExportPath('json')
+    if (!filePath) {
+      return { canceled: true, path: null }
+    }
+    dependencies.exportService.writeJson(filePath)
+    return { canceled: false, path: filePath }
+  })
+  registerSafeHandler(IPC_CHANNELS.settingsExportCsv, async () => {
+    const filePath = await chooseExportPath('csv')
+    if (!filePath) {
+      return { canceled: true, path: null }
+    }
+    dependencies.exportService.writeCsv(filePath)
+    return { canceled: false, path: filePath }
+  })
 }

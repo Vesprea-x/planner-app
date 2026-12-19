@@ -6,14 +6,21 @@ import { openPlannerDatabase, type PlannerDatabaseHandle } from './db/database'
 import { registerIpcHandlers } from './ipc'
 import { AggregationService } from './services/aggregation-service'
 import { AttachmentService } from './services/attachment-service'
+import {
+  BackupService,
+  startDailyBackupScheduler
+} from './services/backup-service'
 import { DailyService } from './services/daily-service'
+import { ExportService } from './services/export-service'
 import { FinanceService } from './services/finance-service'
 import { HabitService } from './services/habit-service'
 import { ModuleService } from './services/module-service'
+import { SettingsService } from './services/settings-service'
 import { WishService } from './services/wish-service'
 import { getWindowOptions } from './window-options'
 
 let database: PlannerDatabaseHandle | null = null
+let stopBackupScheduler: (() => void) | null = null
 
 function isAllowedNavigation(targetUrl: string): boolean {
   const devServerUrl = process.env.ELECTRON_RENDERER_URL
@@ -71,6 +78,12 @@ function startApplication(): void {
       openedDatabase.paths.attachments,
       openedDatabase.connection
     )
+    const settings = new SettingsService(
+      openedDatabase.connection,
+      openedDatabase.paths.backups
+    )
+    const backup = new BackupService(openedDatabase.connection, settings)
+    const exportService = new ExportService(openedDatabase.connection)
 
     registerIpcHandlers({
       getAppInfo,
@@ -81,9 +94,13 @@ function startApplication(): void {
       attachments,
       modules: new ModuleService(openedDatabase.connection, attachments),
       finance: new FinanceService(openedDatabase.connection, attachments),
-      wishes: new WishService(openedDatabase.connection)
+      wishes: new WishService(openedDatabase.connection),
+      settings,
+      backup,
+      exportService
     })
 
+    stopBackupScheduler = startDailyBackupScheduler(backup)
     createMainWindow()
   } catch (error) {
     console.error('[startup] Failed to initialize the planner', error)
@@ -126,6 +143,8 @@ app.on('window-all-closed', () => {
 })
 
 app.on('will-quit', () => {
+  stopBackupScheduler?.()
+  stopBackupScheduler = null
   database?.close()
   database = null
 })
