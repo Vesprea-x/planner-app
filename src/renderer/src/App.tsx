@@ -10,13 +10,13 @@ import { MonthPage } from './pages/MonthPage'
 import { ModulePage } from './pages/ModulePage'
 import { SettingsPage } from './pages/SettingsPage'
 import { WeekPage } from './pages/WeekPage'
+import { WishesPage } from './pages/WishesPage'
 import { YearPage } from './pages/YearPage'
 import {
   DayIndexRedirect,
   MatrixPage,
   MonthIndexRedirect,
   WeekIndexRedirect,
-  WishesPage,
   YearIndexRedirect
 } from './pages/PlaceholderPages'
 

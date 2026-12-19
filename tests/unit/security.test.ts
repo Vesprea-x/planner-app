@@ -17,6 +17,12 @@ import type {
   DeleteFinanceInput,
   UpdateFinanceInput
 } from '../../src/shared/finance'
+import type {
+  CreateWishInput,
+  DeleteWishInput,
+  SetManualWishInput,
+  UpdateWishInput
+} from '../../src/shared/wishes'
 import { getWindowOptions } from '../../src/main/window-options'
 import { WINDOW_SECURITY } from '../../src/shared/security'
 import {
@@ -50,6 +56,7 @@ describe('M0 bridge and window policy', () => {
       'month',
       'rewards',
       'week',
+      'wishes',
       'year'
     ])
     expect(Object.keys(api.app)).toEqual(['getInfo'])
@@ -82,6 +89,15 @@ describe('M0 bridge and window policy', () => {
       'createRecord',
       'updateRecord',
       'deleteRecord'
+    ])
+    expect(Object.keys(api.wishes)).toEqual([
+      'getPage',
+      'evaluate',
+      'create',
+      'update',
+      'delete',
+      'setManualAchieved',
+      'onChanged'
     ])
     expect((api as unknown as Record<string, unknown>).invoke).toBeUndefined()
     expect((api as unknown as Record<string, unknown>).ipcRenderer).toBeUndefined()
@@ -203,6 +219,24 @@ describe('M0 bridge and window policy', () => {
     await api.modules.createCustomModule(customModuleCreateInput)
     await api.modules.deleteCustomModule(customModuleDeleteInput)
 
+    const wishCreateInput: CreateWishInput = {
+      content: '本月读书全勤',
+      condition: { type: 'habit', habitIds: [1], period: 'monthly', requireAll: true }
+    }
+    const wishUpdateInput: UpdateWishInput = {
+      id: 6,
+      content: '把手动心愿标记完成',
+      condition: { type: 'manual' }
+    }
+    const wishDeleteInput: DeleteWishInput = { id: 6 }
+    const wishManualInput: SetManualWishInput = { id: 6, achieved: true }
+    await api.wishes.getPage()
+    await api.wishes.evaluate()
+    await api.wishes.create(wishCreateInput)
+    await api.wishes.update(wishUpdateInput)
+    await api.wishes.delete(wishDeleteInput)
+    await api.wishes.setManualAchieved(wishManualInput)
+
     expect(calls).toEqual([
       { channel: IPC_CHANNELS.appInfo, args: [] },
       { channel: IPC_CHANNELS.databaseStatus, args: [] },
@@ -250,7 +284,13 @@ describe('M0 bridge and window policy', () => {
       { channel: IPC_CHANNELS.financeDeleteRecord, args: [financeDeleteInput] },
       { channel: IPC_CHANNELS.modulesGetDefinitions, args: [] },
       { channel: IPC_CHANNELS.modulesCreateCustomModule, args: [customModuleCreateInput] },
-      { channel: IPC_CHANNELS.modulesDeleteCustomModule, args: [customModuleDeleteInput] }
+      { channel: IPC_CHANNELS.modulesDeleteCustomModule, args: [customModuleDeleteInput] },
+      { channel: IPC_CHANNELS.wishesGet, args: [] },
+      { channel: IPC_CHANNELS.wishesEvaluate, args: [] },
+      { channel: IPC_CHANNELS.wishesCreate, args: [wishCreateInput] },
+      { channel: IPC_CHANNELS.wishesUpdate, args: [wishUpdateInput] },
+      { channel: IPC_CHANNELS.wishesDelete, args: [wishDeleteInput] },
+      { channel: IPC_CHANNELS.wishesSetManualAchieved, args: [wishManualInput] }
     ])
     expect([...ALLOWED_IPC_CHANNELS].sort()).toEqual(Object.values(IPC_CHANNELS).sort())
 

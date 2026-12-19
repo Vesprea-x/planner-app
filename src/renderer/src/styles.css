@@ -3322,3 +3322,287 @@ select:focus-visible {
     justify-self: start;
   }
 }
+
+/* M5: wishes and reminders */
+.wish-reminder-banner {
+  display: grid;
+  gap: 8px;
+  width: min(1240px, 100%);
+  margin: 0 auto 18px;
+  padding: 14px 20px;
+  border: 1px solid rgba(226, 176, 99, 0.34);
+  border-radius: 20px;
+  background:
+    linear-gradient(135deg, rgba(255, 250, 239, 0.96), rgba(247, 251, 247, 0.92));
+  box-shadow: 0 10px 30px rgba(86, 70, 43, 0.06);
+}
+
+.wish-reminder-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.wish-reminder-title {
+  color: #8d602b;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.wish-reminder-subtitle {
+  color: #94846b;
+  font-size: 11px;
+}
+
+.wish-reminder-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wish-reminder-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #544637;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.wish-reminder-flower {
+  color: #d7953f;
+  font-size: 14px;
+}
+
+.wish-toolbar {
+  margin-bottom: 14px;
+}
+
+.wish-action-error {
+  margin-bottom: 14px;
+}
+
+.wish-empty h3 {
+  margin: 0;
+  color: #2f4c45;
+  font-size: 16px;
+}
+
+.wish-empty .period-action-button {
+  margin-top: 12px;
+}
+
+.wish-list {
+  display: grid;
+  gap: 14px;
+}
+
+.wish-item.is-achieved {
+  border-color: rgba(226, 176, 99, 0.36);
+  background: linear-gradient(150deg, rgba(255, 252, 245, 0.94), rgba(248, 251, 248, 0.88));
+}
+
+.wish-item-header {
+  gap: 16px;
+}
+
+.wish-item-header h3 {
+  margin: 0;
+  color: #2f4c45;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.wish-condition {
+  margin: 7px 0 0;
+  color: #5c756d;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.wish-status {
+  flex: 0 0 auto;
+  padding: 3px 11px;
+  border: 1px solid rgba(91, 140, 133, 0.18);
+  border-radius: 999px;
+  background: rgba(91, 140, 133, 0.07);
+  color: #6b7f79;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wish-status.is-achieved {
+  border-color: rgba(217, 149, 63, 0.38);
+  background: rgba(250, 231, 199, 0.55);
+  color: #986025;
+}
+
+.wish-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 10px;
+  color: #7a8e88;
+  font-size: 11px;
+}
+
+.wish-meta time {
+  color: #5c756d;
+}
+
+.wish-item-actions {
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.wish-manual-button {
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 11px;
+}
+
+.wish-inline-editor {
+  display: grid;
+  gap: 12px;
+}
+
+.wish-inline-editor .wish-editor {
+  padding: 12px 0 0;
+  border-radius: 0;
+  border-top: 1px dashed rgba(91, 140, 133, 0.2);
+}
+
+.wish-editor {
+  padding: 0;
+}
+
+.wish-editor .module-editor-fields {
+  padding: 0;
+}
+
+.wish-editor.module-editor {
+  background: transparent;
+}
+
+.wish-add-dialog {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.wish-add-dialog .wish-editor {
+  padding: 14px 0 0;
+  border-radius: 0;
+  border-top: 1px solid rgba(91, 140, 133, 0.16);
+}
+
+.wish-add-dialog .wish-condition-hint {
+  color: #788c86;
+  font-size: 11px;
+}
+
+.wish-condition-box {
+  padding: 14px;
+  border: 1px solid rgba(91, 140, 133, 0.14);
+  border-radius: 16px;
+  background: rgba(248, 251, 248, 0.68);
+}
+
+.wish-condition-hint {
+  margin: 0;
+  color: #7d908a;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.wish-habit-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wish-habit-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(91, 140, 133, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  color: #4f6861;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.5;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.wish-habit-option:hover {
+  border-color: rgba(91, 140, 133, 0.4);
+}
+
+.wish-habit-option.is-selected {
+  border-color: rgba(91, 140, 133, 0.46);
+  background: var(--planner-primary-soft);
+  color: #31564f;
+}
+
+.wish-habit-option input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--planner-primary);
+}
+
+.wish-condition-box .module-editor-fields {
+  margin-top: 12px;
+}
+
+.wish-delete-confirm {
+  border-color: transparent;
+  background: #b65b4d;
+  color: #fff;
+}
+
+.wish-delete-confirm:hover {
+  border-color: transparent;
+  background: #a54d40;
+  color: #fff;
+}
+
+.wish-delete-confirm:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 760px) {
+  .wish-add-dialog {
+    max-height: calc(100vh - 32px);
+    padding: 18px;
+  }
+
+  .wish-reminder-banner {
+    padding: 12px 14px;
+  }
+
+  .wish-item-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .wish-item-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .wish-condition-box {
+    padding: 12px;
+  }
+}

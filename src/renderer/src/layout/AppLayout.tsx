@@ -4,6 +4,7 @@ import { Layout, Menu } from 'antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { AppInfo, DatabaseStatus } from '../../../shared/ipc'
 import type { ModuleDefinition } from '../../../shared/modules'
+import { WishReminderHost } from '../components/WishReminderHost'
 import {
   buildNavItems,
   getActiveNavKey,
@@ -142,6 +143,7 @@ export function AppLayout({ info, status, children }: AppLayoutProps) {
 
       <Content className="app-content">
         <div className="app-content-inner" data-testid="app-content">
+          <WishReminderHost />
           {children}
         </div>
       </Content>

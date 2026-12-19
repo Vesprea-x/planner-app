@@ -15,6 +15,7 @@ import type {
 } from '../shared/habits'
 import {
   IPC_CHANNELS,
+  WISH_CHANGED_CHANNEL,
   type AppInfo,
   type DatabaseStatus,
   type IpcChannel,
@@ -54,13 +55,29 @@ import type {
   FinancePageData,
   UpdateFinanceInput
 } from '../shared/finance'
+import type {
+  CreateWishInput,
+  DeleteWishInput,
+  SetManualWishInput,
+  UpdateWishInput,
+  WishEvaluationResult,
+  WishPageData
+} from '../shared/wishes'
 
 export type PlannerInvoke = <T>(
   channel: IpcChannel,
   ...args: readonly unknown[]
 ) => Promise<IpcResult<T>>
 
-export function createPlannerApi(invoke: PlannerInvoke): PlannerApi {
+export type PlannerSubscribe = (
+  channel: string,
+  listener: (payload: unknown) => void
+) => () => void
+
+export function createPlannerApi(
+  invoke: PlannerInvoke,
+  subscribe?: PlannerSubscribe
+): PlannerApi {
   return {
     app: {
       getInfo: () => invoke<AppInfo>(IPC_CHANNELS.appInfo)
@@ -149,6 +166,26 @@ export function createPlannerApi(invoke: PlannerInvoke): PlannerApi {
         invoke<FinancePageData>(IPC_CHANNELS.financeUpdateRecord, input),
       deleteRecord: (input: DeleteFinanceInput) =>
         invoke<FinancePageData>(IPC_CHANNELS.financeDeleteRecord, input)
+    },
+    wishes: {
+      getPage: () => invoke<WishPageData>(IPC_CHANNELS.wishesGet),
+      evaluate: () => invoke<WishEvaluationResult>(IPC_CHANNELS.wishesEvaluate),
+      create: (input: CreateWishInput) =>
+        invoke<WishEvaluationResult>(IPC_CHANNELS.wishesCreate, input),
+      update: (input: UpdateWishInput) =>
+        invoke<WishEvaluationResult>(IPC_CHANNELS.wishesUpdate, input),
+      delete: (input: DeleteWishInput) =>
+        invoke<WishEvaluationResult>(IPC_CHANNELS.wishesDelete, input),
+      setManualAchieved: (input: SetManualWishInput) =>
+        invoke<WishEvaluationResult>(IPC_CHANNELS.wishesSetManualAchieved, input),
+      onChanged: (listener) => {
+        if (!subscribe) {
+          return () => undefined
+        }
+        return subscribe(WISH_CHANGED_CHANNEL, (payload) => {
+          listener(payload as WishEvaluationResult)
+        })
+      }
     }
   }
 }

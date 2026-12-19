@@ -10,6 +10,7 @@ import { DailyService } from './services/daily-service'
 import { FinanceService } from './services/finance-service'
 import { HabitService } from './services/habit-service'
 import { ModuleService } from './services/module-service'
+import { WishService } from './services/wish-service'
 import { getWindowOptions } from './window-options'
 
 let database: PlannerDatabaseHandle | null = null
@@ -79,7 +80,8 @@ function startApplication(): void {
       aggregation: new AggregationService(openedDatabase.connection),
       attachments,
       modules: new ModuleService(openedDatabase.connection, attachments),
-      finance: new FinanceService(openedDatabase.connection, attachments)
+      finance: new FinanceService(openedDatabase.connection, attachments),
+      wishes: new WishService(openedDatabase.connection)
     })
 
     createMainWindow()

@@ -1,6 +1,6 @@
-import { ipcMain, shell } from 'electron'
+import { BrowserWindow, ipcMain, shell } from 'electron'
 import type { AppInfo, DatabaseStatus, IpcChannel, IpcResult } from '../shared/ipc'
-import { IPC_CHANNELS } from '../shared/ipc'
+import { IPC_CHANNELS, WISH_CHANGED_CHANNEL } from '../shared/ipc'
 import type {
   SaveDailyFreeNotesInput,
   SaveDailyTimelineInput,
@@ -37,12 +37,20 @@ import type {
   DeleteFinanceInput,
   UpdateFinanceInput
 } from '../shared/finance'
+import type {
+  CreateWishInput,
+  DeleteWishInput,
+  SetManualWishInput,
+  UpdateWishInput,
+  WishEvaluationResult
+} from '../shared/wishes'
 import type { AggregationService } from './services/aggregation-service'
 import type { AttachmentService } from './services/attachment-service'
 import type { DailyService } from './services/daily-service'
 import type { FinanceService } from './services/finance-service'
 import type { HabitService } from './services/habit-service'
 import type { ModuleService } from './services/module-service'
+import type { WishService } from './services/wish-service'
 
 interface IpcHandlerDependencies {
   getAppInfo: () => AppInfo
@@ -53,6 +61,7 @@ interface IpcHandlerDependencies {
   modules: ModuleService
   attachments: AttachmentService
   finance: FinanceService
+  wishes: WishService
 }
 
 function registerSafeHandler<Args extends unknown[], T>(
@@ -77,6 +86,45 @@ function registerSafeHandler<Args extends unknown[], T>(
 }
 
 export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void {
+  const broadcastWishes = (result: WishEvaluationResult): void => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (!window.isDestroyed()) {
+        window.webContents.send(WISH_CHANGED_CHANNEL, result)
+      }
+    }
+  }
+
+  const evaluateAndBroadcast = async (): Promise<void> => {
+    try {
+      const result = dependencies.wishes.evaluate()
+      broadcastWishes(result)
+    } catch (error) {
+      console.error('[wishes] Failed to refresh wish state', error)
+    }
+  }
+
+  const registerWishAwareHandler = <Args extends unknown[], T>(
+    channel: IpcChannel,
+    handler: (...args: Args) => T | Promise<T>
+  ): void => {
+    registerSafeHandler(channel, async (...args: Args) => {
+      const value = await handler(...args)
+      await evaluateAndBroadcast()
+      return value
+    })
+  }
+
+  const registerWishHandler = <Args extends unknown[], T>(
+    channel: IpcChannel,
+    handler: (...args: Args) => T
+  ): void => {
+    registerSafeHandler(channel, (...args: Args) => {
+      const result = handler(...args)
+      broadcastWishes(result as WishEvaluationResult)
+      return result
+    })
+  }
+
   registerSafeHandler(IPC_CHANNELS.appInfo, dependencies.getAppInfo)
   registerSafeHandler(IPC_CHANNELS.databaseStatus, dependencies.getDatabaseStatus)
 
@@ -92,7 +140,7 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   registerSafeHandler(IPC_CHANNELS.dailySaveFreeNotes, (input: SaveDailyFreeNotesInput) =>
     dependencies.daily.saveFreeNotes(input)
   )
-  registerSafeHandler(IPC_CHANNELS.dailySetHabitState, (input: SetHabitStateInput) =>
+  registerWishAwareHandler(IPC_CHANNELS.dailySetHabitState, (input: SetHabitStateInput) =>
     dependencies.daily.setHabitState(input)
   )
   registerSafeHandler(IPC_CHANNELS.dailySetHabitFocus, (input: SetHabitFocusInput) =>
@@ -100,13 +148,13 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   )
 
   registerSafeHandler(IPC_CHANNELS.habitsOverview, () => dependencies.habits.getOverview())
-  registerSafeHandler(IPC_CHANNELS.habitsCreate, (input: CreateHabitInput) =>
+  registerWishAwareHandler(IPC_CHANNELS.habitsCreate, (input: CreateHabitInput) =>
     dependencies.habits.createHabit(input)
   )
-  registerSafeHandler(IPC_CHANNELS.habitsUpdate, (input: UpdateHabitInput) =>
+  registerWishAwareHandler(IPC_CHANNELS.habitsUpdate, (input: UpdateHabitInput) =>
     dependencies.habits.updateHabit(input)
   )
-  registerSafeHandler(IPC_CHANNELS.habitsDelete, (id: number) =>
+  registerWishAwareHandler(IPC_CHANNELS.habitsDelete, (id: number) =>
     dependencies.habits.deleteHabit(id)
   )
 
@@ -148,23 +196,23 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   registerSafeHandler(IPC_CHANNELS.modulesGet, (moduleKey: string) =>
     dependencies.modules.getPage(moduleKey)
   )
-  registerSafeHandler(IPC_CHANNELS.modulesCreateItem, (input: CreateModuleItemInput) =>
+  registerWishAwareHandler(IPC_CHANNELS.modulesCreateItem, (input: CreateModuleItemInput) =>
     dependencies.modules.createItem(input)
   )
-  registerSafeHandler(IPC_CHANNELS.modulesUpdateItem, (input: UpdateModuleItemInput) =>
+  registerWishAwareHandler(IPC_CHANNELS.modulesUpdateItem, (input: UpdateModuleItemInput) =>
     dependencies.modules.updateItem(input)
   )
-  registerSafeHandler(IPC_CHANNELS.modulesDeleteItem, (input: DeleteModuleItemInput) =>
+  registerWishAwareHandler(IPC_CHANNELS.modulesDeleteItem, (input: DeleteModuleItemInput) =>
     dependencies.modules.deleteItem(input)
   )
   registerSafeHandler(IPC_CHANNELS.modulesGetDefinitions, () =>
     dependencies.modules.listDefinitions()
   )
-  registerSafeHandler(
+  registerWishAwareHandler(
     IPC_CHANNELS.modulesCreateCustomModule,
     (input: CreateCustomModuleInput) => dependencies.modules.createCustomModule(input)
   )
-  registerSafeHandler(
+  registerWishAwareHandler(
     IPC_CHANNELS.modulesDeleteCustomModule,
     (input: DeleteCustomModuleInput) => dependencies.modules.deleteCustomModule(input)
   )
@@ -190,13 +238,29 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   registerSafeHandler(IPC_CHANNELS.financeGet, (month: string) =>
     dependencies.finance.getPage(month)
   )
-  registerSafeHandler(IPC_CHANNELS.financeCreateRecord, (input: CreateFinanceInput) =>
+  registerWishAwareHandler(IPC_CHANNELS.financeCreateRecord, (input: CreateFinanceInput) =>
     dependencies.finance.createRecord(input)
   )
-  registerSafeHandler(IPC_CHANNELS.financeUpdateRecord, (input: UpdateFinanceInput) =>
+  registerWishAwareHandler(IPC_CHANNELS.financeUpdateRecord, (input: UpdateFinanceInput) =>
     dependencies.finance.updateRecord(input)
   )
-  registerSafeHandler(IPC_CHANNELS.financeDeleteRecord, (input: DeleteFinanceInput) =>
+  registerWishAwareHandler(IPC_CHANNELS.financeDeleteRecord, (input: DeleteFinanceInput) =>
     dependencies.finance.deleteRecord(input)
+  )
+
+  registerSafeHandler(IPC_CHANNELS.wishesGet, () => dependencies.wishes.getPage())
+  registerWishHandler(IPC_CHANNELS.wishesEvaluate, () => dependencies.wishes.evaluate())
+  registerWishHandler(IPC_CHANNELS.wishesCreate, (input: CreateWishInput) =>
+    dependencies.wishes.create(input)
+  )
+  registerWishHandler(IPC_CHANNELS.wishesUpdate, (input: UpdateWishInput) =>
+    dependencies.wishes.update(input)
+  )
+  registerWishHandler(IPC_CHANNELS.wishesDelete, (input: DeleteWishInput) =>
+    dependencies.wishes.deleteWish(input)
+  )
+  registerWishHandler(
+    IPC_CHANNELS.wishesSetManualAchieved,
+    (input: SetManualWishInput) => dependencies.wishes.setManualAchieved(input)
   )
 }

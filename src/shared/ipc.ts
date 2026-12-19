@@ -46,6 +46,14 @@ import type {
   FinancePageData,
   UpdateFinanceInput
 } from './finance'
+import type {
+  CreateWishInput,
+  DeleteWishInput,
+  SetManualWishInput,
+  UpdateWishInput,
+  WishEvaluationResult,
+  WishPageData
+} from './wishes'
 
 export const IPC_CHANNELS = {
   appInfo: 'planner:app-info',
@@ -85,8 +93,17 @@ export const IPC_CHANNELS = {
   financeGet: 'planner:finance:get',
   financeCreateRecord: 'planner:finance:create-record',
   financeUpdateRecord: 'planner:finance:update-record',
-  financeDeleteRecord: 'planner:finance:delete-record'
+  financeDeleteRecord: 'planner:finance:delete-record',
+  wishesGet: 'planner:wishes:get',
+  wishesEvaluate: 'planner:wishes:evaluate',
+  wishesCreate: 'planner:wishes:create',
+  wishesUpdate: 'planner:wishes:update',
+  wishesDelete: 'planner:wishes:delete',
+  wishesSetManualAchieved: 'planner:wishes:set-manual-achieved'
 } as const
+
+/** Fixed event sent by main when wish achievement state was evaluated. */
+export const WISH_CHANGED_CHANNEL = 'planner:wishes:changed' as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
 
@@ -188,5 +205,14 @@ export interface PlannerApi {
     createRecord: (input: CreateFinanceInput) => Promise<IpcResult<FinancePageData>>
     updateRecord: (input: UpdateFinanceInput) => Promise<IpcResult<FinancePageData>>
     deleteRecord: (input: DeleteFinanceInput) => Promise<IpcResult<FinancePageData>>
+  }
+  wishes: {
+    getPage: () => Promise<IpcResult<WishPageData>>
+    evaluate: () => Promise<IpcResult<WishEvaluationResult>>
+    create: (input: CreateWishInput) => Promise<IpcResult<WishEvaluationResult>>
+    update: (input: UpdateWishInput) => Promise<IpcResult<WishEvaluationResult>>
+    delete: (input: DeleteWishInput) => Promise<IpcResult<WishEvaluationResult>>
+    setManualAchieved: (input: SetManualWishInput) => Promise<IpcResult<WishEvaluationResult>>
+    onChanged: (listener: (result: WishEvaluationResult) => void) => () => void
   }
 }
