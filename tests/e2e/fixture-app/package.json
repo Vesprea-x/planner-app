@@ -1,0 +1,7 @@
+{
+  "name": "e-planner-e2e-fixture",
+  "productName": "电子计划本",
+  "version": "0.1.0",
+  "private": true,
+  "main": "test-main.cjs"
+}

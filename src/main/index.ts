@@ -1,0 +1,112 @@
+import { app, BrowserWindow, dialog } from 'electron'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { getAppInfo } from './app-info'
+import { openPlannerDatabase, type PlannerDatabaseHandle } from './db/database'
+import { registerIpcHandlers } from './ipc'
+import { getWindowOptions } from './window-options'
+
+let database: PlannerDatabaseHandle | null = null
+
+function isAllowedNavigation(targetUrl: string): boolean {
+  const devServerUrl = process.env.ELECTRON_RENDERER_URL
+
+  if (!app.isPackaged && devServerUrl) {
+    try {
+      return new URL(targetUrl).origin === new URL(devServerUrl).origin
+    } catch {
+      return false
+    }
+  }
+
+  return targetUrl.startsWith(pathToFileURL(join(__dirname, '../renderer')).href)
+}
+
+function createMainWindow(): void {
+  const window = new BrowserWindow(getWindowOptions(join(__dirname, '../preload/index.js')))
+
+  window.once('ready-to-show', () => {
+    window.show()
+  })
+
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  window.webContents.on('will-navigate', (event, url) => {
+    if (!isAllowedNavigation(url)) {
+      event.preventDefault()
+    }
+  })
+  window.webContents.on('will-attach-webview', (event) => {
+    event.preventDefault()
+  })
+
+  const devServerUrl = process.env.ELECTRON_RENDERER_URL
+  if (!app.isPackaged && devServerUrl) {
+    void window.loadURL(devServerUrl).catch((error: unknown) => {
+      console.error('[window] Failed to load the development renderer', error)
+    })
+  } else {
+    void window.loadFile(join(__dirname, '../renderer/index.html')).catch((error: unknown) => {
+      console.error('[window] Failed to load the built renderer', error)
+    })
+  }
+}
+
+function startupErrorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function startApplication(): void {
+  try {
+    const openedDatabase = openPlannerDatabase(app.getPath('userData'))
+    database = openedDatabase
+
+    registerIpcHandlers({
+      getAppInfo,
+      getDatabaseStatus: () => openedDatabase.getStatus()
+    })
+
+    createMainWindow()
+  } catch (error) {
+    console.error('[startup] Failed to initialize the planner', error)
+    dialog.showErrorBox(
+      '电子计划本启动失败',
+      `无法初始化本地数据库：${startupErrorText(error)}`
+    )
+    app.quit()
+  }
+}
+
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.eplanner.desktop')
+}
+
+void app
+  .whenReady()
+  .then(() => {
+    startApplication()
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0 && database) {
+        try {
+          createMainWindow()
+        } catch (error) {
+          console.error('[window] Failed to recreate the window', error)
+        }
+      }
+    })
+  })
+  .catch((error: unknown) => {
+    console.error('[startup] app.whenReady failed', error)
+    app.quit()
+  })
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit()
+  }
+})
+
+app.on('will-quit', () => {
+  database?.close()
+  database = null
+})
