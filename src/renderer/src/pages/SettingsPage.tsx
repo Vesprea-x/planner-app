@@ -18,6 +18,7 @@ import {
 } from '../../../shared/modules'
 import { notifyModulesChanged } from '../navigation'
 import { PreferencesPanel } from '../components/PreferencesPanel'
+import { NotebookQuickInput } from '../components/NotebookQuickInput'
 
 const SCOPE_LABELS: Readonly<Record<PlannerScope, string>> = {
   daily: '每日',
@@ -136,6 +137,52 @@ export function SettingsPage() {
     setPageError(null)
     setHabitEditing(null)
     setRewardEditing(null)
+  }
+
+  async function quickCreateHabit(name: string): Promise<void> {
+    if (!window.planner) {
+      throw new Error('未检测到桌面桥接接口')
+    }
+    const result = await window.planner.habits.create({
+      name,
+      scope: ['daily'],
+      restAllowance: { daily: 1, weekly: 0, monthly: 0, yearly: 0 }
+    })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+    setOverview(result.data)
+    setPageError(null)
+  }
+
+  async function quickCreateReward(text: string): Promise<void> {
+    if (!window.planner) {
+      throw new Error('未检测到桌面桥接接口')
+    }
+    const result = await window.planner.rewards.create({
+      text,
+      period: 'monthly',
+      requireAll: true,
+      habitIds: []
+    })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+    setOverview(result.data)
+    setPageError(null)
+  }
+
+  async function quickCreateModule(name: string): Promise<void> {
+    if (!window.planner) {
+      throw new Error('未检测到桌面桥接接口')
+    }
+    const result = await window.planner.modules.createCustomModule({ name, fields: [] })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+    setModules(result.data)
+    setPageError(null)
+    notifyModulesChanged()
   }
 
   function openModuleDelete(module: ModuleDefinition): void {
@@ -265,10 +312,15 @@ export function SettingsPage() {
 
             {overview.habits.length === 0 ? (
               <div className="period-empty-notebook" data-testid="habits-empty">
-                <span />
-                <span />
-                <span />
                 <p>还没有习惯。先写下一个你想每天照看的小事情。</p>
+                <NotebookQuickInput
+                  testId="habits-empty-quick"
+                  inputTestId="habits-empty-input"
+                  ariaLabel="快速写下第一个习惯"
+                  placeholder="写一个习惯，如 早睡…"
+                  hint="回车或点别处保存为每日习惯，默认每天休息额度为 1；完整规则可点新增习惯。"
+                  onSubmit={quickCreateHabit}
+                />
               </div>
             ) : (
               <div className="settings-list" data-testid="habit-settings-list">
@@ -363,10 +415,15 @@ export function SettingsPage() {
 
             {overview.rewards.length === 0 ? (
               <div className="period-empty-notebook" data-testid="rewards-empty">
-                <span />
-                <span />
-                <span />
                 <p>还没有奖励。写下一句完成了全勤之后想对自己说的话。</p>
+                <NotebookQuickInput
+                  testId="rewards-empty-quick"
+                  inputTestId="rewards-empty-input"
+                  ariaLabel="快速写下第一句奖励"
+                  placeholder="写一句奖励自己的话…"
+                  hint="回车或点别处保存为每月奖励，稍后可编辑并绑定习惯。"
+                  onSubmit={quickCreateReward}
+                />
               </div>
             ) : (
               <div className="settings-list" data-testid="reward-settings-list">
@@ -452,10 +509,15 @@ export function SettingsPage() {
 
             {customModules.length === 0 ? (
               <div className="period-empty-notebook" data-testid="custom-module-empty">
-                <span />
-                <span />
-                <span />
                 <p>还没有自定义模块。把正在坚持的小事情也写进来吧。</p>
+                <NotebookQuickInput
+                  testId="custom-module-empty-quick"
+                  inputTestId="custom-module-empty-input"
+                  ariaLabel="快速写下第一个自定义模块名称"
+                  placeholder="写一个模块名，如 咖啡手记…"
+                  hint="回车或点别处保存为只使用固定字段的模块；自定义字段可点添加模块。"
+                  onSubmit={quickCreateModule}
+                />
               </div>
             ) : (
               <div className="settings-list" data-testid="custom-module-list">

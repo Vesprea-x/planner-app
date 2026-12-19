@@ -19,6 +19,7 @@ import {
   type FinanceRecord,
   type FinanceType
 } from '../../../shared/finance'
+import { NotebookQuickInput } from '../components/NotebookQuickInput'
 
 interface PendingAttachment {
   name: string
@@ -544,6 +545,27 @@ export function FinancePage() {
     setEditor({ mode: 'create' })
   }
 
+  async function quickCreate(rawAmount: string): Promise<void> {
+    if (!window.planner) {
+      throw new Error('未检测到桌面桥接接口')
+    }
+    const amount = parseYuanToCents(rawAmount)
+    if (amount === null) {
+      throw new Error('请输入非负金额，最多两位小数，例如 28.50')
+    }
+    const result = await window.planner.finance.createRecord({
+      type: '支出',
+      category: '其他',
+      amount,
+      recordDate: defaultRecordDate(month)
+    })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+    setData(result.data)
+    setActionError(null)
+  }
+
   function startEdit(record: FinanceRecord): void {
     setActionError(null)
     setEditor({ mode: 'edit', record })
@@ -699,13 +721,22 @@ export function FinancePage() {
                 <div className="finance-empty" data-testid="finance-empty">
                   <p className="finance-empty-title">账本这一页还是空白。</p>
                   <p>从今天的第一笔开始，把生活慢慢记下来。</p>
+                  <NotebookQuickInput
+                    testId="finance-empty-quick"
+                    inputTestId="finance-empty-input"
+                    ariaLabel="快速记一笔支出金额"
+                    placeholder="写下一笔支出金额，如 28.50…"
+                    inputMode="decimal"
+                    hint="回车或点别处保存为一笔“其他支出”，之后可以点记一笔或编辑补充分类、地点和备注。"
+                    onSubmit={quickCreate}
+                  />
                   <button
                     className="period-action-button"
                     data-testid="finance-empty-add"
                     type="button"
                     onClick={startCreate}
                   >
-                    记下第一笔
+                    记下第一笔（完整表单）
                   </button>
                 </div>
               ) : (

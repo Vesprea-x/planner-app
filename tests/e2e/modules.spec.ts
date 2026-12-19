@@ -12,9 +12,9 @@ test.describe('M4a preset record modules', () => {
     await expect(page.getByTestId('page-title')).toHaveText('阅读记录')
     await expect(page.getByTestId('module-key')).toHaveText('阅读')
     await expect(page.getByTestId('module-empty')).toBeVisible()
-    await expect(page.getByTestId('module-empty').locator('button')).toHaveCount(5)
+    await expect(page.getByTestId('module-empty-input')).toBeVisible()
 
-    await page.getByTestId('module-notebook-line-0').click()
+    await page.getByTestId('module-add').click()
     await expect(page.getByTestId('module-editor')).toBeVisible()
     await page.getByTestId('module-title-input').fill('小王子')
     await page.getByTestId('module-field-book_type').fill('童话')

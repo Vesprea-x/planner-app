@@ -13,6 +13,7 @@ import {
   MATRIX_MISSED_SYMBOL,
   type MatrixPageData
 } from '../../../shared/matrix'
+import { NotebookQuickInput } from '../components/NotebookQuickInput'
 
 export function MatrixPage() {
   const [monthKey, setMonthKey] = useState(currentMonthKey())
@@ -62,6 +63,21 @@ export function MatrixPage() {
     }
     const next = shiftMonth(parts.year, parts.month, delta)
     setMonthKey(toMonthKey(next.year, next.month))
+  }
+
+  async function quickCreateHabit(name: string): Promise<void> {
+    if (!window.planner) {
+      throw new Error('未检测到桌面桥接接口')
+    }
+    const result = await window.planner.habits.create({
+      name,
+      scope: ['daily'],
+      restAllowance: { daily: 1, weekly: 0, monthly: 0, yearly: 0 }
+    })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+    setReloadToken((value) => value + 1)
   }
 
   return (
@@ -148,21 +164,35 @@ export function MatrixPage() {
           </button>
         </div>
       ) : (
-        <MatrixTable data={data} />
+        <MatrixTable data={data} onQuickCreateHabit={quickCreateHabit} />
       )}
     </section>
   )
 }
 
-function MatrixTable({ data }: { data: MatrixPageData }) {
+function MatrixTable({
+  data,
+  onQuickCreateHabit
+}: {
+  data: MatrixPageData
+  onQuickCreateHabit: (name: string) => Promise<void>
+}) {
   const habitNames = new Map(data.habits.map((habit) => [habit.id, habit.name]))
 
   return (
     <div className="period-panel matrix-panel">
       {data.habits.length === 0 && (
-        <p className="period-help matrix-empty" data-testid="matrix-empty">
-          还没有每日习惯，先在设置或日计划里添加一个习惯吧。
-        </p>
+        <div className="matrix-empty notebook-empty-block" data-testid="matrix-empty">
+          <p className="period-help">还没有每日习惯。写下第一个，它会显示在打卡表里。</p>
+          <NotebookQuickInput
+            testId="matrix-empty-quick"
+            inputTestId="matrix-empty-input"
+            ariaLabel="快速创建一个每日习惯"
+            placeholder="写一个每日习惯，如 读书…"
+            hint="回车或点别处保存为每日习惯，默认每天休息额度为 1。"
+            onSubmit={onQuickCreateHabit}
+          />
+        </div>
       )}
       <div className="matrix-table-wrap">
         <table className="matrix-table" data-testid="matrix-table">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isDailyFlowerComplete, type HabitDayState } from '../../src/shared/daily'
+import { getWeekDates } from '../../src/shared/date'
 import {
   aggregateText,
   getPeriodBounds,
@@ -92,6 +93,25 @@ describe('M3 period boundaries and aggregate rules', () => {
     expect(isFullAttendance(doneDays, 7, 0)).toBe(false)
     expect(isFullAttendance(doneDays, 7, 1)).toBe(true)
     expect(satisfyingDays).toBeGreaterThanOrEqual(7 - 0)
+  })
+
+  it('UT-FLOWER-06 attributes a cross-month week to Monday and evaluates all seven real days', () => {
+    const bounds = getPeriodBounds('weekly', '2027-01-01')
+    const weekDates = getWeekDates('2027-01-01')
+
+    expect(bounds).toMatchObject({
+      key: '2026-12-28',
+      startDate: '2026-12-28',
+      endDate: '2027-01-03',
+      totalDays: 7
+    })
+    expect(bounds.key.slice(0, 7)).toBe('2026-12')
+    expect(weekDates).toHaveLength(7)
+    expect(weekDates[0]).toBe('2026-12-28')
+    expect(weekDates[6]).toBe('2027-01-03')
+    expect(weekDates.filter((date) => date.startsWith('2027-01'))).toHaveLength(3)
+    expect(isFullAttendance(4, bounds.totalDays, 0)).toBe(false)
+    expect(isFullAttendance(6, bounds.totalDays, 1)).toBe(true)
   })
 
   it('UT-AGG-01 formats weekly, monthly and yearly aggregate text and the weekly to-do label', () => {

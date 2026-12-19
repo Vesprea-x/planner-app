@@ -26,6 +26,7 @@ import {
   type WishRecord,
   type WishTriggerType
 } from '../../../shared/wishes'
+import { NotebookQuickInput } from '../components/NotebookQuickInput'
 
 const SCOPE_LABELS: Readonly<Record<PlannerScope, string>> = {
   daily: '每日',
@@ -266,6 +267,20 @@ export function WishesPage() {
     setEditingId(null)
   }
 
+  async function quickCreate(content: string): Promise<void> {
+    if (!window.planner) {
+      throw new Error('未检测到桌面桥接接口')
+    }
+    const result = await window.planner.wishes.create({
+      content,
+      condition: { type: 'manual' }
+    })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+    applyWishResult(result.data)
+  }
+
   async function handleManualToggle(wish: WishRecord): Promise<void> {
     setActionError(null)
     setManualBusyId(wish.id)
@@ -388,6 +403,15 @@ export function WishesPage() {
                 <p className="module-empty-copy">
                   写下一个具体的愿望，再选一个能把它点亮的小条件。
                 </p>
+                <NotebookQuickInput
+                  testId="wish-empty-quick"
+                  inputTestId="wish-empty-input"
+                  ariaLabel="快速写下第一个心愿"
+                  placeholder="写下一个心愿，回车或点别处保存…"
+                  maxLength={200}
+                  hint="快速写下的是手动标记达成的心愿；需要习惯、记录或财务条件时，点下方按钮打开完整表单。"
+                  onSubmit={quickCreate}
+                />
                 <button
                   type="button"
                   className="period-action-button"

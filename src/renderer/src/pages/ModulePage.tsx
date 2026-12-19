@@ -20,6 +20,7 @@ import {
   type ModulePageData
 } from '../../../shared/modules'
 import { isPlannerModuleKey } from '../navigation'
+import { NotebookQuickInput } from '../components/NotebookQuickInput'
 
 interface PendingAttachment {
   name: string
@@ -113,31 +114,72 @@ function ModuleAttachmentGallery({ paths }: { paths: string[] }) {
   )
 }
 
+function buildQuickAddExtra(module: ModuleDefinition, title: string): Record<string, string | number> {
+  const today = todayKey()
+  const presetDefaults: Readonly<Record<string, Record<string, string | number>>> = {
+    books: { book_type: '未分类', finish_date: today },
+    movies: { watch_type: '电影', watch_date: today },
+    sports: { sport_type: '运动', sport_date: today, duration_minutes: 0 },
+    food: { food_date: today, content: title },
+    study: { study_content: title },
+    travel: { travel_date: today, location: '待补充' }
+  }
+
+  if (module.kind === 'preset') {
+    return { ...(presetDefaults[module.key] ?? {}) }
+  }
+
+  const extra: Record<string, string | number> = {}
+  for (const field of module.fields) {
+    if (!field.required) {
+      continue
+    }
+    if (field.type === 'number') {
+      extra[field.key] = 0
+    } else if (field.type === 'date') {
+      extra[field.key] = today
+    } else if (field.type === 'select') {
+      extra[field.key] = field.options?.[0] ?? ''
+    } else if (field.key === 'content' || field.key === 'study_content') {
+      extra[field.key] = title
+    } else {
+      extra[field.key] = '待补充'
+    }
+  }
+  return extra
+}
+
 function ModuleNotebookEmpty({
+  module,
   titleLabel,
-  onAdd
+  onAdd,
+  onQuickCreate
 }: {
+  module: ModuleDefinition
   titleLabel: string
   onAdd: () => void
+  onQuickCreate: (title: string) => Promise<void>
 }) {
   return (
     <div className="module-empty-notebook" data-testid="module-empty">
       <p className="module-empty-copy">第一页还空着。</p>
-      <div className="module-notebook-lines">
-        {[0, 1, 2, 3, 4].map((line) => (
-          <button
-            key={line}
-            className="module-notebook-line"
-            data-testid={`module-notebook-line-${line}`}
-            type="button"
-            onClick={onAdd}
-            aria-label={`写下第一条${titleLabel}`}
-          >
-            {line === 0 ? `写第一条${titleLabel}…` : '\u00a0'}
-          </button>
-        ))}
-      </div>
-      <p className="module-empty-hint">点一条横线，写下第一条{titleLabel}。</p>
+      <NotebookQuickInput
+        testId="module-empty-quick"
+        inputTestId="module-empty-input"
+        ariaLabel={`写下第一条${titleLabel}`}
+        placeholder={`写第一条${titleLabel}…`}
+        hint={`回车或点别处保存；也可以打开完整表单，补充${module.name}的其他信息。`}
+        onSubmit={onQuickCreate}
+      />
+      <button
+        className="period-action-button"
+        data-testid="module-empty-add"
+        type="button"
+        onClick={onAdd}
+      >
+        打开完整表单
+      </button>
+      <p className="module-empty-hint">快速记录会先填好必要字段，之后仍可编辑。</p>
     </div>
   )
 }
@@ -620,6 +662,28 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
     setEditor({ mode: 'create' })
   }
 
+  async function quickCreate(title: string): Promise<void> {
+    if (!window.planner) {
+      throw new Error('未检测到桌面桥接接口')
+    }
+    if (!data) {
+      throw new Error('记录本还没有加载完成')
+    }
+    const semanticDateField = getModuleDateField(data.module)
+    const quickExtra = buildQuickAddExtra(data.module, title)
+    const result = await window.planner.modules.createItem({
+      moduleKey: data.module.key,
+      title,
+      ...(semanticDateField ? {} : { recordDate: todayKey() }),
+      extra: quickExtra
+    })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+    setData(result.data)
+    setActionError(null)
+  }
+
   function startEdit(item: ModuleItem): void {
     setActionError(null)
     setEditor({ mode: 'edit', item })
@@ -751,7 +815,12 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
               </div>
 
               {data.items.length === 0 ? (
-                <ModuleNotebookEmpty titleLabel={titleLabel} onAdd={startCreate} />
+                <ModuleNotebookEmpty
+                  module={data.module}
+                  titleLabel={titleLabel}
+                  onAdd={startCreate}
+                  onQuickCreate={quickCreate}
+                />
               ) : (
                 <div className="module-list" data-testid="module-list">
                   {data.items.map((item) => (

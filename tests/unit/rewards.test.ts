@@ -89,6 +89,27 @@ describe('M3 reward wording and matching', () => {
     ])
   })
 
+  it('UT-REWARD-04 skips empty or unlinked rewards and keeps partial require_all=false matches in id order', () => {
+    const rewards = [
+      reward(24, '全员全勤', 'monthly', true, [1, 2]),
+      reward(23, '没有关联习惯', 'monthly', true, []),
+      reward(22, '关联了缺失习惯', 'monthly', true, [99]),
+      reward(21, '任一全勤', 'monthly', false, [2, 1]),
+      reward(20, '无人全勤', 'monthly', false, [2])
+    ]
+    const aggregates = [aggregate(2, '学英语', false), aggregate(1, '读书', true)]
+
+    expect(evaluateRewardDisplays(rewards, aggregates, 'monthly')).toEqual([
+      {
+        rewardId: 21,
+        period: 'monthly',
+        text: '任一全勤',
+        habitIds: [1],
+        message: '本月完成读书，任一全勤吧！'
+      }
+    ])
+  })
+
   it('UT-REWARD-03 maps period words, deduplicates reward ids and never mixes periods', () => {
     expect(rewardPeriodWord('daily')).toBe('今天')
     expect(rewardPeriodWord('weekly')).toBe('本周')

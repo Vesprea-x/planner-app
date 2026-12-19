@@ -13,6 +13,7 @@ import {
 import { getMonthGrid, getWeekdayIndex, parseDateKey, resolveDayParam } from '../../../shared/date'
 import type { IpcResult } from '../../../shared/ipc'
 import { useDebouncedSave } from '../hooks/useDebouncedSave'
+import { NotebookQuickInput } from '../components/NotebookQuickInput'
 
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const
 const MINI_WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'] as const
@@ -277,6 +278,21 @@ function DailyBoard({ date }: { date: string }) {
     }
   }, [date, reloadToken])
 
+  async function quickCreateHabit(name: string): Promise<void> {
+    if (!window.planner) {
+      throw new Error('未检测到桌面桥接接口')
+    }
+    const result = await window.planner.habits.create({
+      name,
+      scope: ['daily'],
+      restAllowance: { daily: 1, weekly: 0, monthly: 0, yearly: 0 }
+    })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+    setReloadToken((value) => value + 1)
+  }
+
   async function runAction(
     actionId: string,
     action: () => Promise<IpcResult<DailyPageData>>
@@ -509,10 +525,15 @@ function DailyBoard({ date }: { date: string }) {
 
               {day.habits.length === 0 ? (
                 <div className="daily-empty-notebook" data-testid="daily-habit-empty">
-                  <span />
-                  <span />
-                  <span />
                   <p>还没有每日习惯，给今天留一行空白吧。</p>
+                  <NotebookQuickInput
+                    testId="daily-habit-empty-quick"
+                    inputTestId="daily-habit-empty-input"
+                    ariaLabel="快速创建一个每日习惯"
+                    placeholder="写一个每日习惯，如 早睡…"
+                    hint="回车或点别处保存为每日习惯，默认每天休息额度为 1。"
+                    onSubmit={quickCreateHabit}
+                  />
                 </div>
               ) : (
                 <ul className="daily-habit-list" data-testid="daily-habit-list">

@@ -10,6 +10,7 @@ import {
   PeriodRewardList,
   SaveIndicator
 } from '../components/PeriodPanels'
+import { NotebookQuickInput } from '../components/NotebookQuickInput'
 
 function createGoalId(): string {
   return `goal-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
@@ -149,6 +150,18 @@ function YearEditor({ data }: { data: YearPageData }) {
     goalsSaver.schedule(next)
   }
 
+  async function quickAddGoal(text: string): Promise<void> {
+    if (!window.planner) {
+      throw new Error('未检测到桌面桥接接口')
+    }
+    const next = [...goals, { id: createGoalId(), text }]
+    const result = await window.planner.year.saveGoals({ year: yearText, goals: next })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+    setGoals(result.data.goals)
+  }
+
   function addGoal(): void {
     updateGoals([...goals, { id: createGoalId(), text: '' }])
   }
@@ -220,10 +233,15 @@ function YearEditor({ data }: { data: YearPageData }) {
           />
           {goals.length === 0 ? (
             <div className="period-empty-notebook" data-testid="year-goals-empty">
-              <span />
-              <span />
-              <span />
               <p>写下今年最想完成的一两件事，让它有一个被看见的位置。</p>
+              <NotebookQuickInput
+                testId="year-goals-empty-quick"
+                inputTestId="year-goal-empty-input"
+                ariaLabel="快速写下第一个年度目标"
+                placeholder="写下一个年度目标，回车或点别处保存…"
+                hint="回车或点别处保存；也可以点新增目标，继续补充第二条、第三条。"
+                onSubmit={quickAddGoal}
+              />
             </div>
           ) : (
             <div className="year-goal-list" data-testid="year-goal-list">
