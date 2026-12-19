@@ -32,8 +32,11 @@ import type {
   OpenAttachmentResult
 } from './attachments'
 import type {
+  CreateCustomModuleInput,
   CreateModuleItemInput,
+  DeleteCustomModuleInput,
   DeleteModuleItemInput,
+  ModuleDefinition,
   ModulePageData,
   UpdateModuleItemInput
 } from './modules'
@@ -72,6 +75,9 @@ export const IPC_CHANNELS = {
   modulesCreateItem: 'planner:modules:create-item',
   modulesUpdateItem: 'planner:modules:update-item',
   modulesDeleteItem: 'planner:modules:delete-item',
+  modulesGetDefinitions: 'planner:modules:get-definitions',
+  modulesCreateCustomModule: 'planner:modules:create-custom-module',
+  modulesDeleteCustomModule: 'planner:modules:delete-custom-module',
   attachmentsImport: 'planner:attachments:import',
   attachmentsPreview: 'planner:attachments:preview',
   attachmentsOpen: 'planner:attachments:open',
@@ -167,6 +173,9 @@ export interface PlannerApi {
     createItem: (input: CreateModuleItemInput) => Promise<IpcResult<ModulePageData>>
     updateItem: (input: UpdateModuleItemInput) => Promise<IpcResult<ModulePageData>>
     deleteItem: (input: DeleteModuleItemInput) => Promise<IpcResult<ModulePageData>>
+    getDefinitions: () => Promise<IpcResult<ModuleDefinition[]>>
+    createCustomModule: (input: CreateCustomModuleInput) => Promise<IpcResult<ModuleDefinition[]>>
+    deleteCustomModule: (input: DeleteCustomModuleInput) => Promise<IpcResult<ModuleDefinition[]>>
   }
   attachments: {
     importFiles: (input: ImportAttachmentsInput) => Promise<IpcResult<ImportAttachmentsResult>>

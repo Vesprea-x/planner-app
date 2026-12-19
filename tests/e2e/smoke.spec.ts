@@ -132,7 +132,15 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
     expect(exposure.weekMethods).toEqual(['get', 'savePlan', 'saveNote'])
     expect(exposure.monthMethods).toEqual(['get', 'saveNote'])
     expect(exposure.yearMethods).toEqual(['get', 'saveGoals', 'saveSummary'])
-    expect(exposure.modulesMethods).toEqual(['getPage', 'createItem', 'updateItem', 'deleteItem'])
+    expect(exposure.modulesMethods).toEqual([
+      'getPage',
+      'createItem',
+      'updateItem',
+      'deleteItem',
+      'getDefinitions',
+      'createCustomModule',
+      'deleteCustomModule'
+    ])
     expect(exposure.attachmentsMethods).toEqual(['importFiles', 'preview', 'open', 'cleanup'])
     expect(exposure.financeMethods).toEqual([
       'getPage',

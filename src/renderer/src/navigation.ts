@@ -1,6 +1,9 @@
 import { currentMonthKey, todayKey } from '../../shared/date'
+import { isCustomModuleKey, type ModuleDefinition } from '../../shared/modules'
 import type { PlannerModuleKey } from '../../shared/presets'
 import { PRESET_MODULES } from '../../shared/presets'
+
+export type CustomModuleKey = `custom-${string}`
 
 export type NavKey =
   | 'home'
@@ -9,6 +12,7 @@ export type NavKey =
   | 'month'
   | 'year'
   | PlannerModuleKey
+  | CustomModuleKey
   | 'finance'
   | 'wishes'
   | 'matrix'
@@ -52,6 +56,25 @@ const OTHER_ITEMS: readonly NavItem[] = [
 
 export const NAV_ITEMS: readonly NavItem[] = [...PLANNER_ITEMS, ...MODULE_ITEMS, ...OTHER_ITEMS]
 
+export const MODULES_CHANGED_EVENT = 'planner:modules-changed'
+
+export function buildNavItems(customModules: readonly ModuleDefinition[]): NavItem[] {
+  const customItems = customModules
+    .filter((module) => module.kind === 'custom')
+    .map((module) => ({
+      key: module.key as NavKey,
+      label: `${module.name}记录`,
+      glyph: Array.from(module.name.trim())[0] ?? '记'
+    }))
+  return [...PLANNER_ITEMS, ...MODULE_ITEMS, ...customItems, ...OTHER_ITEMS]
+}
+
+export function notifyModulesChanged(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(MODULES_CHANGED_EVENT))
+  }
+}
+
 export function isPlannerModuleKey(value: string): value is PlannerModuleKey {
   return PRESET_MODULES.some((module) => module.key === value)
 }
@@ -77,7 +100,7 @@ export function getNavPath(key: NavKey, now: Date = new Date()): string {
     case 'settings':
       return '/settings'
     default:
-      return isPlannerModuleKey(key) ? `/modules/${key}` : '/'
+      return isPlannerModuleKey(key) || isCustomModuleKey(key) ? `/modules/${key}` : '/'
   }
 }
 
@@ -97,7 +120,9 @@ export function getActiveNavKey(pathname: string): NavKey | null {
     case 'year':
       return root
     case 'modules':
-      return second && isPlannerModuleKey(second) ? second : null
+      return second && (isPlannerModuleKey(second) || isCustomModuleKey(second))
+        ? (second as NavKey)
+        : null
     case 'finance':
       return 'finance'
     case 'wishes':

@@ -1,10 +1,15 @@
+import { randomUUID } from 'node:crypto'
 import type Database from 'better-sqlite3'
 import { isValidAttachmentRelativePath, MAX_ATTACHMENTS_PER_RECORD } from '../../shared/attachments'
 import { isValidDateKey } from '../../shared/date'
 import {
+  CUSTOM_MODULE_FIELD_TYPES,
   getModuleDateField,
   getModuleTitleLabel,
+  type CreateCustomModuleInput,
   type CreateModuleItemInput,
+  type CustomModuleFieldType,
+  type DeleteCustomModuleInput,
   type DeleteModuleItemInput,
   type ModuleDefinition,
   type ModuleItem,
@@ -49,6 +54,19 @@ const FIELD_TYPES: ReadonlySet<string> = new Set([
   'date',
   'select'
 ])
+
+const CUSTOM_FIELD_TYPES: ReadonlySet<string> = new Set(CUSTOM_MODULE_FIELD_TYPES)
+
+const RESERVED_CUSTOM_FIELD_LABELS: ReadonlySet<string> = new Set([
+  '名称',
+  '日期',
+  '感悟',
+  '附件'
+])
+
+const MAX_CUSTOM_MODULE_NAME_LENGTH = 30
+const MAX_CUSTOM_FIELD_LABEL_LENGTH = 30
+const MAX_CUSTOM_MODULE_FIELDS = 20
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -220,6 +238,117 @@ export class ModuleService {
     private readonly attachments: AttachmentService
   ) {}
 
+  listDefinitions(): ModuleDefinition[] {
+    const rows = this.db
+      .prepare(
+        `SELECT id, module_key, name, kind, fields_json, created_at
+           FROM module_defs
+          ORDER BY id ASC`
+      )
+      .all() as ModuleRow[]
+    return rows.map((row) => this.readModuleDefinition(row))
+  }
+
+  createCustomModule(input: CreateCustomModuleInput): ModuleDefinition[] {
+    if (!isRecord(input)) {
+      throw new Error('模块数据无效')
+    }
+    if (typeof input.name !== 'string' || input.name.trim() === '') {
+      throw new Error('模块名称不能为空')
+    }
+    const name = input.name.trim()
+    if (Array.from(name).length > MAX_CUSTOM_MODULE_NAME_LENGTH) {
+      throw new Error(`模块名称不能超过 ${MAX_CUSTOM_MODULE_NAME_LENGTH} 个字`)
+    }
+    if (
+      this.db.prepare('SELECT id FROM module_defs WHERE name = ?').get(name) !== undefined
+    ) {
+      throw new Error('模块名称已存在')
+    }
+    if (!Array.isArray(input.fields)) {
+      throw new Error('模块字段数据无效')
+    }
+    if (input.fields.length > MAX_CUSTOM_MODULE_FIELDS) {
+      throw new Error(`自定义字段最多 ${MAX_CUSTOM_MODULE_FIELDS} 个`)
+    }
+
+    const labels = new Set<string>()
+    const fields: ModuleFieldDefinition[] = []
+    for (const field of input.fields) {
+      if (!isRecord(field)) {
+        throw new Error('模块字段数据无效')
+      }
+      if (typeof field.label !== 'string' || field.label.trim() === '') {
+        throw new Error('字段名称不能为空')
+      }
+      const label = field.label.trim()
+      if (Array.from(label).length > MAX_CUSTOM_FIELD_LABEL_LENGTH) {
+        throw new Error(`字段名称不能超过 ${MAX_CUSTOM_FIELD_LABEL_LENGTH} 个字`)
+      }
+      if (RESERVED_CUSTOM_FIELD_LABELS.has(label)) {
+        throw new Error(`字段名称“${label}”是固定字段，不能重复使用`)
+      }
+      if (labels.has(label)) {
+        throw new Error('字段名称不能重复')
+      }
+      if (typeof field.type !== 'string' || !CUSTOM_FIELD_TYPES.has(field.type)) {
+        throw new Error('字段类型无效')
+      }
+      if (field.required !== undefined && typeof field.required !== 'boolean') {
+        throw new Error('字段必填设置无效')
+      }
+      labels.add(label)
+      fields.push({
+        key: `field_${fields.length + 1}`,
+        label,
+        type: field.type as CustomModuleFieldType,
+        required: field.required === true
+      })
+    }
+
+    const key = `custom-${randomUUID()}`
+    this.db
+      .prepare(
+        `INSERT INTO module_defs (module_key, name, kind, fields_json, created_at)
+         VALUES (?, ?, 'custom', ?, ?)`
+      )
+      .run(key, name, JSON.stringify(fields), new Date().toISOString())
+
+    return this.listDefinitions()
+  }
+
+  deleteCustomModule(input: DeleteCustomModuleInput): ModuleDefinition[] {
+    if (!isRecord(input)) {
+      throw new Error('模块数据无效')
+    }
+    if (typeof input.moduleKey !== 'string' || input.moduleKey.trim() === '') {
+      throw new Error('模块标识无效')
+    }
+    if (typeof input.deleteFiles !== 'boolean') {
+      throw new Error('删除附件选项无效')
+    }
+
+    const module = this.loadModule(input.moduleKey)
+    if (module.kind !== 'custom') {
+      throw new Error('只能删除自定义模块')
+    }
+
+    const rows = this.db
+      .prepare('SELECT photo_paths FROM module_items WHERE module_id = ?')
+      .all(module.id) as { photo_paths: string }[]
+    const photoPaths = Array.from(
+      new Set(rows.flatMap((row) => parsePhotoPaths(row.photo_paths)))
+    )
+
+    this.db.prepare('DELETE FROM module_defs WHERE id = ?').run(module.id)
+
+    if (input.deleteFiles) {
+      this.attachments.cleanup({ paths: photoPaths })
+    }
+
+    return this.listDefinitions()
+  }
+
   getPage(moduleKey: string): ModulePageData {
     const module = this.loadModule(moduleKey)
     const rows = this.db
@@ -336,6 +465,10 @@ export class ModuleService {
       throw new Error('未找到记录模块')
     }
 
+    return this.readModuleDefinition(row)
+  }
+
+  private readModuleDefinition(row: ModuleRow): ModuleDefinition {
     return {
       id: row.id,
       key: row.module_key,

@@ -1,9 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Layout, Menu } from 'antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { AppInfo, DatabaseStatus } from '../../../shared/ipc'
-import { getActiveNavKey, getNavPath, NAV_ITEMS } from '../navigation'
+import type { ModuleDefinition } from '../../../shared/modules'
+import {
+  buildNavItems,
+  getActiveNavKey,
+  getNavPath,
+  MODULES_CHANGED_EVENT
+} from '../navigation'
 import type { NavKey } from '../navigation'
 
 const { Sider, Content } = Layout
@@ -16,20 +22,53 @@ export interface AppLayoutProps {
 
 export function AppLayout({ info, status, children }: AppLayoutProps) {
   const [collapsed, setCollapsed] = useState(false)
+  const [customModules, setCustomModules] = useState<ModuleDefinition[]>([])
   const location = useLocation()
   const navigate = useNavigate()
   const activeKey = getActiveNavKey(location.pathname)
 
-  const menuItems = NAV_ITEMS.map((item) => ({
-    key: item.key,
-    title: item.label,
-    icon: (
-      <span className="nav-glyph" aria-hidden="true">
-        {item.glyph}
-      </span>
-    ),
-    label: <span data-testid={`nav-item-${item.key}`}>{item.label}</span>
-  }))
+  useEffect(() => {
+    let active = true
+
+    async function loadModules(): Promise<void> {
+      if (!window.planner) {
+        return
+      }
+      try {
+        const result = await window.planner.modules.getDefinitions()
+        if (active && result.ok) {
+          setCustomModules(result.data.filter((module) => module.kind === 'custom'))
+        }
+      } catch {
+        // Navigation still works for built-in pages when module definitions cannot load.
+      }
+    }
+
+    void loadModules()
+    const handleModulesChanged = (): void => {
+      void loadModules()
+    }
+    window.addEventListener(MODULES_CHANGED_EVENT, handleModulesChanged)
+    return () => {
+      active = false
+      window.removeEventListener(MODULES_CHANGED_EVENT, handleModulesChanged)
+    }
+  }, [])
+
+  const menuItems = useMemo(
+    () =>
+      buildNavItems(customModules).map((item) => ({
+        key: item.key,
+        title: item.label,
+        icon: (
+          <span className="nav-glyph" aria-hidden="true">
+            {item.glyph}
+          </span>
+        ),
+        label: <span data-testid={`nav-item-${item.key}`}>{item.label}</span>
+      })),
+    [customModules]
+  )
 
   return (
     <Layout className="app-shell">

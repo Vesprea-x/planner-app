@@ -7,6 +7,26 @@ import { PRESET_MODULE_DATE_FIELDS, PRESET_MODULES } from './presets'
 
 export type ModuleKind = 'preset' | 'custom'
 
+export const CUSTOM_MODULE_FIELD_TYPES = ['text', 'textarea', 'number', 'date'] as const
+
+export type CustomModuleFieldType = (typeof CUSTOM_MODULE_FIELD_TYPES)[number]
+
+export interface CustomModuleFieldInput {
+  label: string
+  type: CustomModuleFieldType
+  required: boolean
+}
+
+export interface CreateCustomModuleInput {
+  name: string
+  fields: CustomModuleFieldInput[]
+}
+
+export interface DeleteCustomModuleInput {
+  moduleKey: string
+  deleteFiles: boolean
+}
+
 export interface ModuleDefinition {
   id: number
   key: string
@@ -76,4 +96,11 @@ export function getModuleDateField(module: ModuleDefinition): string | null {
 
   const field = PRESET_MODULE_DATE_FIELDS[module.key as PlannerModuleKey]
   return field && field !== 'record_date' ? field : null
+}
+
+const CUSTOM_MODULE_KEY_PATTERN =
+  /^custom-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+export function isCustomModuleKey(value: string): value is `custom-${string}` {
+  return CUSTOM_MODULE_KEY_PATTERN.test(value)
 }

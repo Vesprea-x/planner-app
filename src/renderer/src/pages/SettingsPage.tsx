@@ -10,6 +10,13 @@ import {
   type HabitRecord,
   type RewardRecord
 } from '../../../shared/habits'
+import {
+  CUSTOM_MODULE_FIELD_TYPES,
+  type CreateCustomModuleInput,
+  type CustomModuleFieldType,
+  type ModuleDefinition
+} from '../../../shared/modules'
+import { notifyModulesChanged } from '../navigation'
 
 const SCOPE_LABELS: Readonly<Record<PlannerScope, string>> = {
   daily: '每日',
@@ -28,13 +35,26 @@ const REWARD_PERIOD_OPTIONS: ReadonlyArray<{ value: PlannerScope; label: string 
 type HabitEditing = 'new' | HabitRecord | null
 type RewardEditing = 'new' | RewardRecord | null
 
+const CUSTOM_FIELD_TYPE_LABELS: Readonly<Record<CustomModuleFieldType, string>> = {
+  text: '单行文本',
+  textarea: '多行文本',
+  number: '数字',
+  date: '日期'
+}
+
 export function SettingsPage() {
   const [overview, setOverview] = useState<HabitOverview | null>(null)
+  const [modules, setModules] = useState<ModuleDefinition[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
   const [habitEditing, setHabitEditing] = useState<HabitEditing>(null)
   const [rewardEditing, setRewardEditing] = useState<RewardEditing>(null)
+  const [moduleEditing, setModuleEditing] = useState(false)
+  const [moduleDeleteTarget, setModuleDeleteTarget] = useState<ModuleDefinition | null>(null)
+  const [moduleDeleteFiles, setModuleDeleteFiles] = useState(false)
+  const [moduleDeleteBusy, setModuleDeleteBusy] = useState(false)
+  const [moduleDeleteError, setModuleDeleteError] = useState<string | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -47,12 +67,19 @@ export function SettingsPage() {
         if (!window.planner) {
           throw new Error('未检测到桌面桥接接口')
         }
-        const result = await window.planner.habits.getOverview()
-        if (!result.ok) {
-          throw new Error(result.error.message)
+        const [habitResult, moduleResult] = await Promise.all([
+          window.planner.habits.getOverview(),
+          window.planner.modules.getDefinitions()
+        ])
+        if (!habitResult.ok) {
+          throw new Error(habitResult.error.message)
+        }
+        if (!moduleResult.ok) {
+          throw new Error(moduleResult.error.message)
         }
         if (active) {
-          setOverview(result.data)
+          setOverview(habitResult.data)
+          setModules(moduleResult.data)
         }
       } catch (cause) {
         if (active) {
@@ -110,6 +137,44 @@ export function SettingsPage() {
     setRewardEditing(null)
   }
 
+  function openModuleDelete(module: ModuleDefinition): void {
+    setModuleDeleteTarget(module)
+    setModuleDeleteFiles(false)
+    setModuleDeleteError(null)
+  }
+
+  async function confirmModuleDelete(): Promise<void> {
+    if (!moduleDeleteTarget) {
+      return
+    }
+    setModuleDeleteError(null)
+    setModuleDeleteBusy(true)
+    try {
+      const result = await window.planner.modules.deleteCustomModule({
+        moduleKey: moduleDeleteTarget.key,
+        deleteFiles: moduleDeleteFiles
+      })
+      if (!result.ok) {
+        setModuleDeleteError(result.error.message)
+        return
+      }
+      setModules(result.data)
+      setModuleDeleteTarget(null)
+      setModuleDeleteFiles(false)
+      notifyModulesChanged()
+    } finally {
+      setModuleDeleteBusy(false)
+    }
+  }
+
+  function moduleCreated(next: ModuleDefinition[]): void {
+    setModules(next)
+    setModuleEditing(false)
+    notifyModulesChanged()
+  }
+
+  const customModules = modules.filter((module) => module.kind === 'custom')
+
   return (
     <section className="page-surface period-page settings-page" data-testid="settings-page">
       <header className="page-heading">
@@ -164,7 +229,8 @@ export function SettingsPage() {
           </button>
         </div>
       ) : (
-        <div className="settings-grid">
+        <>
+          <div className="settings-grid">
           <section className="period-panel settings-panel" data-testid="habit-settings-panel">
             <header className="period-panel-heading">
               <div>
@@ -357,12 +423,365 @@ export function SettingsPage() {
               </div>
             )}
           </section>
+
+          <section
+            className="period-panel settings-panel custom-module-settings-panel"
+            data-testid="module-settings-panel"
+          >
+            <header className="period-panel-heading">
+              <div>
+                <p className="period-panel-kicker">自己的记录方式</p>
+                <h3>记录模块</h3>
+              </div>
+              <div className="period-panel-aside">
+                <button
+                  type="button"
+                  className="period-action-button"
+                  data-testid="custom-module-add"
+                  onClick={() => {
+                    setHabitEditing(null)
+                    setRewardEditing(null)
+                    setModuleEditing(true)
+                  }}
+                >
+                  添加模块
+                </button>
+              </div>
+            </header>
+
+            {customModules.length === 0 ? (
+              <div className="period-empty-notebook" data-testid="custom-module-empty">
+                <span />
+                <span />
+                <span />
+                <p>还没有自定义模块。把正在坚持的小事情也写进来吧。</p>
+              </div>
+            ) : (
+              <div className="settings-list" data-testid="custom-module-list">
+                {customModules.map((module) => (
+                  <article
+                    className="settings-item"
+                    data-testid={`custom-module-row-${module.id}`}
+                    key={module.id}
+                  >
+                    <div className="settings-item-main">
+                      <h4>{module.name}</h4>
+                      <div className="settings-chip-row">
+                        <span className="settings-chip">自定义模块</span>
+                        <span className="settings-chip">
+                          {module.fields.length > 0
+                            ? `${module.fields.length} 个自定义字段`
+                            : '只使用固定字段'}
+                        </span>
+                      </div>
+                      <p className="settings-item-meta">
+                        自定义字段：
+                        {module.fields.length > 0
+                          ? module.fields.map((field) => field.label).join('、')
+                          : '暂无，使用名称、日期、感悟和附件'}
+                      </p>
+                    </div>
+                    <div className="settings-item-actions">
+                      <button
+                        type="button"
+                        className="settings-link-button is-danger"
+                        data-testid={`custom-module-delete-${module.id}`}
+                        onClick={() => openModuleDelete(module)}
+                      >
+                        删除
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            <p className="custom-module-note">
+              阅读、观影、运动、美食、学习、旅行和财务是内置模块，不能删除。
+            </p>
+          </section>
         </div>
+
+          {moduleEditing && (
+            <CustomModuleEditor
+              onCancel={() => setModuleEditing(false)}
+              onSaved={moduleCreated}
+            />
+          )}
+
+          {moduleDeleteTarget && (
+            <div
+              className="module-modal-backdrop"
+              data-testid="custom-module-delete-backdrop"
+            >
+              <div
+                className="module-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="custom-module-delete-title"
+                data-testid="custom-module-delete-dialog"
+              >
+                <h3 id="custom-module-delete-title">删除模块</h3>
+                <p className="module-modal-note">
+                  确定删除“{moduleDeleteTarget.name}”模块吗？模块中的记录会一起删除，
+                  删除后不能恢复。
+                </p>
+                <label className="module-checkbox-line">
+                  <input
+                    type="checkbox"
+                    data-testid="custom-module-delete-files"
+                    checked={moduleDeleteFiles}
+                    onChange={(event) => setModuleDeleteFiles(event.target.checked)}
+                  />
+                  <span>同时删除附件文件（未勾选时保留磁盘文件）</span>
+                </label>
+                {moduleDeleteError && (
+                  <div
+                    className="module-form-error"
+                    role="alert"
+                    data-testid="custom-module-delete-error"
+                  >
+                    {moduleDeleteError}
+                  </div>
+                )}
+                <div className="module-modal-actions">
+                  <button
+                    type="button"
+                    className="settings-link-button"
+                    data-testid="custom-module-delete-cancel"
+                    disabled={moduleDeleteBusy}
+                    onClick={() => {
+                      setModuleDeleteTarget(null)
+                      setModuleDeleteError(null)
+                    }}
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    className="module-delete-confirm"
+                    data-testid="custom-module-delete-confirm"
+                    disabled={moduleDeleteBusy}
+                    onClick={() => void confirmModuleDelete()}
+                  >
+                    {moduleDeleteBusy ? '删除中…' : '确认删除'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       <p className="settings-footnote">主题、备份和导出将在后续阶段接入这一页。</p>
     </section>
   )
+}
+
+function CustomModuleEditor({
+  onCancel,
+  onSaved
+}: {
+  onCancel: () => void
+  onSaved: (modules: ModuleDefinition[]) => void
+}) {
+  const [name, setName] = useState('')
+  const [fields, setFields] = useState<CustomModuleFieldDraft[]>([
+    { label: '', type: 'text', required: false }
+  ])
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  function updateField(index: number, patch: Partial<CustomModuleFieldDraft>): void {
+    setFields((current) =>
+      current.map((field, fieldIndex) =>
+        fieldIndex === index ? { ...field, ...patch } : field
+      )
+    )
+  }
+
+  function removeField(index: number): void {
+    setFields((current) => current.filter((_, fieldIndex) => fieldIndex !== index))
+  }
+
+  function addField(): void {
+    if (fields.length >= 20) {
+      setError('自定义字段最多 20 个')
+      return
+    }
+    setFields((current) => [...current, { label: '', type: 'text', required: false }])
+  }
+
+  async function submit(): Promise<void> {
+    setError(null)
+    setSaving(true)
+    try {
+      const input: CreateCustomModuleInput = {
+        name: name.trim(),
+        fields: fields.map((field) => ({
+          label: field.label.trim(),
+          type: field.type,
+          required: field.required
+        }))
+      }
+      const result = await window.planner.modules.createCustomModule(input)
+      if (!result.ok) {
+        setError(result.error.message)
+        return
+      }
+      onSaved(result.data)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="module-modal-backdrop" data-testid="custom-module-modal-backdrop">
+      <div
+        className="module-modal custom-module-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="custom-module-modal-title"
+        data-testid="custom-module-modal"
+      >
+        <form
+          className="custom-module-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void submit()
+          }}
+        >
+          <h3 id="custom-module-modal-title">添加记录模块</h3>
+          <p className="module-modal-note">
+            名称、日期、感悟和附件是每条记录固定会有的内容。再按需要加几个自己的字段。
+          </p>
+
+          <label className="settings-field">
+            <span>模块名称</span>
+            <input
+              type="text"
+              value={name}
+              maxLength={30}
+              placeholder="例如：咖啡、宠物、种植"
+              data-testid="custom-module-name-input"
+              onChange={(event) => setName(event.target.value)}
+              autoFocus
+            />
+          </label>
+
+          <div className="custom-module-fields-heading">
+            <span>自定义字段</span>
+            <button
+              type="button"
+              className="settings-link-button"
+              data-testid="custom-module-add-field"
+              disabled={fields.length >= 20}
+              onClick={addField}
+            >
+              添加字段
+            </button>
+          </div>
+
+          {fields.length === 0 && (
+            <p className="settings-hint" data-testid="custom-module-fields-empty">
+              还没有自定义字段，保存后只使用固定字段。
+            </p>
+          )}
+
+          <div className="custom-module-fields" data-testid="custom-module-fields">
+            {fields.map((field, index) => (
+              <div
+                className="custom-module-field-row"
+                data-testid={`custom-module-field-row-${index}`}
+                key={index}
+              >
+                <label className="settings-field custom-module-field-name">
+                  <span>字段名称</span>
+                  <input
+                    type="text"
+                    value={field.label}
+                    maxLength={30}
+                    placeholder={`字段 ${index + 1} 名称`}
+                    data-testid={`custom-module-field-label-${index}`}
+                    onChange={(event) => updateField(index, { label: event.target.value })}
+                  />
+                </label>
+                <label className="settings-field custom-module-field-type">
+                  <span>字段类型</span>
+                  <select
+                    value={field.type}
+                    data-testid={`custom-module-field-type-${index}`}
+                    onChange={(event) =>
+                      updateField(index, { type: event.target.value as CustomModuleFieldType })
+                    }
+                  >
+                    {CUSTOM_MODULE_FIELD_TYPES.map((type) => (
+                      <option value={type} key={type}>
+                        {CUSTOM_FIELD_TYPE_LABELS[type]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="settings-check custom-module-field-required">
+                  <input
+                    type="checkbox"
+                    checked={field.required}
+                    data-testid={`custom-module-field-required-${index}`}
+                    onChange={(event) => updateField(index, { required: event.target.checked })}
+                  />
+                  <span>必填</span>
+                </label>
+                <button
+                  type="button"
+                  className="settings-link-button is-danger custom-module-field-remove"
+                  data-testid={`custom-module-field-remove-${index}`}
+                  onClick={() => removeField(index)}
+                >
+                  移除字段
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {error && (
+            <div
+              className="module-form-error"
+              role="alert"
+              data-testid="custom-module-form-error"
+            >
+              {error}
+            </div>
+          )}
+
+          <div className="module-modal-actions">
+            <button
+              type="button"
+              className="settings-link-button"
+              data-testid="custom-module-cancel"
+              disabled={saving}
+              onClick={onCancel}
+            >
+              取消
+            </button>
+            <button
+              type="submit"
+              className="period-action-button"
+              data-testid="custom-module-save"
+              disabled={saving}
+            >
+              {saving ? '保存中…' : '保存模块'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+interface CustomModuleFieldDraft {
+  label: string
+  type: CustomModuleFieldType
+  required: boolean
 }
 
 function HabitEditor({

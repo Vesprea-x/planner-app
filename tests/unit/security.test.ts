@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { createPlannerApi, type PlannerInvoke } from '../../src/preload/api'
 import type { CreateHabitInput, CreateRewardInput } from '../../src/shared/habits'
 import type {
+  CreateCustomModuleInput,
   CreateModuleItemInput,
+  DeleteCustomModuleInput,
   DeleteModuleItemInput,
   UpdateModuleItemInput
 } from '../../src/shared/modules'
@@ -65,7 +67,15 @@ describe('M0 bridge and window policy', () => {
     expect(Object.keys(api.week)).toEqual(['get', 'savePlan', 'saveNote'])
     expect(Object.keys(api.month)).toEqual(['get', 'saveNote'])
     expect(Object.keys(api.year)).toEqual(['get', 'saveGoals', 'saveSummary'])
-    expect(Object.keys(api.modules)).toEqual(['getPage', 'createItem', 'updateItem', 'deleteItem'])
+    expect(Object.keys(api.modules)).toEqual([
+      'getPage',
+      'createItem',
+      'updateItem',
+      'deleteItem',
+      'getDefinitions',
+      'createCustomModule',
+      'deleteCustomModule'
+    ])
     expect(Object.keys(api.attachments)).toEqual(['importFiles', 'preview', 'open', 'cleanup'])
     expect(Object.keys(api.finance)).toEqual([
       'getPage',
@@ -181,6 +191,18 @@ describe('M0 bridge and window policy', () => {
     await api.finance.updateRecord(financeUpdateInput)
     await api.finance.deleteRecord(financeDeleteInput)
 
+    const customModuleCreateInput: CreateCustomModuleInput = {
+      name: '咖啡',
+      fields: [{ label: '产地', type: 'text', required: false }]
+    }
+    const customModuleDeleteInput: DeleteCustomModuleInput = {
+      moduleKey: 'custom-00000000-0000-4000-8000-000000000000',
+      deleteFiles: true
+    }
+    await api.modules.getDefinitions()
+    await api.modules.createCustomModule(customModuleCreateInput)
+    await api.modules.deleteCustomModule(customModuleDeleteInput)
+
     expect(calls).toEqual([
       { channel: IPC_CHANNELS.appInfo, args: [] },
       { channel: IPC_CHANNELS.databaseStatus, args: [] },
@@ -225,7 +247,10 @@ describe('M0 bridge and window policy', () => {
       { channel: IPC_CHANNELS.financeGet, args: [month] },
       { channel: IPC_CHANNELS.financeCreateRecord, args: [financeInput] },
       { channel: IPC_CHANNELS.financeUpdateRecord, args: [financeUpdateInput] },
-      { channel: IPC_CHANNELS.financeDeleteRecord, args: [financeDeleteInput] }
+      { channel: IPC_CHANNELS.financeDeleteRecord, args: [financeDeleteInput] },
+      { channel: IPC_CHANNELS.modulesGetDefinitions, args: [] },
+      { channel: IPC_CHANNELS.modulesCreateCustomModule, args: [customModuleCreateInput] },
+      { channel: IPC_CHANNELS.modulesDeleteCustomModule, args: [customModuleDeleteInput] }
     ])
     expect([...ALLOWED_IPC_CHANNELS].sort()).toEqual(Object.values(IPC_CHANNELS).sort())
 

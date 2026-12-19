@@ -40,8 +40,11 @@ import type {
   OpenAttachmentResult
 } from '../shared/attachments'
 import type {
+  CreateCustomModuleInput,
   CreateModuleItemInput,
+  DeleteCustomModuleInput,
   DeleteModuleItemInput,
+  ModuleDefinition,
   ModulePageData,
   UpdateModuleItemInput
 } from '../shared/modules'
@@ -120,7 +123,13 @@ export function createPlannerApi(invoke: PlannerInvoke): PlannerApi {
       updateItem: (input: UpdateModuleItemInput) =>
         invoke<ModulePageData>(IPC_CHANNELS.modulesUpdateItem, input),
       deleteItem: (input: DeleteModuleItemInput) =>
-        invoke<ModulePageData>(IPC_CHANNELS.modulesDeleteItem, input)
+        invoke<ModulePageData>(IPC_CHANNELS.modulesDeleteItem, input),
+      getDefinitions: () =>
+        invoke<ModuleDefinition[]>(IPC_CHANNELS.modulesGetDefinitions),
+      createCustomModule: (input: CreateCustomModuleInput) =>
+        invoke<ModuleDefinition[]>(IPC_CHANNELS.modulesCreateCustomModule, input),
+      deleteCustomModule: (input: DeleteCustomModuleInput) =>
+        invoke<ModuleDefinition[]>(IPC_CHANNELS.modulesDeleteCustomModule, input)
     },
     attachments: {
       importFiles: (input: ImportAttachmentsInput) =>

@@ -26,7 +26,9 @@ import type {
   ImportAttachmentsInput
 } from '../shared/attachments'
 import type {
+  CreateCustomModuleInput,
   CreateModuleItemInput,
+  DeleteCustomModuleInput,
   DeleteModuleItemInput,
   UpdateModuleItemInput
 } from '../shared/modules'
@@ -154,6 +156,17 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   )
   registerSafeHandler(IPC_CHANNELS.modulesDeleteItem, (input: DeleteModuleItemInput) =>
     dependencies.modules.deleteItem(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.modulesGetDefinitions, () =>
+    dependencies.modules.listDefinitions()
+  )
+  registerSafeHandler(
+    IPC_CHANNELS.modulesCreateCustomModule,
+    (input: CreateCustomModuleInput) => dependencies.modules.createCustomModule(input)
+  )
+  registerSafeHandler(
+    IPC_CHANNELS.modulesDeleteCustomModule,
+    (input: DeleteCustomModuleInput) => dependencies.modules.deleteCustomModule(input)
   )
 
   registerSafeHandler(IPC_CHANNELS.attachmentsImport, (input: ImportAttachmentsInput) =>

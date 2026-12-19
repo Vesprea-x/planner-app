@@ -14,6 +14,7 @@ import {
   getModuleDateField,
   getModulePresentation,
   getModuleTitleLabel,
+  isCustomModuleKey,
   type ModuleDefinition,
   type ModuleItem,
   type ModulePageData
@@ -567,7 +568,7 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [reloadVersion, setReloadVersion] = useState(0)
 
-  const fallbackName = getModulePresentation(moduleKey)?.name ?? '记录'
+  const fallbackName = getModulePresentation(moduleKey)?.name ?? '自定义'
   const moduleName = data?.module.name ?? fallbackName
   const title = `${moduleName}记录`
   const titleLabel = data ? getModuleTitleLabel(data.module.key) : getModuleTitleLabel(moduleKey)
@@ -875,7 +876,7 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
 export function ModulePage() {
   const { moduleKey } = useParams<{ moduleKey: string }>()
 
-  if (!moduleKey || !isPlannerModuleKey(moduleKey)) {
+  if (!moduleKey || (!isPlannerModuleKey(moduleKey) && !isCustomModuleKey(moduleKey))) {
     return <Navigate to="/" replace />
   }
 
