@@ -3,10 +3,10 @@ import { Alert, Spin } from 'antd'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import type { AppInfo, DatabaseStatus } from '../../shared/ipc'
 import { AppLayout } from './layout/AppLayout'
+import { DailyPage } from './pages/DailyPage'
 import { HomeCalendar } from './pages/HomeCalendar'
 import {
   DayIndexRedirect,
-  DayPage,
   FinancePage,
   MatrixPage,
   ModulePage,
@@ -120,7 +120,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<HomeCalendar />} />
         <Route path="/day" element={<DayIndexRedirect />} />
-        <Route path="/day/:date" element={<DayPage />} />
+        <Route path="/day/:date" element={<DailyPage />} />
         <Route path="/week" element={<WeekIndexRedirect />} />
         <Route path="/week/:date" element={<WeekPage />} />
         <Route path="/month" element={<MonthIndexRedirect />} />

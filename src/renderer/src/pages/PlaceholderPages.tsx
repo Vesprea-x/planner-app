@@ -4,7 +4,6 @@ import {
   addDays,
   currentMonthKey,
   getWeekStart,
-  resolveDayParam,
   resolveMonthParam,
   resolveWeekParam,
   resolveYearParam,
@@ -73,26 +72,6 @@ function PlaceholderPage({
         </Link>
       </div>
     </section>
-  )
-}
-
-export function DayPage() {
-  const { date } = useParams<{ date: string }>()
-  const canonical = resolveDayParam(date)
-  if (!date || date !== canonical) {
-    return <Navigate to={`/day/${canonical}`} replace />
-  }
-
-  return (
-    <PlaceholderPage
-      pageTestId="day-page"
-      kicker="计划 · 日视图"
-      title="日计划"
-      description="把一天拆成可以完成的小段。"
-      emblem="日"
-      facts={[{ label: '日期', value: date, testId: 'day-date' }]}
-      hint="当天状态、时间轴、待办与习惯打卡会在后续阶段接入；这里先保留页面位置和日期路由。"
-    />
   )
 }
 

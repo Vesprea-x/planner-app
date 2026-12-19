@@ -87,7 +87,8 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
           ?.node,
         plannerKeys: Object.keys(planner).sort(),
         appMethods: Object.keys(planner.app as object),
-        databaseMethods: Object.keys(planner.database as object)
+        databaseMethods: Object.keys(planner.database as object),
+        dailyMethods: Object.keys(planner.daily as object)
       }
     })
 
@@ -95,9 +96,17 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
     expect(exposure.hasIpcRenderer).toBe('undefined')
     expect(exposure.hasGenericInvoke).toBe('undefined')
     expect(exposure.hasNodeProcess).toBe('undefined')
-    expect(exposure.plannerKeys).toEqual(['app', 'database'])
+    expect(exposure.plannerKeys).toEqual(['app', 'daily', 'database'])
     expect(exposure.appMethods).toEqual(['getInfo'])
     expect(exposure.databaseMethods).toEqual(['getStatus'])
+    expect(exposure.dailyMethods).toEqual([
+      'get',
+      'setStatus',
+      'saveTimeline',
+      'saveFreeNotes',
+      'setHabitState',
+      'setHabitFocus'
+    ])
 
     const screenshotPath = process.env.E_PLANNER_E2E_SCREENSHOT_PATH
     if (screenshotPath) {

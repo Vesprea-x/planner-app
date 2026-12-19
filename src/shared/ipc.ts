@@ -1,6 +1,21 @@
+import type {
+  DailyPageData,
+  SaveDailyFreeNotesInput,
+  SaveDailyTimelineInput,
+  SetDailyStatusInput,
+  SetHabitFocusInput,
+  SetHabitStateInput
+} from './daily'
+
 export const IPC_CHANNELS = {
   appInfo: 'planner:app-info',
-  databaseStatus: 'planner:database-status'
+  databaseStatus: 'planner:database-status',
+  dailyGet: 'planner:daily:get',
+  dailySetStatus: 'planner:daily:set-status',
+  dailySaveTimeline: 'planner:daily:save-timeline',
+  dailySaveFreeNotes: 'planner:daily:save-free-notes',
+  dailySetHabitState: 'planner:daily:set-habit-state',
+  dailySetHabitFocus: 'planner:daily:set-habit-focus'
 } as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
@@ -49,5 +64,13 @@ export interface PlannerApi {
   }
   database: {
     getStatus: () => Promise<IpcResult<DatabaseStatus>>
+  }
+  daily: {
+    get: (date: string) => Promise<IpcResult<DailyPageData>>
+    setStatus: (input: SetDailyStatusInput) => Promise<IpcResult<DailyPageData>>
+    saveTimeline: (input: SaveDailyTimelineInput) => Promise<IpcResult<DailyPageData>>
+    saveFreeNotes: (input: SaveDailyFreeNotesInput) => Promise<IpcResult<DailyPageData>>
+    setHabitState: (input: SetHabitStateInput) => Promise<IpcResult<DailyPageData>>
+    setHabitFocus: (input: SetHabitFocusInput) => Promise<IpcResult<DailyPageData>>
   }
 }
