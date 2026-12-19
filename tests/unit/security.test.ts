@@ -52,6 +52,7 @@ describe('M0 bridge and window policy', () => {
       'database',
       'finance',
       'habits',
+      'matrix',
       'modules',
       'month',
       'rewards',
@@ -99,6 +100,7 @@ describe('M0 bridge and window policy', () => {
       'setManualAchieved',
       'onChanged'
     ])
+    expect(Object.keys(api.matrix)).toEqual(['get'])
     expect((api as unknown as Record<string, unknown>).invoke).toBeUndefined()
     expect((api as unknown as Record<string, unknown>).ipcRenderer).toBeUndefined()
 
@@ -236,6 +238,7 @@ describe('M0 bridge and window policy', () => {
     await api.wishes.update(wishUpdateInput)
     await api.wishes.delete(wishDeleteInput)
     await api.wishes.setManualAchieved(wishManualInput)
+    await api.matrix.get(month)
 
     expect(calls).toEqual([
       { channel: IPC_CHANNELS.appInfo, args: [] },
@@ -290,7 +293,8 @@ describe('M0 bridge and window policy', () => {
       { channel: IPC_CHANNELS.wishesCreate, args: [wishCreateInput] },
       { channel: IPC_CHANNELS.wishesUpdate, args: [wishUpdateInput] },
       { channel: IPC_CHANNELS.wishesDelete, args: [wishDeleteInput] },
-      { channel: IPC_CHANNELS.wishesSetManualAchieved, args: [wishManualInput] }
+      { channel: IPC_CHANNELS.wishesSetManualAchieved, args: [wishManualInput] },
+      { channel: IPC_CHANNELS.matrixGet, args: [month] }
     ])
     expect([...ALLOWED_IPC_CHANNELS].sort()).toEqual(Object.values(IPC_CHANNELS).sort())
 

@@ -36,6 +36,11 @@ import {
   type YearPageData,
   type YearlyGoal
 } from '../../shared/period'
+import {
+  isMatrixCellDone,
+  type MatrixPageData,
+  type MatrixRow
+} from '../../shared/matrix'
 
 interface HabitRow {
   id: number
@@ -74,6 +79,13 @@ interface MonthCountRow {
 interface LogDateRow {
   habit_id: number
   date: string
+}
+
+interface MatrixLogRow {
+  habit_id: number
+  date: string
+  completed: number
+  is_rest_day: number
 }
 
 interface WeekPlanRow {
@@ -255,6 +267,55 @@ export class AggregationService {
     const text = requireString(source.text, '月备注参数无效')
     this.savePeriodNote('month', monthKey, text)
     return this.getMonth(monthKey)
+  }
+
+  getMatrix(rawMonth: string): MatrixPageData {
+    if (typeof rawMonth !== 'string' || !isValidMonthKey(rawMonth)) {
+      throw new Error('月份参数无效')
+    }
+
+    const bounds = getPeriodBounds('monthly', rawMonth)
+    const habitRows = this.db.prepare(HABIT_SELECT).all() as HabitRow[]
+    const habits = habitRows
+      .filter((row) => habitIncludesScope(parseStoredScopes(row.scope), 'daily'))
+      .map((row) => ({ id: row.id, name: row.name }))
+
+    const logRows = this.db
+      .prepare(
+        `SELECT habit_id, date, completed, is_rest_day
+         FROM habit_logs
+         WHERE date >= ? AND date <= ?`
+      )
+      .all(bounds.startDate, bounds.endDate) as MatrixLogRow[]
+
+    const doneByDate = new Map<string, Set<number>>()
+    for (const row of logRows) {
+      if (!isMatrixCellDone(row.completed === 1, row.is_rest_day === 1)) {
+        continue
+      }
+      const doneSet = doneByDate.get(row.date) ?? new Set<number>()
+      doneSet.add(row.habit_id)
+      doneByDate.set(row.date, doneSet)
+    }
+
+    const days: MatrixRow[] = Array.from({ length: bounds.totalDays }, (_, index) => {
+      const date = addDays(bounds.startDate, index)
+      const doneSet = doneByDate.get(date)
+      return {
+        date,
+        cells: habits.map((habit) => ({
+          habitId: habit.id,
+          done: doneSet?.has(habit.id) ?? false
+        }))
+      }
+    })
+
+    return {
+      month: bounds.key,
+      totalDays: bounds.totalDays,
+      days,
+      habits
+    }
   }
 
   getYear(rawYear: string): YearPageData {

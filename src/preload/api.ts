@@ -63,6 +63,7 @@ import type {
   WishEvaluationResult,
   WishPageData
 } from '../shared/wishes'
+import type { MatrixPageData } from '../shared/matrix'
 
 export type PlannerInvoke = <T>(
   channel: IpcChannel,
@@ -186,6 +187,9 @@ export function createPlannerApi(
           listener(payload as WishEvaluationResult)
         })
       }
+    },
+    matrix: {
+      get: (month: string) => invoke<MatrixPageData>(IPC_CHANNELS.matrixGet, month)
     }
   }
 }

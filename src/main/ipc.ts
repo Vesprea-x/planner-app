@@ -192,6 +192,9 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   registerSafeHandler(IPC_CHANNELS.yearSaveSummary, (input: SaveYearSummaryInput) =>
     dependencies.aggregation.saveYearSummary(input)
   )
+  registerSafeHandler(IPC_CHANNELS.matrixGet, (month: string) =>
+    dependencies.aggregation.getMatrix(month)
+  )
 
   registerSafeHandler(IPC_CHANNELS.modulesGet, (moduleKey: string) =>
     dependencies.modules.getPage(moduleKey)

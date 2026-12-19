@@ -54,6 +54,7 @@ import type {
   WishEvaluationResult,
   WishPageData
 } from './wishes'
+import type { MatrixPageData } from './matrix'
 
 export const IPC_CHANNELS = {
   appInfo: 'planner:app-info',
@@ -99,7 +100,8 @@ export const IPC_CHANNELS = {
   wishesCreate: 'planner:wishes:create',
   wishesUpdate: 'planner:wishes:update',
   wishesDelete: 'planner:wishes:delete',
-  wishesSetManualAchieved: 'planner:wishes:set-manual-achieved'
+  wishesSetManualAchieved: 'planner:wishes:set-manual-achieved',
+  matrixGet: 'planner:matrix:get'
 } as const
 
 /** Fixed event sent by main when wish achievement state was evaluated. */
@@ -214,5 +216,8 @@ export interface PlannerApi {
     delete: (input: DeleteWishInput) => Promise<IpcResult<WishEvaluationResult>>
     setManualAchieved: (input: SetManualWishInput) => Promise<IpcResult<WishEvaluationResult>>
     onChanged: (listener: (result: WishEvaluationResult) => void) => () => void
+  }
+  matrix: {
+    get: (month: string) => Promise<IpcResult<MatrixPageData>>
   }
 }
