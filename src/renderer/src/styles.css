@@ -1523,3 +1523,947 @@ select:focus-visible {
     padding-bottom: 14px;
   }
 }
+
+/* ---------- period pages (week / month / year) ---------- */
+
+.period-page {
+  padding-bottom: 28px;
+}
+
+.period-page .page-heading {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+}
+
+.period-page .page-lead {
+  max-width: 680px;
+}
+
+.page-heading-side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.period-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--planner-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--planner-primary-strong);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.period-back:hover {
+  border-color: rgba(91, 140, 133, 0.3);
+  background: var(--planner-primary-soft);
+}
+
+.period-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.period-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--planner-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.64);
+}
+
+.period-facts dt {
+  color: #8b9c98;
+  font-size: 11px;
+}
+
+.period-facts dd {
+  margin: 0;
+  color: #35544d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.period-panel {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid rgba(91, 140, 133, 0.12);
+  border-radius: 24px;
+  background:
+    linear-gradient(148deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.82));
+  box-shadow: var(--planner-shadow);
+}
+
+.period-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.period-panel-heading h3 {
+  margin: 0;
+  color: #2f4c45;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.period-panel-kicker {
+  margin: 0 0 5px;
+  color: #7c9891;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.period-panel-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 24px;
+}
+
+.period-help {
+  color: #9aa9a5;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.period-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgba(91, 140, 133, 0.3);
+  border-radius: 999px;
+  background: var(--planner-primary-soft);
+  color: var(--planner-primary-strong);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.period-action-button:hover:not(:disabled) {
+  border-color: rgba(91, 140, 133, 0.46);
+  background: rgba(91, 140, 133, 0.16);
+  transform: translateY(-1px);
+}
+
+.period-action-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.period-subtle {
+  margin: 12px 0 0;
+  color: #93a39f;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.period-loading-panel,
+.period-error-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 42px 24px;
+}
+
+.period-loading-panel {
+  align-items: center;
+  color: #73867f;
+  font-size: 12px;
+}
+
+.period-error-panel {
+  align-items: stretch;
+}
+
+.period-error-panel .period-action-button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.period-habit-list {
+  display: grid;
+  gap: 8px;
+}
+
+.period-habit {
+  padding: 11px 12px;
+  border: 1px solid rgba(91, 140, 133, 0.1);
+  border-radius: 14px;
+  background: rgba(248, 251, 248, 0.74);
+}
+
+.period-habit.is-full {
+  border-color: rgba(232, 176, 75, 0.24);
+  background: rgba(255, 251, 242, 0.72);
+}
+
+.period-habit-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.period-habit-title-row h4 {
+  margin: 0;
+  color: #35544d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.period-habit-flower,
+.month-day-flower,
+.year-month-flower {
+  color: var(--planner-flower);
+  line-height: 1;
+}
+
+.period-habit-flower {
+  font-size: 16px;
+}
+
+.period-todo-label {
+  margin: 5px 0 0;
+  color: #456861;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.period-habit-meta {
+  margin: 4px 0 0;
+  color: #718680;
+  font-size: 11px;
+}
+
+.period-habit-subtle {
+  margin: 3px 0 0;
+  color: #a0aeaa;
+  font-size: 10px;
+}
+
+.period-rewards {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.period-reward {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(232, 176, 75, 0.18);
+  border-radius: 12px;
+  background: var(--planner-secondary-soft);
+  color: #806425;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.period-empty-notebook {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+  color: #93a29e;
+  font-size: 11px;
+}
+
+.period-empty-notebook > span {
+  height: 26px;
+  border-bottom: 1px solid rgba(91, 140, 133, 0.12);
+}
+
+.period-empty-notebook p {
+  margin: 10px 0 0;
+  line-height: 1.7;
+}
+
+.period-note-input {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  padding: 12px 14px;
+  flex: 1 1 auto;
+  resize: vertical;
+  border: 1px solid rgba(91, 140, 133, 0.16);
+  border-radius: 16px;
+  outline: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      rgba(91, 140, 133, 0.1) 27px,
+      rgba(91, 140, 133, 0.1) 28px
+    ),
+    rgba(255, 255, 255, 0.72);
+  color: #40514c;
+  font: inherit;
+  font-size: 13px;
+  line-height: 28px;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.period-note-input::placeholder {
+  color: #bcc6c3;
+}
+
+.period-note-input:focus {
+  border-color: rgba(91, 140, 133, 0.4);
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+}
+
+.period-page input,
+.period-page textarea,
+.period-page select {
+  font: inherit;
+}
+
+/* week */
+
+.week-table-panel {
+  margin-bottom: 16px;
+}
+
+.week-table-scroll {
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.week-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 8px;
+  table-layout: fixed;
+}
+
+.week-table th {
+  padding: 2px 2px 0;
+  color: #6c817b;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  vertical-align: top;
+}
+
+.week-table-weekday {
+  display: block;
+  color: var(--planner-primary-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.week-table-date {
+  display: block;
+  margin-top: 3px;
+  color: #9aa8a4;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.week-table td {
+  padding: 0;
+  vertical-align: top;
+}
+
+.week-plan-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.week-plan-input {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 11px;
+  border: 1px solid rgba(91, 140, 133, 0.14);
+  border-radius: 14px;
+  outline: none;
+  background: rgba(249, 251, 248, 0.82);
+  color: #40514c;
+  font-size: 12px;
+  line-height: 1.6;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.week-plan-input::placeholder {
+  color: #b8c3c0;
+}
+
+.week-plan-input:focus {
+  border-color: rgba(91, 140, 133, 0.4);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+}
+
+.week-plan-cell .save-status {
+  font-size: 9px;
+  text-align: right;
+}
+
+.week-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.week-note-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.week-note-panel .period-note-input {
+  flex: 1;
+}
+
+/* month */
+
+.period-grid.month-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.month-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 7px;
+  color: #93a39f;
+  font-size: 10px;
+  text-align: center;
+}
+
+.month-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.month-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 56px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: rgba(249, 251, 248, 0.72);
+  color: #3c5851;
+  text-decoration: none;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.month-day:hover {
+  border-color: rgba(91, 140, 133, 0.2);
+  background: var(--planner-primary-soft);
+  transform: translateY(-1px);
+}
+
+.month-day.is-outside {
+  background: rgba(247, 248, 246, 0.28);
+  color: #bac5c1;
+}
+
+.month-day.has-flower {
+  border-color: rgba(232, 176, 75, 0.2);
+  background: rgba(255, 251, 242, 0.72);
+}
+
+.month-day-number {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.month-day-flower {
+  font-size: 12px;
+}
+
+.month-side {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.month-note-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.month-note-panel .period-note-input {
+  flex: 1;
+}
+
+/* year */
+
+.year-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.year-month-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.year-month-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 46px;
+  padding: 7px 10px;
+  border: 1px solid rgba(91, 140, 133, 0.12);
+  border-radius: 13px;
+  background: rgba(249, 251, 248, 0.72);
+  color: #3c5851;
+  text-decoration: none;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.year-month-card:hover {
+  border-color: rgba(91, 140, 133, 0.28);
+  background: var(--planner-primary-soft);
+  transform: translateY(-1px);
+}
+
+.year-month-card.has-flower {
+  border-color: rgba(232, 176, 75, 0.22);
+  background: rgba(255, 251, 242, 0.72);
+}
+
+.year-month-number {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.year-month-flower {
+  font-size: 14px;
+}
+
+.year-middle {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.year-goals-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.year-goal-list {
+  display: grid;
+  gap: 8px;
+}
+
+.year-goal-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.year-goal-index {
+  color: #a2afab;
+  font-family: var(--planner-mono);
+  font-size: 10px;
+}
+
+.year-goal-input {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid rgba(91, 140, 133, 0.14);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(249, 251, 248, 0.82);
+  color: #40514c;
+  font-size: 12px;
+}
+
+.year-goal-input:focus {
+  border-color: rgba(91, 140, 133, 0.4);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+}
+
+.year-goal-remove {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(196, 84, 84, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 250, 248, 0.7);
+  color: #c45454;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.year-goal-remove:hover {
+  background: rgba(196, 84, 84, 0.1);
+}
+
+.year-summary-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.year-summary-input {
+  flex: 1;
+  min-height: 300px;
+}
+
+/* settings */
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.settings-panel {
+  min-height: 280px;
+}
+
+.settings-page-error {
+  margin-bottom: 16px;
+}
+
+.settings-list {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba(91, 140, 133, 0.1);
+  border-radius: 15px;
+  background: rgba(248, 251, 248, 0.74);
+}
+
+.settings-item-main {
+  min-width: 0;
+}
+
+.settings-item-main h4 {
+  margin: 0;
+  color: #35544d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.settings-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--planner-primary-soft);
+  color: var(--planner-primary-strong);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.settings-item-meta {
+  margin: 7px 0 0;
+  color: #80948e;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.settings-item-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.settings-link-button {
+  padding: 3px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--planner-primary-strong);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.settings-link-button:hover {
+  color: #284f47;
+  text-decoration: underline;
+}
+
+.settings-link-button.is-danger {
+  color: #bd5555;
+}
+
+.settings-editor {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px dashed rgba(91, 140, 133, 0.28);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.settings-editor h4 {
+  margin: 0;
+  color: #35544d;
+  font-size: 13px;
+}
+
+.settings-field {
+  display: grid;
+  gap: 6px;
+  color: #6e837e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.settings-field input,
+.settings-field select,
+.settings-allowance input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--planner-line);
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #35544d;
+  font-size: 12px;
+}
+
+.settings-field input:focus,
+.settings-field select:focus,
+.settings-allowance input:focus {
+  border-color: rgba(91, 140, 133, 0.4);
+  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+}
+
+.settings-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-fieldset legend {
+  margin-bottom: 7px;
+  padding: 0;
+  color: #80948e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.settings-check-grid,
+.settings-check-list {
+  display: grid;
+  gap: 7px;
+}
+
+.settings-check-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #5f7771;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.settings-check input {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 2px 0 0;
+  accent-color: var(--planner-primary);
+}
+
+.settings-check.is-disabled {
+  opacity: 0.52;
+}
+
+.settings-check-inline {
+  align-self: end;
+  padding-bottom: 9px;
+}
+
+.settings-allowance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.settings-allowance {
+  display: grid;
+  gap: 5px;
+  color: #718680;
+  font-size: 10px;
+}
+
+.settings-allowance input {
+  padding: 0 7px;
+}
+
+.settings-hint {
+  margin: 0;
+  color: #95a6a1;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.settings-form-error {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(196, 84, 84, 0.08);
+  color: #b24d4d;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.settings-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-two-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+
+.settings-footnote {
+  margin: 18px 4px 0;
+  color: #9aa9a5;
+  font-size: 11px;
+}
+
+.period-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-width: 1120px) {
+  .period-grid.month-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .month-side {
+    grid-template-rows: auto auto;
+  }
+
+  .year-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .year-summary-panel {
+    grid-column: 1 / -1;
+  }
+
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .week-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .year-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .year-summary-panel {
+    grid-column: auto;
+  }
+
+  .settings-two-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-allowance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .period-panel {
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .period-page .page-heading {
+    padding-bottom: 14px;
+  }
+}

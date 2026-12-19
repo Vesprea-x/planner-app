@@ -45,3 +45,55 @@ export function effectivePlannerScopes(scopes: readonly PlannerScope[]): Planner
 export function habitIncludesScope(scopes: readonly PlannerScope[], period: PlannerScope): boolean {
   return effectivePlannerScopes(scopes).includes(period)
 }
+
+export interface HabitRestAllowance {
+  daily: number
+  weekly: number
+  monthly: number
+  yearly: number
+}
+
+export interface HabitRecord {
+  id: number
+  name: string
+  scope: PlannerScope[]
+  restAllowance: HabitRestAllowance
+  rewardIds: number[]
+  createdAt: string
+}
+
+export interface RewardRecord {
+  id: number
+  text: string
+  period: PlannerScope
+  requireAll: boolean
+  habitIds: number[]
+  createdAt: string
+}
+
+export interface HabitOverview {
+  habits: HabitRecord[]
+  rewards: RewardRecord[]
+}
+
+export interface CreateHabitInput {
+  name: string
+  scope: PlannerScope[]
+  restAllowance: HabitRestAllowance
+  rewardIds?: number[]
+}
+
+export interface UpdateHabitInput extends CreateHabitInput {
+  id: number
+}
+
+export interface CreateRewardInput {
+  text: string
+  period: PlannerScope
+  requireAll: boolean
+  habitIds?: number[]
+}
+
+export interface UpdateRewardInput extends CreateRewardInput {
+  id: number
+}

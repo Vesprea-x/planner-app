@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createPlannerApi, type PlannerInvoke } from '../../src/preload/api'
+import type { CreateHabitInput, CreateRewardInput } from '../../src/shared/habits'
 import { getWindowOptions } from '../../src/main/window-options'
 import { WINDOW_SECURITY } from '../../src/shared/security'
 import {
@@ -22,7 +23,16 @@ describe('M0 bridge and window policy', () => {
 
     const api = createPlannerApi(invoke)
 
-    expect(Object.keys(api).sort()).toEqual(['app', 'daily', 'database'])
+    expect(Object.keys(api).sort()).toEqual([
+      'app',
+      'daily',
+      'database',
+      'habits',
+      'month',
+      'rewards',
+      'week',
+      'year'
+    ])
     expect(Object.keys(api.app)).toEqual(['getInfo'])
     expect(Object.keys(api.database)).toEqual(['getStatus'])
     expect(Object.keys(api.daily)).toEqual([
@@ -33,6 +43,11 @@ describe('M0 bridge and window policy', () => {
       'setHabitState',
       'setHabitFocus'
     ])
+    expect(Object.keys(api.habits)).toEqual(['getOverview', 'create', 'update', 'delete'])
+    expect(Object.keys(api.rewards)).toEqual(['create', 'update', 'delete'])
+    expect(Object.keys(api.week)).toEqual(['get', 'savePlan', 'saveNote'])
+    expect(Object.keys(api.month)).toEqual(['get', 'saveNote'])
+    expect(Object.keys(api.year)).toEqual(['get', 'saveGoals', 'saveSummary'])
     expect((api as unknown as Record<string, unknown>).invoke).toBeUndefined()
     expect((api as unknown as Record<string, unknown>).ipcRenderer).toBeUndefined()
 
@@ -54,6 +69,33 @@ describe('M0 bridge and window policy', () => {
     await api.daily.setHabitState({ habitId: 1, date, state: 'done' })
     await api.daily.setHabitFocus({ habitId: 1, date, isFocus: true })
 
+    const weekStart = '2026-12-28'
+    const month = '2026-12'
+    const year = '2026'
+    const restAllowance = { daily: 0, weekly: 1, monthly: 0, yearly: 0 }
+    const habitInput: CreateHabitInput = { name: '晨跑', scope: ['weekly'], restAllowance }
+    const rewardInput: CreateRewardInput = {
+      text: '休息一下',
+      period: 'weekly',
+      requireAll: true,
+      habitIds: [2]
+    }
+    await api.habits.getOverview()
+    await api.habits.create({ ...habitInput, rewardIds: [] })
+    await api.habits.update({ id: 2, name: habitInput.name, scope: ['weekly'], restAllowance, rewardIds: [] })
+    await api.habits.delete(2)
+    await api.rewards.create(rewardInput)
+    await api.rewards.update({ id: 3, ...rewardInput, requireAll: false })
+    await api.rewards.delete(3)
+    await api.week.get(date)
+    await api.week.savePlan({ date, text: '读完一章' })
+    await api.week.saveNote({ weekStart, text: '本周总结' })
+    await api.month.get(month)
+    await api.month.saveNote({ month, text: '月度总结' })
+    await api.year.get(year)
+    await api.year.saveGoals({ year, goals: [{ id: 'g1', text: '读完 12 本书' }] })
+    await api.year.saveSummary({ year, summary: '充实的一年' })
+
     expect(calls).toEqual([
       { channel: IPC_CHANNELS.appInfo, args: [] },
       { channel: IPC_CHANNELS.databaseStatus, args: [] },
@@ -62,7 +104,31 @@ describe('M0 bridge and window policy', () => {
       { channel: IPC_CHANNELS.dailySaveTimeline, args: [{ date, notes }] },
       { channel: IPC_CHANNELS.dailySaveFreeNotes, args: [{ date, text: '今天很好' }] },
       { channel: IPC_CHANNELS.dailySetHabitState, args: [{ habitId: 1, date, state: 'done' }] },
-      { channel: IPC_CHANNELS.dailySetHabitFocus, args: [{ habitId: 1, date, isFocus: true }] }
+      { channel: IPC_CHANNELS.dailySetHabitFocus, args: [{ habitId: 1, date, isFocus: true }] },
+      { channel: IPC_CHANNELS.habitsOverview, args: [] },
+      {
+        channel: IPC_CHANNELS.habitsCreate,
+        args: [{ ...habitInput, rewardIds: [] }]
+      },
+      {
+        channel: IPC_CHANNELS.habitsUpdate,
+        args: [{ id: 2, name: habitInput.name, scope: ['weekly'], restAllowance, rewardIds: [] }]
+      },
+      { channel: IPC_CHANNELS.habitsDelete, args: [2] },
+      { channel: IPC_CHANNELS.rewardsCreate, args: [rewardInput] },
+      {
+        channel: IPC_CHANNELS.rewardsUpdate,
+        args: [{ id: 3, ...rewardInput, requireAll: false }]
+      },
+      { channel: IPC_CHANNELS.rewardsDelete, args: [3] },
+      { channel: IPC_CHANNELS.weekGet, args: [date] },
+      { channel: IPC_CHANNELS.weekSavePlan, args: [{ date, text: '读完一章' }] },
+      { channel: IPC_CHANNELS.weekSaveNote, args: [{ weekStart, text: '本周总结' }] },
+      { channel: IPC_CHANNELS.monthGet, args: [month] },
+      { channel: IPC_CHANNELS.monthSaveNote, args: [{ month, text: '月度总结' }] },
+      { channel: IPC_CHANNELS.yearGet, args: [year] },
+      { channel: IPC_CHANNELS.yearSaveGoals, args: [{ year, goals: [{ id: 'g1', text: '读完 12 本书' }] }] },
+      { channel: IPC_CHANNELS.yearSaveSummary, args: [{ year, summary: '充实的一年' }] }
     ])
     expect([...ALLOWED_IPC_CHANNELS].sort()).toEqual(Object.values(IPC_CHANNELS).sort())
 

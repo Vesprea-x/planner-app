@@ -5,19 +5,19 @@ import type { AppInfo, DatabaseStatus } from '../../shared/ipc'
 import { AppLayout } from './layout/AppLayout'
 import { DailyPage } from './pages/DailyPage'
 import { HomeCalendar } from './pages/HomeCalendar'
+import { MonthPage } from './pages/MonthPage'
+import { SettingsPage } from './pages/SettingsPage'
+import { WeekPage } from './pages/WeekPage'
+import { YearPage } from './pages/YearPage'
 import {
   DayIndexRedirect,
   FinancePage,
   MatrixPage,
   ModulePage,
   MonthIndexRedirect,
-  MonthPage,
-  SettingsPage,
   WeekIndexRedirect,
-  WeekPage,
   WishesPage,
-  YearIndexRedirect,
-  YearPage
+  YearIndexRedirect
 } from './pages/PlaceholderPages'
 
 interface StartupState {

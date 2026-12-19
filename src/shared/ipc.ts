@@ -6,6 +6,23 @@ import type {
   SetHabitFocusInput,
   SetHabitStateInput
 } from './daily'
+import type {
+  CreateHabitInput,
+  CreateRewardInput,
+  HabitOverview,
+  UpdateHabitInput,
+  UpdateRewardInput
+} from './habits'
+import type {
+  MonthPageData,
+  SaveMonthNoteInput,
+  SaveWeekNoteInput,
+  SaveWeekPlanInput,
+  SaveYearGoalsInput,
+  SaveYearSummaryInput,
+  WeekPageData,
+  YearPageData
+} from './period'
 
 export const IPC_CHANNELS = {
   appInfo: 'planner:app-info',
@@ -15,7 +32,22 @@ export const IPC_CHANNELS = {
   dailySaveTimeline: 'planner:daily:save-timeline',
   dailySaveFreeNotes: 'planner:daily:save-free-notes',
   dailySetHabitState: 'planner:daily:set-habit-state',
-  dailySetHabitFocus: 'planner:daily:set-habit-focus'
+  dailySetHabitFocus: 'planner:daily:set-habit-focus',
+  habitsOverview: 'planner:habits:overview',
+  habitsCreate: 'planner:habits:create',
+  habitsUpdate: 'planner:habits:update',
+  habitsDelete: 'planner:habits:delete',
+  rewardsCreate: 'planner:rewards:create',
+  rewardsUpdate: 'planner:rewards:update',
+  rewardsDelete: 'planner:rewards:delete',
+  weekGet: 'planner:week:get',
+  weekSavePlan: 'planner:week:save-plan',
+  weekSaveNote: 'planner:week:save-note',
+  monthGet: 'planner:month:get',
+  monthSaveNote: 'planner:month:save-note',
+  yearGet: 'planner:year:get',
+  yearSaveGoals: 'planner:year:save-goals',
+  yearSaveSummary: 'planner:year:save-summary'
 } as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
@@ -72,5 +104,30 @@ export interface PlannerApi {
     saveFreeNotes: (input: SaveDailyFreeNotesInput) => Promise<IpcResult<DailyPageData>>
     setHabitState: (input: SetHabitStateInput) => Promise<IpcResult<DailyPageData>>
     setHabitFocus: (input: SetHabitFocusInput) => Promise<IpcResult<DailyPageData>>
+  }
+  habits: {
+    getOverview: () => Promise<IpcResult<HabitOverview>>
+    create: (input: CreateHabitInput) => Promise<IpcResult<HabitOverview>>
+    update: (input: UpdateHabitInput) => Promise<IpcResult<HabitOverview>>
+    delete: (id: number) => Promise<IpcResult<HabitOverview>>
+  }
+  rewards: {
+    create: (input: CreateRewardInput) => Promise<IpcResult<HabitOverview>>
+    update: (input: UpdateRewardInput) => Promise<IpcResult<HabitOverview>>
+    delete: (id: number) => Promise<IpcResult<HabitOverview>>
+  }
+  week: {
+    get: (date: string) => Promise<IpcResult<WeekPageData>>
+    savePlan: (input: SaveWeekPlanInput) => Promise<IpcResult<WeekPageData>>
+    saveNote: (input: SaveWeekNoteInput) => Promise<IpcResult<WeekPageData>>
+  }
+  month: {
+    get: (month: string) => Promise<IpcResult<MonthPageData>>
+    saveNote: (input: SaveMonthNoteInput) => Promise<IpcResult<MonthPageData>>
+  }
+  year: {
+    get: (year: string) => Promise<IpcResult<YearPageData>>
+    saveGoals: (input: SaveYearGoalsInput) => Promise<IpcResult<YearPageData>>
+    saveSummary: (input: SaveYearSummaryInput) => Promise<IpcResult<YearPageData>>
   }
 }

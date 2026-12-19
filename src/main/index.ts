@@ -4,7 +4,9 @@ import { pathToFileURL } from 'node:url'
 import { getAppInfo } from './app-info'
 import { openPlannerDatabase, type PlannerDatabaseHandle } from './db/database'
 import { registerIpcHandlers } from './ipc'
+import { AggregationService } from './services/aggregation-service'
 import { DailyService } from './services/daily-service'
+import { HabitService } from './services/habit-service'
 import { getWindowOptions } from './window-options'
 
 let database: PlannerDatabaseHandle | null = null
@@ -64,7 +66,9 @@ function startApplication(): void {
     registerIpcHandlers({
       getAppInfo,
       getDatabaseStatus: () => openedDatabase.getStatus(),
-      daily: new DailyService(openedDatabase.connection)
+      daily: new DailyService(openedDatabase.connection),
+      habits: new HabitService(openedDatabase.connection),
+      aggregation: new AggregationService(openedDatabase.connection)
     })
 
     createMainWindow()

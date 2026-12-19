@@ -88,7 +88,12 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
         plannerKeys: Object.keys(planner).sort(),
         appMethods: Object.keys(planner.app as object),
         databaseMethods: Object.keys(planner.database as object),
-        dailyMethods: Object.keys(planner.daily as object)
+        dailyMethods: Object.keys(planner.daily as object),
+        habitsMethods: Object.keys(planner.habits as object),
+        rewardsMethods: Object.keys(planner.rewards as object),
+        weekMethods: Object.keys(planner.week as object),
+        monthMethods: Object.keys(planner.month as object),
+        yearMethods: Object.keys(planner.year as object)
       }
     })
 
@@ -96,7 +101,16 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
     expect(exposure.hasIpcRenderer).toBe('undefined')
     expect(exposure.hasGenericInvoke).toBe('undefined')
     expect(exposure.hasNodeProcess).toBe('undefined')
-    expect(exposure.plannerKeys).toEqual(['app', 'daily', 'database'])
+    expect(exposure.plannerKeys).toEqual([
+      'app',
+      'daily',
+      'database',
+      'habits',
+      'month',
+      'rewards',
+      'week',
+      'year'
+    ])
     expect(exposure.appMethods).toEqual(['getInfo'])
     expect(exposure.databaseMethods).toEqual(['getStatus'])
     expect(exposure.dailyMethods).toEqual([
@@ -107,6 +121,11 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
       'setHabitState',
       'setHabitFocus'
     ])
+    expect(exposure.habitsMethods).toEqual(['getOverview', 'create', 'update', 'delete'])
+    expect(exposure.rewardsMethods).toEqual(['create', 'update', 'delete'])
+    expect(exposure.weekMethods).toEqual(['get', 'savePlan', 'saveNote'])
+    expect(exposure.monthMethods).toEqual(['get', 'saveNote'])
+    expect(exposure.yearMethods).toEqual(['get', 'saveGoals', 'saveSummary'])
 
     const screenshotPath = process.env.E_PLANNER_E2E_SCREENSHOT_PATH
     if (screenshotPath) {
