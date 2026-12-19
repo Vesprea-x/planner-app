@@ -10,6 +10,11 @@ import type {
   CleanupAttachmentsInput,
   ImportAttachmentsInput
 } from '../../src/shared/attachments'
+import type {
+  CreateFinanceInput,
+  DeleteFinanceInput,
+  UpdateFinanceInput
+} from '../../src/shared/finance'
 import { getWindowOptions } from '../../src/main/window-options'
 import { WINDOW_SECURITY } from '../../src/shared/security'
 import {
@@ -37,6 +42,7 @@ describe('M0 bridge and window policy', () => {
       'attachments',
       'daily',
       'database',
+      'finance',
       'habits',
       'modules',
       'month',
@@ -61,6 +67,12 @@ describe('M0 bridge and window policy', () => {
     expect(Object.keys(api.year)).toEqual(['get', 'saveGoals', 'saveSummary'])
     expect(Object.keys(api.modules)).toEqual(['getPage', 'createItem', 'updateItem', 'deleteItem'])
     expect(Object.keys(api.attachments)).toEqual(['importFiles', 'preview', 'open', 'cleanup'])
+    expect(Object.keys(api.finance)).toEqual([
+      'getPage',
+      'createRecord',
+      'updateRecord',
+      'deleteRecord'
+    ])
     expect((api as unknown as Record<string, unknown>).invoke).toBeUndefined()
     expect((api as unknown as Record<string, unknown>).ipcRenderer).toBeUndefined()
 
@@ -149,6 +161,26 @@ describe('M0 bridge and window policy', () => {
     await api.attachments.open('attachments/one.png')
     await api.attachments.cleanup(attachmentCleanupInput)
 
+    const financeInput: CreateFinanceInput = {
+      type: '支出',
+      category: '餐饮',
+      amount: 12345,
+      place: '楼下小馆',
+      recordDate: date,
+      note: '午饭',
+      photoPaths: []
+    }
+    const financeUpdateInput: UpdateFinanceInput = {
+      id: 5,
+      ...financeInput,
+      amount: 12999
+    }
+    const financeDeleteInput: DeleteFinanceInput = { id: 5, deleteFiles: true }
+    await api.finance.getPage(month)
+    await api.finance.createRecord(financeInput)
+    await api.finance.updateRecord(financeUpdateInput)
+    await api.finance.deleteRecord(financeDeleteInput)
+
     expect(calls).toEqual([
       { channel: IPC_CHANNELS.appInfo, args: [] },
       { channel: IPC_CHANNELS.databaseStatus, args: [] },
@@ -189,7 +221,11 @@ describe('M0 bridge and window policy', () => {
       { channel: IPC_CHANNELS.attachmentsImport, args: [attachmentImportInput] },
       { channel: IPC_CHANNELS.attachmentsPreview, args: ['attachments/one.png'] },
       { channel: IPC_CHANNELS.attachmentsOpen, args: ['attachments/one.png'] },
-      { channel: IPC_CHANNELS.attachmentsCleanup, args: [attachmentCleanupInput] }
+      { channel: IPC_CHANNELS.attachmentsCleanup, args: [attachmentCleanupInput] },
+      { channel: IPC_CHANNELS.financeGet, args: [month] },
+      { channel: IPC_CHANNELS.financeCreateRecord, args: [financeInput] },
+      { channel: IPC_CHANNELS.financeUpdateRecord, args: [financeUpdateInput] },
+      { channel: IPC_CHANNELS.financeDeleteRecord, args: [financeDeleteInput] }
     ])
     expect([...ALLOWED_IPC_CHANNELS].sort()).toEqual(Object.values(IPC_CHANNELS).sort())
 

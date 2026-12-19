@@ -3016,3 +3016,221 @@ select:focus-visible {
     margin-left: 0;
   }
 }
+
+/* M4b: finance records */
+.finance-heading-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.finance-body {
+  display: grid;
+  gap: 16px;
+}
+
+.finance-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 18px 22px;
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(245, 250, 247, 0.82));
+}
+
+.finance-month-field {
+  display: grid;
+  grid-template-columns: auto minmax(150px, 190px);
+  align-items: center;
+  gap: 10px;
+  color: #6e837e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.finance-month-field input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--planner-line);
+  border-radius: 12px;
+  outline: none;
+  background: #fff;
+  color: #35544d;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.finance-month-field input:focus {
+  border-color: rgba(91, 140, 133, 0.42);
+  box-shadow: 0 0 0 3px rgba(91, 140, 133, 0.08);
+}
+
+.finance-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 12px 28px;
+  margin-left: auto;
+}
+
+.finance-summary-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: #7b918b;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.finance-summary-item strong {
+  font-family: var(--planner-mono);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.finance-summary-item.is-income strong {
+  color: #3f8063;
+}
+
+.finance-summary-item.is-expense strong {
+  color: #b7655c;
+}
+
+.finance-record {
+  gap: 10px;
+}
+
+.finance-record-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.finance-record-heading h3 {
+  margin: 0;
+}
+
+.finance-type-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.finance-type-chip.is-income {
+  background: rgba(63, 128, 99, 0.12);
+  color: #3f8063;
+}
+
+.finance-type-chip.is-expense {
+  background: rgba(183, 101, 92, 0.12);
+  color: #b7655c;
+}
+
+.finance-record-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.finance-record-amount {
+  font-family: var(--planner-mono);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.finance-record-amount.is-income {
+  color: #3f8063;
+}
+
+.finance-record-amount.is-expense {
+  color: #b7655c;
+}
+
+.finance-record-place {
+  margin: 0;
+  padding-top: 9px;
+  border-top: 1px dashed var(--planner-line);
+  color: #627871;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.finance-record .module-attachment-gallery {
+  margin-top: 2px;
+}
+
+.finance-empty {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  padding: 28px 26px;
+  border: 1px dashed rgba(91, 140, 133, 0.28);
+  border-radius: 24px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.84), rgba(246, 250, 248, 0.72));
+  color: #7e938d;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.finance-empty p {
+  margin: 0;
+}
+
+.finance-empty-title {
+  color: #4d6e64;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.finance-empty .period-action-button {
+  margin-top: 5px;
+}
+
+@media (max-width: 760px) {
+  .finance-heading-side {
+    justify-content: flex-start;
+  }
+
+  .finance-summary-bar {
+    align-items: stretch;
+    padding: 16px;
+  }
+
+  .finance-month-field {
+    width: 100%;
+  }
+
+  .finance-summary {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .finance-record-side {
+    align-items: flex-start;
+  }
+
+  .finance-empty {
+    padding: 20px 18px;
+  }
+}

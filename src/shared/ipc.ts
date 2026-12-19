@@ -37,6 +37,12 @@ import type {
   ModulePageData,
   UpdateModuleItemInput
 } from './modules'
+import type {
+  CreateFinanceInput,
+  DeleteFinanceInput,
+  FinancePageData,
+  UpdateFinanceInput
+} from './finance'
 
 export const IPC_CHANNELS = {
   appInfo: 'planner:app-info',
@@ -69,7 +75,11 @@ export const IPC_CHANNELS = {
   attachmentsImport: 'planner:attachments:import',
   attachmentsPreview: 'planner:attachments:preview',
   attachmentsOpen: 'planner:attachments:open',
-  attachmentsCleanup: 'planner:attachments:cleanup'
+  attachmentsCleanup: 'planner:attachments:cleanup',
+  financeGet: 'planner:finance:get',
+  financeCreateRecord: 'planner:finance:create-record',
+  financeUpdateRecord: 'planner:finance:update-record',
+  financeDeleteRecord: 'planner:finance:delete-record'
 } as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
@@ -163,5 +173,11 @@ export interface PlannerApi {
     preview: (path: string) => Promise<IpcResult<AttachmentPreview>>
     open: (path: string) => Promise<IpcResult<OpenAttachmentResult>>
     cleanup: (input: CleanupAttachmentsInput) => Promise<IpcResult<CleanupAttachmentsResult>>
+  }
+  finance: {
+    getPage: (month: string) => Promise<IpcResult<FinancePageData>>
+    createRecord: (input: CreateFinanceInput) => Promise<IpcResult<FinancePageData>>
+    updateRecord: (input: UpdateFinanceInput) => Promise<IpcResult<FinancePageData>>
+    deleteRecord: (input: DeleteFinanceInput) => Promise<IpcResult<FinancePageData>>
   }
 }

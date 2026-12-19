@@ -45,6 +45,12 @@ import type {
   ModulePageData,
   UpdateModuleItemInput
 } from '../shared/modules'
+import type {
+  CreateFinanceInput,
+  DeleteFinanceInput,
+  FinancePageData,
+  UpdateFinanceInput
+} from '../shared/finance'
 
 export type PlannerInvoke = <T>(
   channel: IpcChannel,
@@ -124,6 +130,16 @@ export function createPlannerApi(invoke: PlannerInvoke): PlannerApi {
       open: (path: string) => invoke<OpenAttachmentResult>(IPC_CHANNELS.attachmentsOpen, path),
       cleanup: (input: CleanupAttachmentsInput) =>
         invoke<CleanupAttachmentsResult>(IPC_CHANNELS.attachmentsCleanup, input)
+    },
+    finance: {
+      getPage: (month: string) =>
+        invoke<FinancePageData>(IPC_CHANNELS.financeGet, month),
+      createRecord: (input: CreateFinanceInput) =>
+        invoke<FinancePageData>(IPC_CHANNELS.financeCreateRecord, input),
+      updateRecord: (input: UpdateFinanceInput) =>
+        invoke<FinancePageData>(IPC_CHANNELS.financeUpdateRecord, input),
+      deleteRecord: (input: DeleteFinanceInput) =>
+        invoke<FinancePageData>(IPC_CHANNELS.financeDeleteRecord, input)
     }
   }
 }

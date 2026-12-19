@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import type { AppInfo, DatabaseStatus } from '../../shared/ipc'
 import { AppLayout } from './layout/AppLayout'
 import { DailyPage } from './pages/DailyPage'
+import { FinancePage } from './pages/FinancePage'
 import { HomeCalendar } from './pages/HomeCalendar'
 import { MonthPage } from './pages/MonthPage'
 import { ModulePage } from './pages/ModulePage'
@@ -12,7 +13,6 @@ import { WeekPage } from './pages/WeekPage'
 import { YearPage } from './pages/YearPage'
 import {
   DayIndexRedirect,
-  FinancePage,
   MatrixPage,
   MonthIndexRedirect,
   WeekIndexRedirect,

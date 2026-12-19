@@ -30,9 +30,15 @@ import type {
   DeleteModuleItemInput,
   UpdateModuleItemInput
 } from '../shared/modules'
+import type {
+  CreateFinanceInput,
+  DeleteFinanceInput,
+  UpdateFinanceInput
+} from '../shared/finance'
 import type { AggregationService } from './services/aggregation-service'
 import type { AttachmentService } from './services/attachment-service'
 import type { DailyService } from './services/daily-service'
+import type { FinanceService } from './services/finance-service'
 import type { HabitService } from './services/habit-service'
 import type { ModuleService } from './services/module-service'
 
@@ -44,6 +50,7 @@ interface IpcHandlerDependencies {
   aggregation: AggregationService
   modules: ModuleService
   attachments: AttachmentService
+  finance: FinanceService
 }
 
 function registerSafeHandler<Args extends unknown[], T>(
@@ -165,5 +172,18 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   })
   registerSafeHandler(IPC_CHANNELS.attachmentsCleanup, (input: CleanupAttachmentsInput) =>
     dependencies.attachments.cleanup(input)
+  )
+
+  registerSafeHandler(IPC_CHANNELS.financeGet, (month: string) =>
+    dependencies.finance.getPage(month)
+  )
+  registerSafeHandler(IPC_CHANNELS.financeCreateRecord, (input: CreateFinanceInput) =>
+    dependencies.finance.createRecord(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.financeUpdateRecord, (input: UpdateFinanceInput) =>
+    dependencies.finance.updateRecord(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.financeDeleteRecord, (input: DeleteFinanceInput) =>
+    dependencies.finance.deleteRecord(input)
   )
 }
