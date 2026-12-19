@@ -5,8 +5,10 @@ import { getAppInfo } from './app-info'
 import { openPlannerDatabase, type PlannerDatabaseHandle } from './db/database'
 import { registerIpcHandlers } from './ipc'
 import { AggregationService } from './services/aggregation-service'
+import { AttachmentService } from './services/attachment-service'
 import { DailyService } from './services/daily-service'
 import { HabitService } from './services/habit-service'
+import { ModuleService } from './services/module-service'
 import { getWindowOptions } from './window-options'
 
 let database: PlannerDatabaseHandle | null = null
@@ -63,12 +65,19 @@ function startApplication(): void {
     const openedDatabase = openPlannerDatabase(app.getPath('userData'))
     database = openedDatabase
 
+    const attachments = new AttachmentService(
+      openedDatabase.paths.attachments,
+      openedDatabase.connection
+    )
+
     registerIpcHandlers({
       getAppInfo,
       getDatabaseStatus: () => openedDatabase.getStatus(),
       daily: new DailyService(openedDatabase.connection),
       habits: new HabitService(openedDatabase.connection),
-      aggregation: new AggregationService(openedDatabase.connection)
+      aggregation: new AggregationService(openedDatabase.connection),
+      attachments,
+      modules: new ModuleService(openedDatabase.connection, attachments)
     })
 
     createMainWindow()

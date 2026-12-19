@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { createPlannerApi, type PlannerInvoke } from '../../src/preload/api'
 import type { CreateHabitInput, CreateRewardInput } from '../../src/shared/habits'
+import type {
+  CreateModuleItemInput,
+  DeleteModuleItemInput,
+  UpdateModuleItemInput
+} from '../../src/shared/modules'
+import type {
+  CleanupAttachmentsInput,
+  ImportAttachmentsInput
+} from '../../src/shared/attachments'
 import { getWindowOptions } from '../../src/main/window-options'
 import { WINDOW_SECURITY } from '../../src/shared/security'
 import {
@@ -25,9 +34,11 @@ describe('M0 bridge and window policy', () => {
 
     expect(Object.keys(api).sort()).toEqual([
       'app',
+      'attachments',
       'daily',
       'database',
       'habits',
+      'modules',
       'month',
       'rewards',
       'week',
@@ -48,6 +59,8 @@ describe('M0 bridge and window policy', () => {
     expect(Object.keys(api.week)).toEqual(['get', 'savePlan', 'saveNote'])
     expect(Object.keys(api.month)).toEqual(['get', 'saveNote'])
     expect(Object.keys(api.year)).toEqual(['get', 'saveGoals', 'saveSummary'])
+    expect(Object.keys(api.modules)).toEqual(['getPage', 'createItem', 'updateItem', 'deleteItem'])
+    expect(Object.keys(api.attachments)).toEqual(['importFiles', 'preview', 'open', 'cleanup'])
     expect((api as unknown as Record<string, unknown>).invoke).toBeUndefined()
     expect((api as unknown as Record<string, unknown>).ipcRenderer).toBeUndefined()
 
@@ -96,6 +109,46 @@ describe('M0 bridge and window policy', () => {
     await api.year.saveGoals({ year, goals: [{ id: 'g1', text: '读完 12 本书' }] })
     await api.year.saveSummary({ year, summary: '充实的一年' })
 
+    const moduleCreateInput: CreateModuleItemInput = {
+      moduleKey: 'books',
+      title: '一本小书',
+      extra: { book_type: '小说', finish_date: '2026-12-19' },
+      reflection: '读完了',
+      photoPaths: ['attachments/cover.png']
+    }
+    const moduleUpdateInput: UpdateModuleItemInput = {
+      id: 4,
+      moduleKey: 'books',
+      title: '一本小书',
+      extra: { book_type: '小说', finish_date: '2026-12-20' },
+      reflection: '还想再读',
+      photoPaths: ['attachments/cover.png']
+    }
+    const moduleDeleteInput: DeleteModuleItemInput = {
+      moduleKey: 'books',
+      id: 4,
+      deleteFiles: true
+    }
+    const attachmentImportInput: ImportAttachmentsInput = {
+      files: [
+        { name: '封面.png', data: new Uint8Array([1, 2, 3]) },
+        { name: '读书笔记.txt', data: new Uint8Array([4, 5]) }
+      ],
+      existingCount: 0
+    }
+    const attachmentCleanupInput: CleanupAttachmentsInput = {
+      paths: ['attachments/one.png', 'attachments/two.txt']
+    }
+
+    await api.modules.getPage('books')
+    await api.modules.createItem(moduleCreateInput)
+    await api.modules.updateItem(moduleUpdateInput)
+    await api.modules.deleteItem(moduleDeleteInput)
+    await api.attachments.importFiles(attachmentImportInput)
+    await api.attachments.preview('attachments/one.png')
+    await api.attachments.open('attachments/one.png')
+    await api.attachments.cleanup(attachmentCleanupInput)
+
     expect(calls).toEqual([
       { channel: IPC_CHANNELS.appInfo, args: [] },
       { channel: IPC_CHANNELS.databaseStatus, args: [] },
@@ -128,7 +181,15 @@ describe('M0 bridge and window policy', () => {
       { channel: IPC_CHANNELS.monthSaveNote, args: [{ month, text: '月度总结' }] },
       { channel: IPC_CHANNELS.yearGet, args: [year] },
       { channel: IPC_CHANNELS.yearSaveGoals, args: [{ year, goals: [{ id: 'g1', text: '读完 12 本书' }] }] },
-      { channel: IPC_CHANNELS.yearSaveSummary, args: [{ year, summary: '充实的一年' }] }
+      { channel: IPC_CHANNELS.yearSaveSummary, args: [{ year, summary: '充实的一年' }] },
+      { channel: IPC_CHANNELS.modulesGet, args: ['books'] },
+      { channel: IPC_CHANNELS.modulesCreateItem, args: [moduleCreateInput] },
+      { channel: IPC_CHANNELS.modulesUpdateItem, args: [moduleUpdateInput] },
+      { channel: IPC_CHANNELS.modulesDeleteItem, args: [moduleDeleteInput] },
+      { channel: IPC_CHANNELS.attachmentsImport, args: [attachmentImportInput] },
+      { channel: IPC_CHANNELS.attachmentsPreview, args: ['attachments/one.png'] },
+      { channel: IPC_CHANNELS.attachmentsOpen, args: ['attachments/one.png'] },
+      { channel: IPC_CHANNELS.attachmentsCleanup, args: [attachmentCleanupInput] }
     ])
     expect([...ALLOWED_IPC_CHANNELS].sort()).toEqual(Object.values(IPC_CHANNELS).sort())
 

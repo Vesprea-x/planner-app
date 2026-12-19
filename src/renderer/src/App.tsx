@@ -6,6 +6,7 @@ import { AppLayout } from './layout/AppLayout'
 import { DailyPage } from './pages/DailyPage'
 import { HomeCalendar } from './pages/HomeCalendar'
 import { MonthPage } from './pages/MonthPage'
+import { ModulePage } from './pages/ModulePage'
 import { SettingsPage } from './pages/SettingsPage'
 import { WeekPage } from './pages/WeekPage'
 import { YearPage } from './pages/YearPage'
@@ -13,7 +14,6 @@ import {
   DayIndexRedirect,
   FinancePage,
   MatrixPage,
-  ModulePage,
   MonthIndexRedirect,
   WeekIndexRedirect,
   WishesPage,

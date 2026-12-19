@@ -93,7 +93,9 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
         rewardsMethods: Object.keys(planner.rewards as object),
         weekMethods: Object.keys(planner.week as object),
         monthMethods: Object.keys(planner.month as object),
-        yearMethods: Object.keys(planner.year as object)
+        yearMethods: Object.keys(planner.year as object),
+        modulesMethods: Object.keys(planner.modules as object),
+        attachmentsMethods: Object.keys(planner.attachments as object)
       }
     })
 
@@ -103,9 +105,11 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
     expect(exposure.hasNodeProcess).toBe('undefined')
     expect(exposure.plannerKeys).toEqual([
       'app',
+      'attachments',
       'daily',
       'database',
       'habits',
+      'modules',
       'month',
       'rewards',
       'week',
@@ -126,6 +130,8 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
     expect(exposure.weekMethods).toEqual(['get', 'savePlan', 'saveNote'])
     expect(exposure.monthMethods).toEqual(['get', 'saveNote'])
     expect(exposure.yearMethods).toEqual(['get', 'saveGoals', 'saveSummary'])
+    expect(exposure.modulesMethods).toEqual(['getPage', 'createItem', 'updateItem', 'deleteItem'])
+    expect(exposure.attachmentsMethods).toEqual(['importFiles', 'preview', 'open', 'cleanup'])
 
     const screenshotPath = process.env.E_PLANNER_E2E_SCREENSHOT_PATH
     if (screenshotPath) {

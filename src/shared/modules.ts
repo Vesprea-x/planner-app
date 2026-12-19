@@ -1,0 +1,79 @@
+import type {
+  ModuleFieldDefinition,
+  PlannerModuleKey,
+  PresetModuleDefinition
+} from './presets'
+import { PRESET_MODULE_DATE_FIELDS, PRESET_MODULES } from './presets'
+
+export type ModuleKind = 'preset' | 'custom'
+
+export interface ModuleDefinition {
+  id: number
+  key: string
+  name: string
+  kind: ModuleKind
+  fields: ModuleFieldDefinition[]
+  createdAt: string
+}
+
+export interface ModuleItem {
+  id: number
+  moduleId: number
+  moduleKey: string
+  title: string
+  recordDate: string
+  extra: Record<string, string | number>
+  reflection: string
+  photoPaths: string[]
+  createdAt: string
+}
+
+export interface ModulePageData {
+  module: ModuleDefinition
+  items: ModuleItem[]
+}
+
+export interface CreateModuleItemInput {
+  moduleKey: string
+  title: string
+  recordDate?: string
+  extra: Record<string, unknown>
+  reflection?: string
+  photoPaths?: string[]
+}
+
+export interface UpdateModuleItemInput extends CreateModuleItemInput {
+  id: number
+}
+
+export interface DeleteModuleItemInput {
+  moduleKey: string
+  id: number
+  deleteFiles: boolean
+}
+
+const MODULE_TITLE_LABELS: Readonly<Record<PlannerModuleKey, string>> = {
+  books: '书名',
+  movies: '作品名称',
+  sports: '运动名称',
+  food: '美食名称',
+  study: '学习主题',
+  travel: '旅行名称'
+}
+
+export function getModuleTitleLabel(moduleKey: string): string {
+  return MODULE_TITLE_LABELS[moduleKey as PlannerModuleKey] ?? '名称'
+}
+
+export function getModulePresentation(moduleKey: string): PresetModuleDefinition | undefined {
+  return PRESET_MODULES.find((module) => module.key === moduleKey)
+}
+
+export function getModuleDateField(module: ModuleDefinition): string | null {
+  if (module.kind !== 'preset') {
+    return null
+  }
+
+  const field = PRESET_MODULE_DATE_FIELDS[module.key as PlannerModuleKey]
+  return field && field !== 'record_date' ? field : null
+}

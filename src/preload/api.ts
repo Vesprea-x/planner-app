@@ -31,6 +31,20 @@ import type {
   WeekPageData,
   YearPageData
 } from '../shared/period'
+import type {
+  AttachmentPreview,
+  CleanupAttachmentsInput,
+  CleanupAttachmentsResult,
+  ImportAttachmentsInput,
+  ImportAttachmentsResult,
+  OpenAttachmentResult
+} from '../shared/attachments'
+import type {
+  CreateModuleItemInput,
+  DeleteModuleItemInput,
+  ModulePageData,
+  UpdateModuleItemInput
+} from '../shared/modules'
 
 export type PlannerInvoke = <T>(
   channel: IpcChannel,
@@ -91,6 +105,25 @@ export function createPlannerApi(invoke: PlannerInvoke): PlannerApi {
         invoke<YearPageData>(IPC_CHANNELS.yearSaveGoals, input),
       saveSummary: (input: SaveYearSummaryInput) =>
         invoke<YearPageData>(IPC_CHANNELS.yearSaveSummary, input)
+    },
+    modules: {
+      getPage: (moduleKey: string) =>
+        invoke<ModulePageData>(IPC_CHANNELS.modulesGet, moduleKey),
+      createItem: (input: CreateModuleItemInput) =>
+        invoke<ModulePageData>(IPC_CHANNELS.modulesCreateItem, input),
+      updateItem: (input: UpdateModuleItemInput) =>
+        invoke<ModulePageData>(IPC_CHANNELS.modulesUpdateItem, input),
+      deleteItem: (input: DeleteModuleItemInput) =>
+        invoke<ModulePageData>(IPC_CHANNELS.modulesDeleteItem, input)
+    },
+    attachments: {
+      importFiles: (input: ImportAttachmentsInput) =>
+        invoke<ImportAttachmentsResult>(IPC_CHANNELS.attachmentsImport, input),
+      preview: (path: string) =>
+        invoke<AttachmentPreview>(IPC_CHANNELS.attachmentsPreview, path),
+      open: (path: string) => invoke<OpenAttachmentResult>(IPC_CHANNELS.attachmentsOpen, path),
+      cleanup: (input: CleanupAttachmentsInput) =>
+        invoke<CleanupAttachmentsResult>(IPC_CHANNELS.attachmentsCleanup, input)
     }
   }
 }

@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { ipcMain, shell } from 'electron'
 import type { AppInfo, DatabaseStatus, IpcChannel, IpcResult } from '../shared/ipc'
 import { IPC_CHANNELS } from '../shared/ipc'
 import type {
@@ -21,9 +21,20 @@ import type {
   SaveYearGoalsInput,
   SaveYearSummaryInput
 } from '../shared/period'
+import type {
+  CleanupAttachmentsInput,
+  ImportAttachmentsInput
+} from '../shared/attachments'
+import type {
+  CreateModuleItemInput,
+  DeleteModuleItemInput,
+  UpdateModuleItemInput
+} from '../shared/modules'
 import type { AggregationService } from './services/aggregation-service'
+import type { AttachmentService } from './services/attachment-service'
 import type { DailyService } from './services/daily-service'
 import type { HabitService } from './services/habit-service'
+import type { ModuleService } from './services/module-service'
 
 interface IpcHandlerDependencies {
   getAppInfo: () => AppInfo
@@ -31,6 +42,8 @@ interface IpcHandlerDependencies {
   daily: DailyService
   habits: HabitService
   aggregation: AggregationService
+  modules: ModuleService
+  attachments: AttachmentService
 }
 
 function registerSafeHandler<Args extends unknown[], T>(
@@ -121,5 +134,36 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   )
   registerSafeHandler(IPC_CHANNELS.yearSaveSummary, (input: SaveYearSummaryInput) =>
     dependencies.aggregation.saveYearSummary(input)
+  )
+
+  registerSafeHandler(IPC_CHANNELS.modulesGet, (moduleKey: string) =>
+    dependencies.modules.getPage(moduleKey)
+  )
+  registerSafeHandler(IPC_CHANNELS.modulesCreateItem, (input: CreateModuleItemInput) =>
+    dependencies.modules.createItem(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.modulesUpdateItem, (input: UpdateModuleItemInput) =>
+    dependencies.modules.updateItem(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.modulesDeleteItem, (input: DeleteModuleItemInput) =>
+    dependencies.modules.deleteItem(input)
+  )
+
+  registerSafeHandler(IPC_CHANNELS.attachmentsImport, (input: ImportAttachmentsInput) =>
+    dependencies.attachments.importFiles(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.attachmentsPreview, (path: string) =>
+    dependencies.attachments.preview(path)
+  )
+  registerSafeHandler(IPC_CHANNELS.attachmentsOpen, async (path: string) => {
+    const absolutePath = dependencies.attachments.resolveForOpen(path)
+    const openError = await shell.openPath(absolutePath)
+    if (openError) {
+      throw new Error(`无法打开附件：${openError}`)
+    }
+    return { path }
+  })
+  registerSafeHandler(IPC_CHANNELS.attachmentsCleanup, (input: CleanupAttachmentsInput) =>
+    dependencies.attachments.cleanup(input)
   )
 }

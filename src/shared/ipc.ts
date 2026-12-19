@@ -23,6 +23,20 @@ import type {
   WeekPageData,
   YearPageData
 } from './period'
+import type {
+  AttachmentPreview,
+  CleanupAttachmentsInput,
+  CleanupAttachmentsResult,
+  ImportAttachmentsInput,
+  ImportAttachmentsResult,
+  OpenAttachmentResult
+} from './attachments'
+import type {
+  CreateModuleItemInput,
+  DeleteModuleItemInput,
+  ModulePageData,
+  UpdateModuleItemInput
+} from './modules'
 
 export const IPC_CHANNELS = {
   appInfo: 'planner:app-info',
@@ -47,7 +61,15 @@ export const IPC_CHANNELS = {
   monthSaveNote: 'planner:month:save-note',
   yearGet: 'planner:year:get',
   yearSaveGoals: 'planner:year:save-goals',
-  yearSaveSummary: 'planner:year:save-summary'
+  yearSaveSummary: 'planner:year:save-summary',
+  modulesGet: 'planner:modules:get',
+  modulesCreateItem: 'planner:modules:create-item',
+  modulesUpdateItem: 'planner:modules:update-item',
+  modulesDeleteItem: 'planner:modules:delete-item',
+  attachmentsImport: 'planner:attachments:import',
+  attachmentsPreview: 'planner:attachments:preview',
+  attachmentsOpen: 'planner:attachments:open',
+  attachmentsCleanup: 'planner:attachments:cleanup'
 } as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
@@ -129,5 +151,17 @@ export interface PlannerApi {
     get: (year: string) => Promise<IpcResult<YearPageData>>
     saveGoals: (input: SaveYearGoalsInput) => Promise<IpcResult<YearPageData>>
     saveSummary: (input: SaveYearSummaryInput) => Promise<IpcResult<YearPageData>>
+  }
+  modules: {
+    getPage: (moduleKey: string) => Promise<IpcResult<ModulePageData>>
+    createItem: (input: CreateModuleItemInput) => Promise<IpcResult<ModulePageData>>
+    updateItem: (input: UpdateModuleItemInput) => Promise<IpcResult<ModulePageData>>
+    deleteItem: (input: DeleteModuleItemInput) => Promise<IpcResult<ModulePageData>>
+  }
+  attachments: {
+    importFiles: (input: ImportAttachmentsInput) => Promise<IpcResult<ImportAttachmentsResult>>
+    preview: (path: string) => Promise<IpcResult<AttachmentPreview>>
+    open: (path: string) => Promise<IpcResult<OpenAttachmentResult>>
+    cleanup: (input: CleanupAttachmentsInput) => Promise<IpcResult<CleanupAttachmentsResult>>
   }
 }
