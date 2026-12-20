@@ -3,6 +3,7 @@ import {
   createHabit,
   findHabitByName,
   getHabitOverview,
+  getMonth,
   getYear,
   openYear,
   setHabitPeriodCount
@@ -20,13 +21,15 @@ test.describe('M3 yearly view', () => {
     })
     const habit = findHabitByName(created, '晨练')
     const overview = await getHabitOverview(page)
+    const january = await getMonth(page, '2026-01')
     for (const item of overview.habits) {
+      const progress = january.habits.find((entry) => entry.habitId === item.id)
       await setHabitPeriodCount(
         page,
         item.id,
         'monthly',
         '2026-01',
-        Math.max(1, item.restAllowance.monthly)
+        progress?.target ?? Math.max(1, item.restAllowance.monthly)
       )
     }
     await setHabitPeriodCount(page, habit.id, 'monthly', '2026-01', 1)

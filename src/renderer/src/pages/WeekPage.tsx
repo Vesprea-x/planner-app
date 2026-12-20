@@ -150,10 +150,7 @@ function WeekEditor({
   return (
     <div className="week-grid">
       <section className="period-panel week-table-panel">
-        <PeriodPanelHeading
-          kicker="一周七天"
-          title="本周安排"
-        />
+        <PeriodPanelHeading title="本周安排" />
         <div className="week-arrange-list" data-testid="week-table">
           {data.days.map((day, index) => (
             <div className="week-day-row" key={day.date}>

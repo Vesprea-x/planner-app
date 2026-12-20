@@ -74,7 +74,7 @@ test.describe('M4a attachments and record deletion', () => {
 
     await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('带封面的书')
     await page.getByTestId(`module-item-${item.id}`).click()
-    await expect(page.getByTestId('module-editor')).toBeVisible()
+    await expect(page.getByTestId('module-view')).toBeVisible()
     const image = page.getByTestId('module-attachment-image-0')
     await expect(image).toBeVisible()
     await expect(image.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
@@ -152,7 +152,7 @@ test.describe('M4a attachments and record deletion', () => {
     expect(existsSync(secondPath)).toBe(true)
 
     await page.getByTestId(`module-item-${firstId}`).click()
-    await page.getByTestId('module-editor-delete').click()
+    await page.getByTestId('module-view-delete').click()
     await expect(page.getByTestId('module-delete-dialog')).toBeVisible()
     await expect(page.getByTestId('module-delete-files')).not.toBeChecked()
     await page.getByTestId('module-delete-confirm').click()
@@ -162,7 +162,7 @@ test.describe('M4a attachments and record deletion', () => {
     expect(existsSync(secondPath)).toBe(true)
 
     await page.getByTestId(`module-item-${secondId}`).click()
-    await page.getByTestId('module-editor-delete').click()
+    await page.getByTestId('module-view-delete').click()
     await expect(page.getByTestId('module-delete-dialog')).toBeVisible()
     await page.getByTestId('module-delete-files').check()
     await page.getByTestId('module-delete-confirm').click()

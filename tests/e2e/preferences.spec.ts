@@ -178,7 +178,7 @@ test.describe('M7 themes, backup, export and performance', () => {
         record_date: string
       }>
     }
-    expect(snapshot.schema_version).toBe(3)
+    expect(snapshot.schema_version).toBe(4)
     expect(snapshot.finance).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

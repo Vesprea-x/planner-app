@@ -58,7 +58,7 @@ describe('M7 JSON and finance CSV export', () => {
     const snapshot = service.buildJsonSnapshot()
     expect(Object.keys(snapshot)).toEqual(['exported_at', 'schema_version', ...EXPORT_TABLES])
     expect(snapshot.exported_at).toBe('2026-12-19T02:03:04.000Z')
-    expect(snapshot.schema_version).toBe(3)
+    expect(snapshot.schema_version).toBe(4)
     expect((snapshot.habits as unknown[]).length).toBe(3)
     expect((snapshot.module_defs as unknown[]).length).toBe(6)
     expect((snapshot.finance as unknown[]).length).toBe(1)
@@ -73,7 +73,7 @@ describe('M7 JSON and finance CSV export', () => {
     expect(text.endsWith('\n')).toBe(true)
     expect(JSON.parse(text)).toMatchObject({
       exported_at: '2026-12-19T02:03:04.000Z',
-      schema_version: 3
+      schema_version: 4
     })
   })
 

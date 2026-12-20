@@ -11,6 +11,7 @@ import {
 } from '../../shared/date'
 import { isDailyPlanComplete } from '../../shared/daily'
 import {
+  basePlannerScope,
   habitIncludesScope,
   isPlannerScope,
   parseStoredScopes,
@@ -312,7 +313,15 @@ export class AggregationService {
       throw new Error('该习惯不在当前周期范围内')
     }
 
-    const target = targetCountFor(allowanceForPeriod(habit, rawPeriod))
+    const bounds = getPeriodBounds(rawPeriod, periodKey)
+    const target =
+      basePlannerScope(scope) === 'daily'
+        ? Math.max(
+            0,
+            bounds.totalDays -
+              this.countDailyRestDays(habit.id, bounds.startDate, bounds.endDate)
+          )
+        : targetCountFor(allowanceForPeriod(habit, rawPeriod))
     if (source.count > target) {
       throw new Error('打卡次数不能超过目标次数')
     }
@@ -472,6 +481,7 @@ export class AggregationService {
     period: PeriodViewScope,
     periodKey: string
   ): HabitPeriodProgress[] {
+    const bounds = getPeriodBounds(period, periodKey)
     const habitRows = this.db.prepare(HABIT_SELECT).all() as HabitRow[]
     const countRows = this.db
       .prepare(
@@ -481,6 +491,15 @@ export class AggregationService {
       )
       .all(period, periodKey) as PeriodCheckRow[]
     const countByHabit = new Map(countRows.map((row) => [row.habit_id, row.count]))
+    const restRows = this.db
+      .prepare(
+        `SELECT habit_id, COUNT(*) AS count
+         FROM habit_logs
+         WHERE is_rest_day = 1 AND date >= ? AND date <= ?
+         GROUP BY habit_id`
+      )
+      .all(bounds.startDate, bounds.endDate) as { habit_id: number; count: number }[]
+    const restByHabit = new Map(restRows.map((row) => [row.habit_id, row.count]))
 
     const progress: HabitPeriodProgress[] = []
     for (const row of habitRows) {
@@ -488,8 +507,11 @@ export class AggregationService {
       if (!habitIncludesScope(scope, period)) {
         continue
       }
-      const target = targetCountFor(allowanceForPeriod(row, period))
-      const count = countByHabit.get(row.id) ?? 0
+      const target =
+        basePlannerScope(scope) === 'daily'
+          ? Math.max(0, bounds.totalDays - (restByHabit.get(row.id) ?? 0))
+          : targetCountFor(allowanceForPeriod(row, period))
+      const count = Math.min(countByHabit.get(row.id) ?? 0, target)
       progress.push({
         habitId: row.id,
         name: row.name,
@@ -501,6 +523,17 @@ export class AggregationService {
       })
     }
     return progress
+  }
+
+  private countDailyRestDays(habitId: number, startDate: string, endDate: string): number {
+    const row = this.db
+      .prepare(
+        `SELECT COUNT(*) AS count
+         FROM habit_logs
+         WHERE habit_id = ? AND is_rest_day = 1 AND date >= ? AND date <= ?`
+      )
+      .get(habitId, startDate, endDate) as { count: number }
+    return row.count
   }
 
   private loadWeekDays(weekStart: string): WeekPlanDay[] {

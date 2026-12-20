@@ -50,7 +50,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
   })
 }
 
-function DefaultCoverArt() {
+export function DefaultCoverArt() {
   return (
     <svg
       className="record-cover-default"
@@ -90,7 +90,7 @@ function DefaultCoverArt() {
   )
 }
 
-function ModuleCoverArt({
+export function ModuleCoverArt({
   path,
   zoom,
   offsetX,
@@ -897,12 +897,122 @@ function ModuleEditor({
   )
 }
 
+function ModuleViewer({
+  module,
+  item,
+  onEdit,
+  onBack,
+  onDelete
+}: {
+  module: ModuleDefinition
+  item: ModuleItem
+  onEdit: () => void
+  onBack: () => void
+  onDelete: () => void
+}) {
+  const fields = module.fields
+    .map((field) => ({ field, value: item.extra[field.key] }))
+    .filter(({ value }) => value !== undefined && String(value).trim() !== '')
+
+  return (
+    <article className="module-viewer period-panel" data-testid="module-view">
+      <div className="module-editor-heading">
+        <div>
+          <p className="period-panel-kicker">记录内容</p>
+          <h3 data-testid="module-view-title">{item.title}</h3>
+          <p className="module-viewer-date" data-testid="module-view-date">
+            {item.recordDate}
+          </p>
+        </div>
+        <button
+          className="module-form-cancel"
+          data-testid="module-view-back"
+          type="button"
+          onClick={onBack}
+        >
+          返回列表
+        </button>
+      </div>
+
+      <div className="module-viewer-layout">
+        <div className="module-cover-preview module-viewer-cover">
+          <ModuleCoverArt
+            path={item.coverPath}
+            zoom={item.coverZoom}
+            offsetX={item.coverOffsetX}
+            offsetY={item.coverOffsetY}
+          />
+        </div>
+
+        <div className="module-viewer-content">
+          {fields.length > 0 && (
+            <dl className="module-viewer-fields" data-testid="module-view-fields">
+              {fields.map(({ field, value }) => (
+                <div className="module-viewer-field" key={field.key}>
+                  <dt>{field.label}</dt>
+                  <dd data-testid={`module-view-field-${field.key}`}>{String(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {item.reflection.trim() !== '' && (
+            <section className="module-viewer-reflection">
+              <h4>感想</h4>
+              <p data-testid="module-view-reflection">{item.reflection}</p>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {item.photoPaths.length > 0 && (
+        <div className="module-attachments">
+          <div className="module-attachments-head">
+            <div>
+              <h4>附件</h4>
+            </div>
+          </div>
+          <ModuleAttachmentGallery paths={item.photoPaths} />
+        </div>
+      )}
+
+      <div className="settings-editor-actions module-viewer-actions">
+        <button
+          className="period-action-button"
+          data-testid="module-view-edit"
+          type="button"
+          onClick={onEdit}
+        >
+          修改内容
+        </button>
+        <button
+          className="module-form-cancel"
+          data-testid="module-view-back-bottom"
+          type="button"
+          onClick={onBack}
+        >
+          返回列表
+        </button>
+        <button
+          className="settings-link-button is-danger"
+          data-testid="module-view-delete"
+          type="button"
+          onClick={onDelete}
+        >
+          删除这条记录
+        </button>
+      </div>
+    </article>
+  )
+}
+
 function ModuleBoard({ moduleKey }: { moduleKey: string }) {
   const [data, setData] = useState<ModulePageData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [editor, setEditor] = useState<EditorState | null>(null)
+  const [viewing, setViewing] = useState<ModuleItem | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ModuleItem | null>(null)
   const [deleteFiles, setDeleteFiles] = useState(false)
   const [deleteBusy, setDeleteBusy] = useState(false)
@@ -951,13 +1061,20 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
 
   useEffect(() => {
     setEditor(null)
+    setViewing(null)
     setDeleteTarget(null)
     setActionError(null)
   }, [moduleKey])
 
   function startCreate(): void {
     setActionError(null)
+    setViewing(null)
     setEditor({ mode: 'create' })
+  }
+
+  function startView(item: ModuleItem): void {
+    setActionError(null)
+    setViewing(item)
   }
 
   async function quickCreate(title: string): Promise<void> {
@@ -989,6 +1106,9 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
 
   function handleSaved(nextData: ModulePageData): void {
     setData(nextData)
+    if (editor?.mode === 'edit') {
+      setViewing(nextData.items.find((item) => item.id === editor.item.id) ?? null)
+    }
     setEditor(null)
     setActionError(null)
   }
@@ -1020,6 +1140,7 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
       }
       setData(result.data)
       setEditor(null)
+      setViewing(null)
       setDeleteTarget(null)
     } catch (caught) {
       setActionError(toErrorText(caught))
@@ -1096,6 +1217,14 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
               onSaved={handleSaved}
               onDelete={editor.mode === 'edit' ? () => askDelete(editor.item) : undefined}
             />
+          ) : viewing ? (
+            <ModuleViewer
+              module={data.module}
+              item={viewing}
+              onEdit={() => startEdit(viewing)}
+              onBack={() => setViewing(null)}
+              onDelete={() => askDelete(viewing)}
+            />
           ) : (
             <>
               <p className="module-count" data-testid="module-count">
@@ -1111,7 +1240,7 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
                     data-testid={`module-item-${item.id}`}
                     key={item.id}
                     type="button"
-                    onClick={() => startEdit(item)}
+                    onClick={() => startView(item)}
                   >
                     <ModuleCoverArt
                       path={item.coverPath}

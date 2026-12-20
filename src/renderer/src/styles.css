@@ -1455,18 +1455,19 @@ select:focus-visible {
   border-radius: 16px;
   outline: none;
   background:
-    repeating-linear-gradient(
+    linear-gradient(
       to bottom,
       transparent 0,
-      transparent 39px,
-      rgba(var(--planner-primary-rgb), 0.1) 39px,
-      rgba(var(--planner-primary-rgb), 0.1) 40px
-    ),
+      transparent 31px,
+      rgba(var(--planner-primary-rgb), 0.1) 31px,
+      rgba(var(--planner-primary-rgb), 0.1) 32px
+    )
+      0 12px / 100% 32px repeat,
     rgba(var(--planner-panel-rgb), 0.72);
   color: var(--planner-text);
   font: inherit;
   font-size: 13px;
-  line-height: 28px;
+  line-height: 32px;
   transition:
     border-color 140ms ease,
     box-shadow 140ms ease,
@@ -1829,18 +1830,19 @@ select:focus-visible {
   border-radius: 16px;
   outline: none;
   background:
-    repeating-linear-gradient(
+    linear-gradient(
       to bottom,
       transparent 0,
-      transparent 39px,
-      rgba(var(--planner-primary-rgb), 0.1) 39px,
-      rgba(var(--planner-primary-rgb), 0.1) 40px
-    ),
+      transparent 31px,
+      rgba(var(--planner-primary-rgb), 0.1) 31px,
+      rgba(var(--planner-primary-rgb), 0.1) 32px
+    )
+      0 12px / 100% 32px repeat,
     rgba(var(--planner-panel-rgb), 0.72);
   color: var(--planner-text);
   font: inherit;
   font-size: 13px;
-  line-height: 28px;
+  line-height: 32px;
   transition:
     border-color 140ms ease,
     box-shadow 140ms ease,
@@ -1861,6 +1863,11 @@ select:focus-visible {
 .period-page textarea,
 .period-page select {
   font: inherit;
+}
+
+/* Keep the ruled-note line height after the generic page form inheritance. */
+.period-page .period-note-input {
+  line-height: 32px;
 }
 
 /* week */
@@ -1970,8 +1977,28 @@ select:focus-visible {
 .period-grid.month-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  grid-template-areas:
+    'calendar todo'
+    'note note';
   gap: 16px;
-  align-items: stretch;
+  align-items: start;
+}
+
+.period-grid.month-layout > .month-calendar-panel {
+  grid-area: calendar;
+  align-self: start;
+}
+
+.period-grid.month-layout > .month-todo-panel {
+  grid-area: todo;
+}
+
+.period-grid.month-layout > .month-note-panel {
+  grid-area: note;
+}
+
+.period-grid.month-layout > .month-note-panel .period-note-input {
+  min-height: 230px;
 }
 
 .month-weekdays {
@@ -2063,7 +2090,7 @@ select:focus-visible {
 
 .year-month-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -2389,6 +2416,20 @@ select:focus-visible {
 
 .settings-allowance input {
   padding: 0 7px;
+}
+
+.settings-allowance-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
+  font-size: 12px;
+}
+
+.settings-allowance-inline input {
+  width: 76px;
+  padding: 0 7px;
+  text-align: center;
 }
 
 .settings-hint {
@@ -4102,8 +4143,9 @@ select:focus-visible {
 /* Record cards (every non-finance record list and the diary list). */
 .record-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 190px));
+  justify-content: flex-start;
+  gap: 12px;
   align-items: stretch;
 }
 
@@ -4203,15 +4245,19 @@ select:focus-visible {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .week-grid .week-table-panel {
+  display: flex;
+  flex-direction: column;
   margin-bottom: 0;
 }
 
 .week-arrange-list {
   display: grid;
+  flex: 1;
+  grid-auto-rows: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -4219,7 +4265,7 @@ select:focus-visible {
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr);
   gap: 12px;
-  align-items: start;
+  align-items: stretch;
   padding: 8px 10px;
   border: 1px solid rgba(var(--planner-primary-rgb), 0.08);
   border-radius: 16px;
@@ -4242,10 +4288,13 @@ select:focus-visible {
 }
 
 .week-day-row .week-plan-cell {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
 .week-grid .week-plan-input {
+  flex: 1;
   min-height: 64px;
   border-radius: 12px;
   resize: vertical;
@@ -4740,23 +4789,24 @@ select:focus-visible {
   display: block;
   width: 100%;
   min-height: 360px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border: 1px solid rgba(var(--planner-primary-rgb), 0.16);
   border-radius: 18px;
   outline: none;
   background:
-    repeating-linear-gradient(
+    linear-gradient(
       to bottom,
       transparent 0,
-      transparent 43px,
-      rgba(var(--planner-primary-rgb), 0.12) 43px,
-      rgba(var(--planner-primary-rgb), 0.12) 44px
-    ),
+      transparent 31px,
+      rgba(var(--planner-primary-rgb), 0.12) 31px,
+      rgba(var(--planner-primary-rgb), 0.12) 32px
+    )
+      0 12px / 100% 32px repeat,
     rgba(var(--planner-panel-rgb), 0.72);
   color: var(--planner-text);
   font: inherit;
   font-size: 13px;
-  line-height: 30px;
+  line-height: 32px;
   resize: vertical;
 }
 
@@ -4782,7 +4832,7 @@ select:focus-visible {
 
 @media (max-width: 760px) {
   .record-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 190px));
   }
 
   .week-day-row {
@@ -4792,11 +4842,15 @@ select:focus-visible {
   .diary-book-meta {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .module-viewer-layout {
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 520px) {
   .record-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 190px);
   }
 }
 
@@ -4841,10 +4895,10 @@ select:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   width: 100%;
-  height: 68px;
-  padding: 8px 16px 10px;
+  height: 56px;
+  padding: 6px 10px 8px;
   overflow: hidden;
   text-align: center;
 }
@@ -4860,17 +4914,126 @@ select:focus-visible {
 }
 
 .module-record-caption .record-card-title {
-  font-size: 15px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.module-record-caption .record-card-date {
+  font-size: 10px;
+  line-height: 1.35;
 }
 
 .module-record-add {
-  min-height: 360px;
-  aspect-ratio: 3 / 4;
+  min-height: 0;
+  aspect-ratio: 190 / 309;
 }
 
 .module-record-add .record-add-circle {
+  width: 32px;
+  height: 32px;
   margin-bottom: 2px;
+  font-size: 18px;
+}
+
+.module-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.module-viewer-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  min-width: 0;
+}
+
+.module-viewer-cover {
+  flex: 0 0 148px;
+  width: 148px;
+  margin: 0;
+}
+
+.module-viewer-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.module-viewer-date {
+  margin: 4px 0 0;
+  color: var(--planner-muted);
+  font-size: 12px;
+}
+
+.module-viewer-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+
+.module-viewer-field {
+  min-width: 0;
+}
+
+.module-viewer-field dt {
+  margin-bottom: 4px;
+  color: var(--planner-muted);
+  font-size: 12px;
+}
+
+.module-viewer-field dd {
+  margin: 0;
+  color: var(--planner-text);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.module-viewer-reflection {
+  margin: 0;
+  color: var(--planner-text);
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.module-viewer .module-viewer-actions {
+  margin-top: 0;
+}
+
+.diary-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.diary-content-view {
+  width: 100%;
+  min-height: 360px;
+  padding: 12px 14px;
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.16);
+  border-radius: 18px;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgba(var(--planner-primary-rgb), 0.12) 31px,
+      rgba(var(--planner-primary-rgb), 0.12) 32px
+    )
+      0 12px / 100% 32px repeat,
+    rgba(var(--planner-panel-rgb), 0.72);
+  color: var(--planner-text);
+  font-size: 13px;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 /* Cover picker in the record editor. */
@@ -4943,6 +5106,10 @@ select:focus-visible {
   }
 
   .module-cover-adjust {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .module-viewer-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 }

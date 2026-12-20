@@ -146,11 +146,7 @@ function MonthEditor({
   return (
     <div className="period-grid month-layout">
       <section className="period-panel month-calendar-panel">
-        <PeriodPanelHeading
-          kicker="这个月的日子"
-          title={`${data.year} 年 ${data.month} 月`}
-          aside={<span className="period-help month-calendar-help">小红花按日计划显示</span>}
-        />
+        <PeriodPanelHeading title={`${data.year} 年 ${data.month} 月`} />
         <div className="month-weekdays" aria-hidden="true">
           {WEEKDAY_LABELS.map((label) => (
             <span key={label}>{label}</span>
@@ -183,50 +179,48 @@ function MonthEditor({
         </div>
       </section>
 
-      <div className="month-side">
-        <section className="period-panel month-todo-panel">
-          <PeriodPanelHeading
-            kicker="这一月的小坚持"
-            title="本月要做"
-          />
-          <PeriodHabitList
-            prefix="month"
-            period="monthly"
-            periodKey={data.monthKey}
-            habits={data.habits}
-            onChanged={onChanged}
-            emptyHint="还没有这月要做的习惯。"
-          />
-          <PeriodRewardList prefix="month" rewards={data.rewards} />
-          <PlanTaskList
-            prefix="month"
-            period="monthly"
-            periodKey={data.monthKey}
-            tasks={data.tasks}
-            onChanged={onChanged}
-          />
-        </section>
+      <section className="period-panel month-todo-panel">
+        <PeriodPanelHeading
+          kicker="这一月的小坚持"
+          title="本月要做"
+        />
+        <PeriodHabitList
+          prefix="month"
+          period="monthly"
+          periodKey={data.monthKey}
+          habits={data.habits}
+          onChanged={onChanged}
+          emptyHint="还没有这月要做的习惯。"
+        />
+        <PeriodRewardList prefix="month" rewards={data.rewards} />
+        <PlanTaskList
+          prefix="month"
+          period="monthly"
+          periodKey={data.monthKey}
+          tasks={data.tasks}
+          onChanged={onChanged}
+        />
+      </section>
 
-        <section className="period-panel month-note-panel" data-testid="month-note-panel">
-          <PeriodPanelHeading
-            kicker="随手写下"
-            title="本月小结"
-            aside={<SaveIndicator testId="month-note-save-status" state={noteSaver.state} />}
-          />
-          <textarea
-            className="period-note-input"
-            data-testid="month-note-input"
-            aria-label="本月小结"
-            placeholder="这个月有什么想留下的？"
-            value={note}
-            onChange={(event) => {
-              const value = event.target.value
-              setNote(value)
-              noteSaver.schedule(value)
-            }}
-          />
-        </section>
-      </div>
+      <section className="period-panel month-note-panel" data-testid="month-note-panel">
+        <PeriodPanelHeading
+          kicker="随手写下"
+          title="本月小结"
+          aside={<SaveIndicator testId="month-note-save-status" state={noteSaver.state} />}
+        />
+        <textarea
+          className="period-note-input"
+          data-testid="month-note-input"
+          aria-label="本月小结"
+          placeholder="这个月有什么想留下的？"
+          value={note}
+          onChange={(event) => {
+            const value = event.target.value
+            setNote(value)
+            noteSaver.schedule(value)
+          }}
+        />
+      </section>
     </div>
   )
 }

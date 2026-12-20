@@ -189,11 +189,7 @@ function YearEditor({
   return (
     <div className="year-grid">
       <section className="period-panel year-months-panel">
-        <PeriodPanelHeading
-          kicker="十二个月"
-          title="年度月历"
-          aside={<span className="period-help">每月红花显示在对应月份</span>}
-        />
+        <PeriodPanelHeading title="年度月历" />
         <div className="year-month-grid" data-testid="year-month-grid">
           {data.months.map((monthSummary) => {
             const monthKey = `${String(data.year).padStart(4, '0')}-${String(monthSummary.month).padStart(2, '0')}`

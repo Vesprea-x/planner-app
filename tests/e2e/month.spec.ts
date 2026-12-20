@@ -33,15 +33,24 @@ test.describe('M3 monthly view', () => {
     await expect(page.getByTestId('month-flower-2026-12-17')).toHaveCount(0)
     await expect(page.locator('[data-testid^="month-flower-2026-12-"]')).toHaveCount(2)
 
+    const gridBox = await page.locator('.month-layout').boundingBox()
     const calendarBox = await page.locator('.month-calendar-panel').boundingBox()
-    const sideBox = await page.locator('.month-side').boundingBox()
+    const todoBox = await page.locator('.month-todo-panel').boundingBox()
+    const noteBox = await page.locator('.month-note-panel').boundingBox()
+    expect(gridBox).not.toBeNull()
     expect(calendarBox).not.toBeNull()
-    expect(sideBox).not.toBeNull()
-    if (!calendarBox || !sideBox) {
+    expect(todoBox).not.toBeNull()
+    expect(noteBox).not.toBeNull()
+    if (!gridBox || !calendarBox || !todoBox || !noteBox) {
       return
     }
-    expect(Math.abs(sideBox.width / calendarBox.width - 3)).toBeLessThan(0.2)
-    expect(sideBox.x).toBeGreaterThan(calendarBox.x + calendarBox.width - 1)
+    expect(Math.abs(calendarBox.y - todoBox.y)).toBeLessThan(2)
+    expect(todoBox.x).toBeGreaterThan(calendarBox.x + calendarBox.width - 1)
+    expect(noteBox.x).toBeGreaterThanOrEqual(gridBox.x - 1)
+    expect(Math.abs(noteBox.width - gridBox.width)).toBeLessThan(2)
+    expect(noteBox.y).toBeGreaterThanOrEqual(
+      Math.max(calendarBox.y + calendarBox.height, todoBox.y + todoBox.height) - 1
+    )
   })
 
   test('E2E-MONTH-02 counts a monthly target, shows its flower and reward, and updates when a check-in changes', async ({

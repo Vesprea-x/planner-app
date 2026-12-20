@@ -3,6 +3,7 @@ import { Alert, Spin } from 'antd'
 import { Link } from 'react-router-dom'
 import { todayKey } from '../../../shared/date'
 import type { DiaryEntry, DiaryPageData } from '../../../shared/diary'
+import { DefaultCoverArt } from './ModulePage'
 
 type DiaryEditing = 'new' | DiaryEntry | null
 
@@ -12,6 +13,7 @@ export function DiaryPage() {
   const [error, setError] = useState<string | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
   const [editing, setEditing] = useState<DiaryEditing>(null)
+  const [viewing, setViewing] = useState<DiaryEntry | null>(null)
 
   useEffect(() => {
     let active = true
@@ -79,6 +81,7 @@ export function DiaryPage() {
     }
     removeEntry(entry.id)
     setEditing(null)
+    setViewing((current) => (current?.id === entry.id ? null : current))
   }
 
   return (
@@ -133,18 +136,31 @@ export function DiaryPage() {
           onSaved={(entry, created) => {
             replaceEntry(entry, created)
             setEditing(null)
+            if (viewing) {
+              setViewing(entry)
+            }
             setPageError(null)
           }}
+        />
+      ) : viewing ? (
+        <DiaryViewer
+          entry={viewing}
+          onEdit={() => setEditing(viewing)}
+          onBack={() => setViewing(null)}
+          onDelete={() => void deleteEntry(viewing)}
         />
       ) : page.entries.length === 0 ? (
         <div className="diary-empty-wrap">
           <div className="record-grid" data-testid="diary-grid">
             <button
               type="button"
-              className="record-card record-card-add"
+              className="record-card record-card-add module-record-add"
               data-testid="diary-add"
               aria-label="新增日记"
-              onClick={() => setEditing('new')}
+              onClick={() => {
+                setViewing(null)
+                setEditing('new')
+              }}
             >
               <span className="record-add-circle" aria-hidden="true">
                 ＋
@@ -158,21 +174,29 @@ export function DiaryPage() {
           {page.entries.map((entry) => (
             <button
               type="button"
-              className="record-card"
+              className="record-card module-record-card"
               data-testid={`diary-card-${entry.id}`}
               key={entry.id}
-              onClick={() => setEditing(entry)}
+              onClick={() => setViewing(entry)}
             >
-              <span className="record-card-date">{entry.entryDate}</span>
-              <strong className="record-card-title">{entry.title}</strong>
+              <span className="record-cover-frame">
+                <DefaultCoverArt />
+              </span>
+              <span className="module-record-caption">
+                <strong className="record-card-title">{entry.title}</strong>
+                <span className="record-card-date">{entry.entryDate}</span>
+              </span>
             </button>
           ))}
           <button
             type="button"
-            className="record-card record-card-add"
+            className="record-card record-card-add module-record-add"
             data-testid="diary-add"
             aria-label="新增日记"
-            onClick={() => setEditing('new')}
+            onClick={() => {
+              setViewing(null)
+              setEditing('new')
+            }}
           >
             <span className="record-add-circle" aria-hidden="true">
               ＋
@@ -182,6 +206,62 @@ export function DiaryPage() {
         </div>
       )}
     </section>
+  )
+}
+
+function DiaryViewer({
+  entry,
+  onEdit,
+  onBack,
+  onDelete
+}: {
+  entry: DiaryEntry
+  onEdit: () => void
+  onBack: () => void
+  onDelete: () => void
+}) {
+  return (
+    <article className="diary-book diary-viewer" data-testid="diary-view">
+      <div className="diary-book-head">
+        <div>
+          <p className="period-panel-kicker" data-testid="diary-view-date">
+            {entry.entryDate}
+          </p>
+          <h3 data-testid="diary-view-title">{entry.title}</h3>
+        </div>
+      </div>
+
+      <div className="diary-content-view" data-testid="diary-view-content">
+        {entry.content}
+      </div>
+
+      <div className="settings-editor-actions">
+        <button
+          type="button"
+          className="period-action-button"
+          data-testid="diary-view-edit"
+          onClick={onEdit}
+        >
+          修改内容
+        </button>
+        <button
+          type="button"
+          className="settings-link-button"
+          data-testid="diary-view-back"
+          onClick={onBack}
+        >
+          返回列表
+        </button>
+        <button
+          type="button"
+          className="settings-link-button is-danger"
+          data-testid="diary-view-delete"
+          onClick={onDelete}
+        >
+          删除这篇日记
+        </button>
+      </div>
+    </article>
   )
 }
 

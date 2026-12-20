@@ -142,6 +142,8 @@ test.describe('M10 portrait covers and module customization', () => {
     expect(Math.abs(layout[0]!.dateOffset - layout[1]!.dateOffset)).toBeLessThan(1)
 
     await page.getByTestId(`module-item-${covered.id}`).click()
+    await expect(page.getByTestId('module-view')).toBeVisible()
+    await page.getByTestId('module-view-edit').click()
     await expect(page.getByTestId('module-cover-zoom')).toHaveValue('1.5')
     await expect(page.getByTestId('module-cover-offset-x')).toHaveValue('20')
     await expect(page.getByTestId('module-cover-offset-y')).toHaveValue('-15')

@@ -43,14 +43,19 @@ test.describe('M4a preset record modules', () => {
     await expect(page.getByTestId('module-add')).toBeVisible()
 
     await card.click()
+    await expect(page.getByTestId('module-view')).toBeVisible()
+    await expect(page.getByTestId('module-view-title')).toHaveText('小王子')
+    await page.getByTestId('module-view-edit').click()
     await expect(page.getByTestId('module-editor')).toBeVisible()
     await page.getByTestId('module-title-input').fill('小王子（修订）')
     await page.getByTestId('module-field-finish_date').fill('2026-12-21')
     await page.getByTestId('module-save').click()
     await expect(page.getByTestId('module-editor')).toHaveCount(0)
+    await expect(page.getByTestId('module-view-title')).toHaveText('小王子（修订）')
     await expect
       .poll(async () => (await getModulePage(page, 'books')).items[0]?.title)
       .toBe('小王子（修订）')
+    await page.getByTestId('module-view-back-bottom').click()
     await expect(page.getByTestId(`module-item-title-${item.id}`)).toHaveText('小王子（修订）')
     await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('2026-12-21')
 
@@ -87,10 +92,14 @@ test.describe('M4a preset record modules', () => {
     const item = created.items[0]!
     expect(item.extra).toMatchObject({ watch_type: '电视剧', watch_date: '2026-12-18' })
     await page.getByTestId(`module-item-${item.id}`).click()
+    await expect(page.getByTestId('module-view')).toBeVisible()
+    await page.getByTestId('module-view-edit').click()
     await expect(page.getByTestId('module-field-watch_type')).toHaveValue('电视剧')
     await expect(page.getByTestId('module-field-watch_date')).toHaveValue('2026-12-18')
     await page.getByTestId('module-cancel-bottom').click()
     await expect(page.getByTestId('module-editor')).toHaveCount(0)
+    await expect(page.getByTestId('module-view')).toBeVisible()
+    await page.getByTestId('module-view-back-bottom').click()
 
     await page.getByTestId('module-add').click()
     await page.getByTestId('module-title-input').fill('未选类型')

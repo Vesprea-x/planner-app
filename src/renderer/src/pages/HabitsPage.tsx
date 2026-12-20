@@ -3,6 +3,7 @@ import { Alert, Spin } from 'antd'
 import { Link } from 'react-router-dom'
 import { PLANNER_SCOPES, type PlannerScope } from '../../../shared/presets'
 import {
+  basePlannerScope,
   effectivePlannerScopes,
   normalizePlannerScopes,
   type CreateHabitInput,
@@ -230,7 +231,7 @@ export function HabitsPage() {
                   const boundRewards = overview.rewards.filter((reward) =>
                     habit.rewardIds.includes(reward.id)
                   )
-                  const scopes = effectivePlannerScopes(habit.scope)
+                  const selectedScope = basePlannerScope(habit.scope)
                   return (
                     <article
                       className="settings-item"
@@ -240,21 +241,14 @@ export function HabitsPage() {
                       <div className="settings-item-main">
                         <h4>{habit.name}</h4>
                         <div className="settings-chip-row">
-                          {scopes.map((scope) => (
-                            <span className="settings-chip" key={scope}>
-                              {SCOPE_LABELS[scope]}
-                            </span>
-                          ))}
+                          <span className="settings-chip">{SCOPE_LABELS[selectedScope]}</span>
                         </div>
-                        <p className="settings-item-meta">
-                          {(['weekly', 'monthly', 'yearly'] as const)
-                            .filter((scope) => scopes.includes(scope))
-                            .map(
-                              (scope) =>
-                                `${targetLabel(scope)} ${Math.max(1, habit.restAllowance[scope])} 次`
-                            )
-                            .join(' · ')}
-                        </p>
+                        {selectedScope !== 'daily' && (
+                          <p className="settings-item-meta">
+                            {targetLabel(selectedScope)}{' '}
+                            {Math.max(1, habit.restAllowance[selectedScope])} 次
+                          </p>
+                        )}
                         {boundRewards.length > 0 && (
                           <p className="settings-item-meta">
                             完成任务给自己一个奖励吧：{boundRewards.map((reward) => reward.text).join('、')}
@@ -304,9 +298,9 @@ function HabitEditor({
   onCancel: () => void
   onSaved: (overview: HabitOverview) => void
 }) {
-  const initialScopes = normalizePlannerScopes(initial?.scope ?? ['daily'])
+  const initialScope = basePlannerScope(normalizePlannerScopes(initial?.scope ?? ['daily']))
   const [name, setName] = useState(initial?.name ?? '')
-  const [scopes, setScopes] = useState<PlannerScope[]>(initialScopes)
+  const [scope, setScope] = useState<PlannerScope>(initialScope)
   const [restAllowance, setRestAllowance] = useState({
     daily: 1,
     weekly: Math.max(1, initial?.restAllowance.weekly ?? 1),
@@ -315,12 +309,12 @@ function HabitEditor({
   })
   const [rewardText, setRewardText] = useState('')
   const [rewardPeriod, setRewardPeriod] = useState<PlannerScope>(() =>
-    defaultRewardPeriod(initialScopes)
+    defaultRewardPeriod(effectivePlannerScopes([initialScope]))
   )
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const effectiveScopes = effectivePlannerScopes(scopes)
+  const effectiveScopes = effectivePlannerScopes([scope])
   const allowedRewardPeriods = rewardPeriodsForScopes(effectiveScopes)
   const boundRewards = initial
     ? rewards.filter(
@@ -329,12 +323,9 @@ function HabitEditor({
       )
     : []
 
-  function toggleScope(scope: PlannerScope): void {
-    const next = scopes.includes(scope)
-      ? scopes.filter((item) => item !== scope)
-      : [...scopes, scope]
-    const nextEffective = effectivePlannerScopes(next)
-    setScopes(next)
+  function chooseScope(next: PlannerScope): void {
+    const nextEffective = effectivePlannerScopes([next])
+    setScope(next)
     setRewardPeriod((current) =>
       nextEffective.includes(current) ? current : defaultRewardPeriod(nextEffective)
     )
@@ -354,14 +345,9 @@ function HabitEditor({
       setError('请先给习惯起个名字。')
       return
     }
-    if (scopes.length === 0) {
-      setError('至少选择一个周期。')
-      return
-    }
     if (
-      (['weekly', 'monthly', 'yearly'] as const).some(
-        (scope) => !Number.isInteger(restAllowance[scope]) || restAllowance[scope] < 1
-      )
+      scope !== 'daily' &&
+      (!Number.isInteger(restAllowance[scope]) || restAllowance[scope] < 1)
     ) {
       setError('每次需要完成的次数必须是大于等于 1 的整数。')
       return
@@ -373,7 +359,7 @@ function HabitEditor({
     }
     const input: CreateHabitInput = {
       name: name.trim(),
-      scope: scopes,
+      scope: [scope],
       restAllowance: {
         daily: 1,
         weekly: restAllowance.weekly,
@@ -424,40 +410,38 @@ function HabitEditor({
       <fieldset className="settings-fieldset">
         <legend>周期</legend>
         <div className="settings-check-grid">
-          {PLANNER_SCOPES.map((scope) => (
-            <label className="settings-check" key={scope}>
+          {PLANNER_SCOPES.map((option) => (
+            <label className="settings-check" key={option}>
               <input
-                type="checkbox"
-                data-testid={`habit-scope-${scope}`}
-                checked={scopes.includes(scope)}
-                onChange={() => toggleScope(scope)}
+                type="radio"
+                name="habit-scope"
+                data-testid={`habit-scope-${option}`}
+                checked={scope === option}
+                onChange={() => chooseScope(option)}
               />
-              <span>{SCOPE_LABELS[scope]}</span>
+              <span>{SCOPE_LABELS[option]}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
-      <fieldset className="settings-fieldset">
-        <legend>需要完成多少次</legend>
-        <div className="settings-allowance-grid">
-          {(['weekly', 'monthly', 'yearly'] as const).map((scope) => (
-            <label className="settings-allowance" key={scope}>
-              <span>{targetLabel(scope)}</span>
-              <input
-                type="number"
-                min={1}
-                step={1}
-                data-testid={`habit-allowance-${scope}`}
-                value={restAllowance[scope]}
-                disabled={!effectiveScopes.includes(scope)}
-                onChange={(event) => setTarget(scope, event.target.value)}
-              />
-              <span>次</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {scope !== 'daily' && (
+        <fieldset className="settings-fieldset">
+          <legend>需要完成多少次</legend>
+          <label className="settings-allowance-inline">
+            <span>{targetLabel(scope)}</span>
+            <input
+              type="number"
+              min={1}
+              step={1}
+              data-testid={`habit-allowance-${scope}`}
+              value={restAllowance[scope]}
+              onChange={(event) => setTarget(scope, event.target.value)}
+            />
+            <span>次</span>
+          </label>
+        </fieldset>
+      )}
 
       <fieldset className="settings-fieldset">
         <legend>完成任务给自己一个奖励吧</legend>

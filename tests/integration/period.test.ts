@@ -155,20 +155,20 @@ describe('M3 period progress, notes and yearly goals', () => {
     const date = '2027-02-03'
 
     daily.setHabitState({ habitId, date, state: 'done' })
-    expect(aggregation.getWeek(date).habits[0]).toMatchObject({ count: 0, target: 2, isFull: false })
+    expect(aggregation.getWeek(date).habits[0]).toMatchObject({ count: 0, target: 7, isFull: false })
     expect(aggregation.getMonth('2027-02').habits[0]).toMatchObject({
       count: 0,
-      target: 2,
+      target: 28,
       isFull: false
     })
     expect(aggregation.getYear('2027').habits[0]).toMatchObject({
       count: 0,
-      target: 2,
+      target: 365,
       isFull: false
     })
 
     setCount(habitId, 'weekly', date, 1)
-    expect(aggregation.getWeek(date).habits[0]).toMatchObject({ count: 1, target: 2, isFull: false })
+    expect(aggregation.getWeek(date).habits[0]).toMatchObject({ count: 1, target: 7, isFull: false })
     expect(daily.getDay(date).habits[0]?.state).toBe('done')
   })
 

@@ -265,6 +265,17 @@ function createModuleMetadataAndCoverSchema(db: Database.Database): void {
   }
 }
 
+function createSingleHabitScopeSchema(db: Database.Database): void {
+  const habits = db.prepare('SELECT id, scope FROM habits').all() as {
+    id: number
+    scope: string
+  }[]
+  const updateScope = db.prepare('UPDATE habits SET scope = ? WHERE id = ?')
+  for (const habit of habits) {
+    updateScope.run(JSON.stringify([basePlannerScope(parseStoredScopes(habit.scope))]), habit.id)
+  }
+}
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'initial_schema', up: createInitialSchema },
   {
@@ -276,6 +287,11 @@ export const MIGRATIONS: readonly Migration[] = [
     version: 3,
     name: 'module_metadata_cover_images_and_base_scopes',
     up: createModuleMetadataAndCoverSchema
+  },
+  {
+    version: 4,
+    name: 'single_habit_period',
+    up: createSingleHabitScopeSchema
   }
 ]
 

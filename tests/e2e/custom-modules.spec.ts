@@ -152,6 +152,7 @@ test.describe('M4c custom modules and module deletion', () => {
 
     await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('耶加雪菲')
     await page.getByTestId(`module-item-${item.id}`).click()
+    await expect(page.getByTestId('module-view')).toBeVisible()
     const image = page.getByTestId('module-attachment-image-0')
     await expect(image).toBeVisible()
     await expect(image.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
@@ -160,12 +161,16 @@ test.describe('M4c custom modules and module deletion', () => {
     await expect(page.getByTestId('page-title')).toHaveText('咖啡手记记录')
     await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('耶加雪菲')
     await page.getByTestId(`module-item-${item.id}`).click()
+    await expect(page.getByTestId('module-view')).toBeVisible()
     await expect(page.getByTestId('module-attachment-image-0')).toBeVisible()
+    await page.getByTestId('module-view-edit').click()
 
     await page.getByTestId('module-title-input').fill('耶加雪菲 花魁')
     await page.getByTestId('module-field-field_1').fill('埃塞俄比亚 古吉')
     await page.getByTestId('module-save').click()
     await expect(page.getByTestId('module-editor')).toHaveCount(0)
+    await expect(page.getByTestId('module-view-title')).toHaveText('耶加雪菲 花魁')
+    await page.getByTestId('module-view-back-bottom').click()
     await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('耶加雪菲 花魁')
 
     data = await getModulePage(page, module.key)
@@ -174,7 +179,7 @@ test.describe('M4c custom modules and module deletion', () => {
     expect(edited.photoPaths).toEqual(item.photoPaths)
 
     await page.getByTestId(`module-item-${item.id}`).click()
-    await page.getByTestId('module-editor-delete').click()
+    await page.getByTestId('module-view-delete').click()
     await expect(page.getByTestId('module-delete-dialog')).toBeVisible()
     await expect(page.getByTestId('module-delete-files')).not.toBeChecked()
     await page.getByTestId('module-delete-files').check()

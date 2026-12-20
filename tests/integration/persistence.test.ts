@@ -51,7 +51,7 @@ describe('M8 business persistence', () => {
 
     const withHabit = habits.createHabit({
       name: '冥想',
-      scope: ['daily', 'weekly'],
+      scope: ['daily'],
       restAllowance: { daily: 0, weekly: 1, monthly: 0, yearly: 0 }
     })
     const meditation = withHabit.habits.find((habit) => habit.name === '冥想')!
@@ -133,7 +133,7 @@ describe('M8 business persistence', () => {
     handle = openPlannerDatabase(temp.dir)
     const restartedDb = handle.connection
 
-    expect(handle.getSchemaVersion()).toBe(3)
+    expect(handle.getSchemaVersion()).toBe(4)
     expect(restartedDb.pragma('foreign_key_check')).toEqual([])
 
     const persistedDaily = new DailyService(restartedDb).getDay('2026-12-19')
@@ -154,7 +154,7 @@ describe('M8 business persistence', () => {
     const persistedHabits = new HabitService(restartedDb).getOverview()
     expect(persistedHabits.habits.find((habit) => habit.id === meditation.id)).toMatchObject({
       name: '冥想',
-      scope: ['daily', 'weekly']
+      scope: ['daily']
     })
     expect(persistedHabits.rewards.find((reward) => reward.text === '看一场电影')).toMatchObject({
       period: 'weekly',
@@ -170,7 +170,7 @@ describe('M8 business persistence', () => {
     expect(persistedAggregation.getWeek('2026-12-19').note).toBe('这一周完成了很多事。')
     expect(
       persistedAggregation.getWeek('2026-12-19').habits.find((habit) => habit.habitId === meditation.id)
-    ).toMatchObject({ period: 'weekly', count: 1, target: 1, isFull: true })
+    ).toMatchObject({ period: 'weekly', count: 1, target: 7, isFull: false })
     expect(persistedAggregation.getWeek('2026-12-19').tasks.map((task) => task.title)).toEqual([
       '复盘这一周'
     ])

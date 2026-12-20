@@ -30,7 +30,7 @@ describe('M3 habit and reward management', () => {
     temp.cleanup()
   })
 
-  it('IT-HABIT-03 creates a multi-scope habit with allowances and binds rewards', () => {
+  it('IT-HABIT-03 creates a single-scope habit with allowances and binds rewards', () => {
     const first = habits.createReward({
       text: '看场电影',
       period: 'monthly',
@@ -42,14 +42,14 @@ describe('M3 habit and reward management', () => {
 
     const created = habits.createHabit({
       name: '  阅读  ',
-      scope: ['monthly', 'daily', 'yearly', 'weekly'],
+      scope: ['weekly'],
       restAllowance: ALLOWANCE,
       rewardIds: [monthlyReward.id]
     })
     const createdHabit = created.habits.find((habit) => habit.name === '阅读')!
     expect(createdHabit).toMatchObject({
       name: '阅读',
-      scope: ['daily', 'weekly', 'monthly', 'yearly'],
+      scope: ['weekly'],
       restAllowance: ALLOWANCE,
       rewardIds: [monthlyReward.id]
     })
@@ -76,6 +76,7 @@ describe('M3 habit and reward management', () => {
     const updatedHabit = updated.habits.find((habit) => habit.id === createdHabit.id)!
     expect(updatedHabit).toMatchObject({
       name: '每日阅读',
+      scope: ['daily'],
       restAllowance: { ...ALLOWANCE, daily: 2 },
       rewardIds: [monthlyReward.id, weeklyReward.id].sort((left, right) => left - right)
     })
