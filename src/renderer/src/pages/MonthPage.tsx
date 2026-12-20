@@ -27,6 +27,9 @@ export function MonthPage() {
 }
 
 function MonthBoard({ monthKey }: { monthKey: string }) {
+  const navigate = useNavigate()
+  const factYear = Number(monthKey.slice(0, 4))
+  const factMonth = Number(monthKey.slice(5, 7))
   const [data, setData] = useState<MonthPageData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -77,7 +80,16 @@ function MonthBoard({ monthKey }: { monthKey: string }) {
           <dl className="period-facts">
             <div>
               <dt>年月</dt>
-              <dd data-testid="month-key">{monthKey}</dd>
+              <dd>
+                <MonthYearPicker
+                  year={factYear}
+                  month={factMonth}
+                  testIdPrefix="month-fact"
+                  showValue
+                  valueTestId="month-key"
+                  onChange={(year, month) => navigate(`/month/${toMonthKey(year, month)}`)}
+                />
+              </dd>
             </div>
           </dl>
         </div>

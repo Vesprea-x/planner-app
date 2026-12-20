@@ -87,6 +87,20 @@ test.describe('M12 page headers and date navigation', () => {
     await page.getByTestId('month-calendar-month-select').selectOption('2')
     await expect(page).toHaveURL(/#\/month\/2025-02$/)
     await expect(page.getByTestId('month-day-2025-02-28')).toBeVisible()
+
+    await expect(page.getByTestId('month-key')).toHaveText('2025-02')
+    await page.getByTestId('month-fact-picker-trigger').click()
+    await expect(page.getByTestId('month-fact-picker')).toBeVisible()
+    await page.getByTestId('month-fact-year-select').selectOption('2026')
+    await expect(page).toHaveURL(/#\/month\/2026-02$/)
+    await expect(page.getByTestId('month-key')).toHaveText('2026-02')
+
+    await page.getByTestId('month-fact-picker-trigger').click()
+    await expect(page.getByTestId('month-fact-picker')).toBeVisible()
+    await page.getByTestId('month-fact-month-select').selectOption('3')
+    await expect(page).toHaveURL(/#\/month\/2026-03$/)
+    await expect(page.getByTestId('month-key')).toHaveText('2026-03')
+    await expect(page.getByTestId('month-day-2026-03-01')).toBeVisible()
   })
 
   test('E2E-M12-WEEK-YEAR-01 week and year headers offer date pickers', async ({ planner }) => {

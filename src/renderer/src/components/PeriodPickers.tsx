@@ -11,17 +11,22 @@ export function MonthYearPicker({
   year,
   month,
   testIdPrefix,
-  onChange
+  onChange,
+  showValue = false,
+  valueTestId
 }: {
   year: number
   month: number
   testIdPrefix: string
   onChange: (year: number, month: number) => void
+  showValue?: boolean
+  valueTestId?: string
 }) {
   const [open, setOpen] = useState(false)
   const currentYear = new Date().getFullYear()
   const yearOptions = buildYearOptions(year, currentYear)
   const label = '选择年份和月份'
+  const value = `${year}-${String(month).padStart(2, '0')}`
 
   return (
     <Popover
@@ -66,12 +71,19 @@ export function MonthYearPicker({
     >
       <button
         type="button"
-        className="calendar-picker-trigger"
+        className={`calendar-picker-trigger${showValue ? ' calendar-picker-trigger-value' : ''}`}
         data-testid={`${testIdPrefix}-picker-trigger`}
         aria-label={label}
         title={label}
       >
-        <span aria-hidden="true">▾</span>
+        {showValue ? (
+          <>
+            <span data-testid={valueTestId}>{value}</span>
+            <span className="calendar-picker-trigger-caret" aria-hidden="true">▾</span>
+          </>
+        ) : (
+          <span aria-hidden="true">▾</span>
+        )}
       </button>
     </Popover>
   )

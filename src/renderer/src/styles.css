@@ -1611,6 +1611,33 @@ select:focus-visible {
   font-weight: 600;
 }
 
+.period-facts .calendar-picker-trigger-value {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  min-height: 22px;
+  align-items: center;
+  gap: 4px;
+  margin-left: 0;
+  padding: 0 1px;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.period-facts .calendar-picker-trigger-value:hover {
+  background: transparent;
+  color: var(--planner-primary-strong);
+}
+
+.calendar-picker-trigger-caret {
+  font-size: 9px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
+}
+
 .period-panel {
   min-width: 0;
   padding: clamp(16px, 2vw, 24px);
