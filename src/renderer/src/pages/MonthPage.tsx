@@ -10,6 +10,7 @@ import {
   PeriodRewardList,
   SaveIndicator
 } from '../components/PeriodPanels'
+import { PlanTaskList } from '../components/PlanTaskList'
 
 const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'] as const
 
@@ -81,9 +82,11 @@ function MonthBoard({ monthKey }: { monthKey: string }) {
           </dl>
         </div>
         <div className="page-heading-side">
-          <span className="page-flower" aria-hidden="true">
-            ✿
-          </span>
+          {data?.periodFlower && (
+            <span className="page-flower" data-testid="month-flower-badge" aria-label="本月小红花" title="本月小红花">
+              🌸
+            </span>
+          )}
           <Link to="/" className="period-back" data-testid="back-home">
             回到首页日历
           </Link>
@@ -112,13 +115,22 @@ function MonthBoard({ monthKey }: { monthKey: string }) {
           </button>
         </div>
       ) : (
-        <MonthEditor data={data} />
+        <MonthEditor
+          data={data}
+          onChanged={() => setReloadToken((value) => value + 1)}
+        />
       )}
     </section>
   )
 }
 
-function MonthEditor({ data }: { data: MonthPageData }) {
+function MonthEditor({
+  data,
+  onChanged
+}: {
+  data: MonthPageData
+  onChanged: () => void
+}) {
   const [note, setNote] = useState(data.note)
   const noteSaver = useDebouncedSave<string>(async (value) => {
     const result = await window.planner.month.saveNote({
@@ -137,7 +149,7 @@ function MonthEditor({ data }: { data: MonthPageData }) {
         <PeriodPanelHeading
           kicker="这个月的日子"
           title={`${data.year} 年 ${data.month} 月`}
-          aside={<span className="period-help">小红花按日计划显示</span>}
+          aside={<span className="period-help month-calendar-help">小红花按日计划显示</span>}
         />
         <div className="month-weekdays" aria-hidden="true">
           {WEEKDAY_LABELS.map((label) => (
@@ -176,15 +188,24 @@ function MonthEditor({ data }: { data: MonthPageData }) {
           <PeriodPanelHeading
             kicker="这一月的小坚持"
             title="本月要做"
-            aside={<span className="period-help">现在只做汇总，不在这里打卡</span>}
+            aside={<span className="period-help">点一下就能完成打卡</span>}
           />
           <PeriodHabitList
             prefix="month"
             period="monthly"
+            periodKey={data.monthKey}
             habits={data.habits}
-            emptyHint="还没有能在这个月汇总的习惯。去设置里创建一个包含月计划的习惯吧。"
+            onChanged={onChanged}
+            emptyHint="还没有这月要做的习惯。去习惯管理里创建一个包含月计划的习惯吧。"
           />
           <PeriodRewardList prefix="month" rewards={data.rewards} />
+          <PlanTaskList
+            prefix="month"
+            period="monthly"
+            periodKey={data.monthKey}
+            tasks={data.tasks}
+            onChanged={onChanged}
+          />
         </section>
 
         <section className="period-panel month-note-panel" data-testid="month-note-panel">

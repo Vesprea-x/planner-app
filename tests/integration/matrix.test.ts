@@ -65,7 +65,8 @@ describe('M6 monthly habit matrix', () => {
   })
 
   it('IT-MATRIX-01 builds a full month table with daily-effective habits and the completed-or-rest cell rule', () => {
-    const customId = createHabit('静坐', ['weekly', 'monthly', 'yearly'])
+    const customId = createHabit('静坐', ['daily'])
+    const weeklyOnlyId = createHabit('仅每周', ['weekly'])
     const readingId = habitId('读书')
     const sportId = habitId('运动')
     const waterId = habitId('喝水')
@@ -77,7 +78,6 @@ describe('M6 monthly habit matrix', () => {
     daily.setHabitState({ habitId: customId, date: '2027-02-05', state: 'done' })
 
     const matrix = aggregation.getMatrix('2027-02')
-    const overview = habits.getOverview()
     expect(matrix.month).toBe('2027-02')
     expect(matrix.totalDays).toBe(28)
     expect(matrix.days.map((row) => row.date)).toEqual(
@@ -86,11 +86,9 @@ describe('M6 monthly habit matrix', () => {
         (_, index) => `2027-02-${String(index + 1).padStart(2, '0')}`
       )
     )
-    // 静坐 only names weekly/monthly/yearly, but effective scopes include daily.
-    expect(matrix.habits).toEqual(
-      overview.habits.map((habit) => ({ id: habit.id, name: habit.name }))
-    )
+    // Daily-base habits appear in the matrix; weekly-only habits do not.
     expect(matrix.habits.map((habit) => habit.name)).toEqual(['读书', '运动', '喝水', '静坐'])
+    expect(matrix.habits.some((habit) => habit.id === weeklyOnlyId)).toBe(false)
     expect(matrix.days.every((row) => row.cells.length === matrix.habits.length)).toBe(true)
 
     expect(cellDone(matrix, '2027-02-03', readingId)).toBe(true)

@@ -73,6 +73,8 @@ test.describe('M4a attachments and record deletion', () => {
     expect(readFileSync(absolutePath).equals(PNG_BYTES)).toBe(true)
 
     await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('带封面的书')
+    await page.getByTestId(`module-item-${item.id}`).click()
+    await expect(page.getByTestId('module-editor')).toBeVisible()
     const image = page.getByTestId('module-attachment-image-0')
     await expect(image).toBeVisible()
     await expect(image.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
@@ -80,8 +82,9 @@ test.describe('M4a attachments and record deletion', () => {
 
     await page.reload()
     await expect(page.getByTestId('page-title')).toHaveText('阅读记录')
-    await expect(page.getByTestId('module-attachment-image-0')).toBeVisible()
     await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('带封面的书')
+    await page.getByTestId(`module-item-${item.id}`).click()
+    await expect(page.getByTestId('module-attachment-image-0')).toBeVisible()
   })
 
   test('E2E-ATTACH-02 rejects a disallowed file type and cleans up an uploaded file when record saving fails', async ({
@@ -113,7 +116,8 @@ test.describe('M4a attachments and record deletion', () => {
     await expect.poll(() => readdirSync(attachmentsDirectory(userDataDir)).length).toBe(0)
     expect((await getModulePage(page, 'books')).items).toHaveLength(0)
     await page.getByTestId('module-cancel-bottom').click()
-    await expect(page.getByTestId('module-empty')).toBeVisible()
+    await expect(page.getByTestId('module-list')).toBeVisible()
+    await expect(page.getByTestId('module-add')).toBeVisible()
   })
 
   test('E2E-DELETE-01 uses the custom delete dialog and keeps or removes attachments according to the checkbox', async ({
@@ -147,7 +151,8 @@ test.describe('M4a attachments and record deletion', () => {
     expect(existsSync(firstPath)).toBe(true)
     expect(existsSync(secondPath)).toBe(true)
 
-    await page.getByTestId(`module-item-delete-${firstId}`).click()
+    await page.getByTestId(`module-item-${firstId}`).click()
+    await page.getByTestId('module-editor-delete').click()
     await expect(page.getByTestId('module-delete-dialog')).toBeVisible()
     await expect(page.getByTestId('module-delete-files')).not.toBeChecked()
     await page.getByTestId('module-delete-confirm').click()
@@ -156,12 +161,14 @@ test.describe('M4a attachments and record deletion', () => {
     expect(existsSync(firstPath)).toBe(true)
     expect(existsSync(secondPath)).toBe(true)
 
-    await page.getByTestId(`module-item-delete-${secondId}`).click()
+    await page.getByTestId(`module-item-${secondId}`).click()
+    await page.getByTestId('module-editor-delete').click()
     await expect(page.getByTestId('module-delete-dialog')).toBeVisible()
     await page.getByTestId('module-delete-files').check()
     await page.getByTestId('module-delete-confirm').click()
     await expect(page.getByTestId('module-delete-dialog')).toHaveCount(0)
-    await expect(page.getByTestId('module-empty')).toBeVisible()
+    await expect(page.getByTestId('module-list')).toBeVisible()
+    await expect(page.getByTestId('module-add')).toBeVisible()
     expect(existsSync(secondPath)).toBe(false)
     expect(existsSync(firstPath)).toBe(true)
   })

@@ -127,6 +127,20 @@ export function AppLayout({ info, status, children }: AppLayoutProps) {
             </div>
           )}
 
+          <Link
+            to="/preferences"
+            className="nav-preferences"
+            data-testid="preferences-link"
+            title="偏好设置"
+            aria-label="偏好设置"
+            aria-current={location.pathname === '/preferences' ? 'page' : undefined}
+          >
+            <span className="nav-glyph" aria-hidden="true">
+              ⚙
+            </span>
+            {!collapsed && <span>偏好设置</span>}
+          </Link>
+
           <button
             type="button"
             className="nav-toggle"

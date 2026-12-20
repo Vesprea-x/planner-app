@@ -58,7 +58,7 @@ async function createRecordWithAttachment(
 }
 
 test.describe('M4c custom modules and module deletion', () => {
-  test('E2E-CUSTOM-01 creates a custom module from Settings with all supported custom field types', async ({
+  test('E2E-CUSTOM-01 creates a custom module from Preferences with all supported custom field types', async ({
     planner
   }) => {
     const { page } = planner
@@ -120,7 +120,8 @@ test.describe('M4c custom modules and module deletion', () => {
     await page.getByTestId(`nav-item-${module.key}`).click()
     await expect(page).toHaveURL(new RegExp(`#\\/modules\\/${module.key}$`))
     await expect(page.getByTestId('page-title')).toHaveText('咖啡手记记录')
-    await expect(page.getByTestId('module-empty')).toBeVisible()
+    await expect(page.getByTestId('module-list')).toBeVisible()
+    await expect(page.getByTestId('module-add')).toBeVisible()
 
     await page.getByTestId('module-add').click()
     await page.getByTestId('module-title-input').fill('耶加雪菲')
@@ -147,6 +148,7 @@ test.describe('M4c custom modules and module deletion', () => {
     expect(readFileSync(attachmentPath).equals(PNG_BYTES)).toBe(true)
 
     await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('耶加雪菲')
+    await page.getByTestId(`module-item-${item.id}`).click()
     const image = page.getByTestId('module-attachment-image-0')
     await expect(image).toBeVisible()
     await expect(image.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
@@ -154,9 +156,9 @@ test.describe('M4c custom modules and module deletion', () => {
     await page.reload()
     await expect(page.getByTestId('page-title')).toHaveText('咖啡手记记录')
     await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('耶加雪菲')
+    await page.getByTestId(`module-item-${item.id}`).click()
     await expect(page.getByTestId('module-attachment-image-0')).toBeVisible()
 
-    await page.getByTestId(`module-item-edit-${item.id}`).click()
     await page.getByTestId('module-title-input').fill('耶加雪菲 花魁')
     await page.getByTestId('module-field-field_1').fill('埃塞俄比亚 古吉')
     await page.getByTestId('module-save').click()
@@ -168,13 +170,15 @@ test.describe('M4c custom modules and module deletion', () => {
     expect(edited.extra).toEqual({ field_1: '埃塞俄比亚 古吉', field_2: 9.2 })
     expect(edited.photoPaths).toEqual(item.photoPaths)
 
-    await page.getByTestId(`module-item-delete-${item.id}`).click()
+    await page.getByTestId(`module-item-${item.id}`).click()
+    await page.getByTestId('module-editor-delete').click()
     await expect(page.getByTestId('module-delete-dialog')).toBeVisible()
     await expect(page.getByTestId('module-delete-files')).not.toBeChecked()
     await page.getByTestId('module-delete-files').check()
     await page.getByTestId('module-delete-confirm').click()
     await expect(page.getByTestId('module-delete-dialog')).toHaveCount(0)
-    await expect(page.getByTestId('module-empty')).toBeVisible()
+    await expect(page.getByTestId('module-list')).toBeVisible()
+    await expect(page.getByTestId('module-add')).toBeVisible()
     await expect.poll(() => existsSync(attachmentPath)).toBe(false)
     expect((await getModulePage(page, module.key)).items).toHaveLength(0)
   })

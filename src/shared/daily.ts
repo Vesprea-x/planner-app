@@ -1,4 +1,5 @@
 import type { PlannerScope } from './presets'
+import type { PlanItem } from './plans'
 
 export type DailyStatusKey = 'weather' | 'mood' | 'sleep' | 'water' | 'toilet'
 
@@ -140,6 +141,7 @@ export interface DailyPageData {
   date: string
   plan: DailyPlan
   habits: DailyHabit[]
+  tasks: PlanItem[]
   dailyFlower: boolean
 }
 
@@ -177,4 +179,20 @@ export function isDailyFlowerComplete(states: readonly { state: HabitDayState }[
   }
 
   return states.every((habit) => habit.state === 'done' || habit.state === 'rest')
+}
+
+/**
+ * Daily flower considers the daily habits plus any personal tasks added to
+ * “今天要做”. Empty days still produce no flower.
+ */
+export function isDailyPlanComplete(
+  habits: readonly { state: HabitDayState }[],
+  tasks: readonly { completed: boolean }[] = []
+): boolean {
+  if (habits.length === 0 && tasks.length === 0) {
+    return false
+  }
+  return (
+    isDailyFlowerComplete(habits) && tasks.every((task) => task.completed)
+  )
 }

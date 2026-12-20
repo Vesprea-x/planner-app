@@ -1458,9 +1458,9 @@ select:focus-visible {
     repeating-linear-gradient(
       to bottom,
       transparent 0,
-      transparent 27px,
-      rgba(var(--planner-primary-rgb), 0.1) 27px,
-      rgba(var(--planner-primary-rgb), 0.1) 28px
+      transparent 39px,
+      rgba(var(--planner-primary-rgb), 0.1) 39px,
+      rgba(var(--planner-primary-rgb), 0.1) 40px
     ),
     rgba(var(--planner-panel-rgb), 0.72);
   color: var(--planner-text);
@@ -1832,9 +1832,9 @@ select:focus-visible {
     repeating-linear-gradient(
       to bottom,
       transparent 0,
-      transparent 27px,
-      rgba(var(--planner-primary-rgb), 0.1) 27px,
-      rgba(var(--planner-primary-rgb), 0.1) 28px
+      transparent 39px,
+      rgba(var(--planner-primary-rgb), 0.1) 39px,
+      rgba(var(--planner-primary-rgb), 0.1) 40px
     ),
     rgba(var(--planner-panel-rgb), 0.72);
   color: var(--planner-text);
@@ -2190,6 +2190,10 @@ select:focus-visible {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+}
+
+.habits-grid {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .settings-panel {
@@ -3490,6 +3494,17 @@ select:focus-visible {
   border-top: 1px dashed rgba(var(--planner-primary-rgb), 0.2);
 }
 
+.wish-inline-panel {
+  margin-bottom: 16px;
+}
+
+.wish-inline-hint {
+  margin: -4px 0 0;
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
 .wish-editor {
   padding: 0;
 }
@@ -4035,5 +4050,752 @@ select:focus-visible {
 @media (max-width: 760px) {
   .notebook-quick-lines {
     min-height: 102px;
+  }
+}
+
+/* ---------- Revision: plan tasks, period check-ins, records and diary ---------- */
+
+.nav-preferences {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border: 1px solid var(--planner-line);
+  border-radius: 10px;
+  background: rgba(var(--planner-panel-rgb), 0.55);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.nav-preferences:hover {
+  border-color: rgba(var(--planner-primary-rgb), 0.26);
+  background: var(--planner-primary-soft);
+  color: var(--planner-primary-strong);
+}
+
+.nav-preferences[aria-current='page'] {
+  border-color: rgba(var(--planner-primary-rgb), 0.32);
+  background: var(--planner-primary-soft);
+  color: var(--planner-primary-strong);
+  font-weight: 600;
+}
+
+.app-sider.ant-layout-sider-collapsed .nav-preferences {
+  padding: 0;
+}
+
+.daily-notes-input::placeholder,
+.period-note-input::placeholder {
+  color: var(--planner-muted);
+}
+
+/* Record cards (every non-finance record list and the diary list). */
+.record-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.record-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 104px;
+  padding: 16px 18px;
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.14);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(var(--planner-panel-rgb), 0.95), rgba(var(--planner-panel-rgb), 0.76));
+  box-shadow: 0 10px 26px rgba(var(--planner-shadow-rgb), 0.07);
+  color: var(--planner-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.record-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--planner-primary-rgb), 0.3);
+  box-shadow: 0 14px 30px rgba(var(--planner-shadow-rgb), 0.1);
+}
+
+.record-card:focus-visible {
+  outline: 2px solid rgba(var(--planner-primary-rgb), 0.65);
+  outline-offset: 2px;
+}
+
+.record-card-date {
+  color: var(--planner-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+
+.record-card-title {
+  overflow-wrap: anywhere;
+  color: var(--planner-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.record-card.record-card-add {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px dashed rgba(var(--planner-primary-rgb), 0.36);
+  background: transparent;
+  box-shadow: none;
+  color: var(--planner-primary-strong);
+}
+
+.record-card.record-card-add:hover {
+  transform: none;
+  border-color: var(--planner-primary);
+  background: var(--planner-primary-soft);
+}
+
+.record-add-circle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1.5px dashed rgba(var(--planner-primary-rgb), 0.55);
+  border-radius: 50%;
+  color: var(--planner-primary-strong);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.record-add-label {
+  color: var(--planner-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.record-card.record-card-add:hover .record-add-label {
+  color: var(--planner-primary-strong);
+}
+
+.diary-empty-wrap {
+  width: 100%;
+}
+
+/* Week plan: vertical day rows with the to-do and summary stacked on the right. */
+.week-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.week-grid .week-table-panel {
+  margin-bottom: 0;
+}
+
+.week-arrange-list {
+  display: grid;
+  gap: 10px;
+}
+
+.week-day-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 8px 10px;
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.08);
+  border-radius: 16px;
+  background: rgba(var(--planner-background-rgb), 0.55);
+}
+
+.week-day-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 5px;
+}
+
+.week-day-row .week-table-weekday {
+  font-size: 13px;
+}
+
+.week-day-row .week-table-date {
+  margin-top: 0;
+}
+
+.week-day-row .week-plan-cell {
+  min-width: 0;
+}
+
+.week-grid .week-plan-input {
+  min-height: 64px;
+  border-radius: 12px;
+  resize: vertical;
+  background: rgba(var(--planner-panel-rgb), 0.78);
+}
+
+.week-side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.week-side .week-todo-panel,
+.week-side .week-note-panel {
+  margin: 0;
+}
+
+.week-side .week-note-panel .period-note-input {
+  flex: 1;
+}
+
+/* Period habit progress */
+.period-progress-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.period-empty-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed rgba(var(--planner-primary-rgb), 0.18);
+  border-radius: 12px;
+  color: var(--planner-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.period-habit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.period-habit-main {
+  min-width: 0;
+}
+
+.period-counter {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.period-counter-button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.26);
+  border-radius: 50%;
+  background: var(--planner-panel);
+  color: var(--planner-primary-strong);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.period-counter-button:hover:not(:disabled) {
+  border-color: var(--planner-primary);
+  background: var(--planner-primary-soft);
+}
+
+.period-counter-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.period-counter-value {
+  min-width: 22px;
+  color: var(--planner-text);
+  font-family: var(--planner-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.period-habit-flower {
+  flex: 0 0 auto;
+}
+
+/* Personal to-dos shared by all four plan views. */
+.plan-tasks {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--planner-line);
+}
+
+.plan-tasks-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.plan-tasks-heading h4 {
+  margin: 0;
+  color: var(--planner-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.plan-tasks-heading .period-help {
+  white-space: nowrap;
+}
+
+.plan-tasks-error {
+  margin: 0;
+}
+
+.plan-tasks .notebook-quick-input {
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.plan-tasks .notebook-quick-lines {
+  min-height: 68px;
+  border-radius: 10px;
+}
+
+.plan-task-list {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.plan-task-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.1);
+  border-radius: 11px;
+  background: rgba(var(--planner-background-rgb), 0.55);
+}
+
+.plan-task-row.is-done {
+  opacity: 0.7;
+}
+
+.plan-task-checkbox {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--planner-primary);
+  cursor: pointer;
+}
+
+.plan-task-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--planner-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.plan-task-row.is-done .plan-task-title {
+  color: var(--planner-muted);
+  text-decoration: line-through;
+}
+
+.plan-task-wish {
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid rgba(var(--planner-secondary-rgb), 0.35);
+  border-radius: 999px;
+  background: var(--planner-secondary-soft);
+  color: color-mix(in srgb, var(--planner-secondary) 55%, var(--planner-text));
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.plan-task-wish:hover:not(:disabled) {
+  border-color: var(--planner-secondary);
+}
+
+.plan-task-wish:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.plan-task-delete {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--planner-muted);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.plan-task-delete:hover:not(:disabled) {
+  background: rgba(var(--planner-danger-rgb), 0.08);
+  color: var(--planner-danger);
+}
+
+/* Month and year headings stay on one line when the column is narrow. */
+.month-calendar-panel .period-panel-heading,
+.year-months-panel .period-panel-heading {
+  flex-wrap: wrap;
+}
+
+.month-calendar-panel .period-panel-heading h3,
+.year-months-panel .period-panel-heading h3 {
+  white-space: nowrap;
+}
+
+.month-calendar-help {
+  white-space: nowrap;
+}
+
+/* Finance: one six-cell record per row, with breathing room between rows. */
+.finance-records-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0 10px;
+}
+
+.finance-empty-text {
+  margin: 0;
+  padding: 18px 16px;
+  border: 1px dashed rgba(var(--planner-primary-rgb), 0.2);
+  border-radius: 16px;
+  color: var(--planner-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.finance-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.finance-table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  font-size: 12px;
+}
+
+.finance-table thead th {
+  padding: 0 12px 2px;
+  color: var(--planner-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.finance-table tbody td {
+  padding: 12px;
+  border-top: 1px solid rgba(var(--planner-primary-rgb), 0.12);
+  border-bottom: 1px solid rgba(var(--planner-primary-rgb), 0.12);
+  background: rgba(var(--planner-panel-rgb), 0.65);
+  color: var(--planner-text);
+  line-height: 1.55;
+  vertical-align: top;
+}
+
+.finance-table tbody td:first-child {
+  padding-left: 14px;
+  border-left: 1px solid rgba(var(--planner-primary-rgb), 0.12);
+  border-radius: 12px 0 0 12px;
+}
+
+.finance-table tbody td:last-child {
+  padding-right: 14px;
+  border-right: 1px solid rgba(var(--planner-primary-rgb), 0.12);
+  border-radius: 0 12px 12px 0;
+}
+
+.finance-table tbody tr:hover td {
+  background: var(--planner-primary-soft);
+}
+
+.finance-table .finance-record-amount {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.finance-note-cell {
+  min-width: 180px;
+}
+
+.finance-row-actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* Wishes: finance-style four-column table (wishes and shared rewards together). */
+.wish-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.wish-table {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  font-size: 12px;
+}
+
+.wish-table thead th {
+  padding: 0 12px 2px;
+  color: var(--planner-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.wish-table thead th:nth-child(1) {
+  width: 38%;
+}
+
+.wish-table thead th:nth-child(2) {
+  width: 27%;
+}
+
+.wish-table thead th:nth-child(3) {
+  width: 22%;
+}
+
+.wish-table thead th:nth-child(4) {
+  width: 13%;
+}
+
+.wish-table tbody td {
+  padding: 12px;
+  border-top: 1px solid rgba(var(--planner-primary-rgb), 0.12);
+  border-bottom: 1px solid rgba(var(--planner-primary-rgb), 0.12);
+  background: rgba(var(--planner-panel-rgb), 0.65);
+  color: var(--planner-text);
+  line-height: 1.55;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.wish-table tbody td:first-child {
+  padding-left: 14px;
+  border-left: 1px solid rgba(var(--planner-primary-rgb), 0.12);
+  border-radius: 12px 0 0 12px;
+}
+
+.wish-table tbody td:last-child {
+  padding-right: 14px;
+  border-right: 1px solid rgba(var(--planner-primary-rgb), 0.12);
+  border-radius: 0 12px 12px 0;
+}
+
+.wish-table tbody tr:hover td {
+  background: var(--planner-primary-soft);
+}
+
+.wish-reward-row td {
+  background: rgba(var(--planner-secondary-rgb), 0.07);
+}
+
+.wish-content-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wish-content-top strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--planner-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.wish-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--planner-primary-soft);
+  color: var(--planner-primary-strong);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wish-status.is-achieved {
+  background: var(--planner-secondary-soft);
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
+}
+
+.wish-status.wish-status-reward {
+  background: var(--planner-secondary-soft);
+  color: color-mix(in srgb, var(--planner-secondary) 60%, var(--planner-text));
+}
+
+.wish-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 5px;
+  color: var(--planner-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.wish-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+/* Diary book */
+.diary-book {
+  display: grid;
+  gap: 16px;
+  padding: clamp(18px, 2.2vw, 26px);
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.12);
+  border-radius: 24px;
+  background: linear-gradient(148deg, rgba(var(--planner-panel-rgb), 0.96), rgba(var(--planner-panel-rgb), 0.82));
+  box-shadow: var(--planner-shadow);
+}
+
+.diary-book-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.diary-book-head h3 {
+  margin: 0;
+  color: var(--planner-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.diary-book-meta {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.3fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.diary-title-field {
+  min-width: 0;
+}
+
+.diary-book .diary-title-field input {
+  width: 100%;
+}
+
+.diary-content-input {
+  display: block;
+  width: 100%;
+  min-height: 360px;
+  padding: 14px 16px;
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.16);
+  border-radius: 18px;
+  outline: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 43px,
+      rgba(var(--planner-primary-rgb), 0.12) 43px,
+      rgba(var(--planner-primary-rgb), 0.12) 44px
+    ),
+    rgba(var(--planner-panel-rgb), 0.72);
+  color: var(--planner-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 30px;
+  resize: vertical;
+}
+
+.diary-content-input::placeholder {
+  color: var(--planner-muted);
+}
+
+.diary-content-input:focus {
+  border-color: rgba(var(--planner-primary-rgb), 0.4);
+  background-color: var(--planner-panel);
+  box-shadow: 0 0 0 3px rgba(var(--planner-primary-rgb), 0.08);
+}
+
+@media (max-width: 1120px) {
+  .week-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .week-side {
+    grid-template-rows: auto auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .record-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .week-day-row {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .diary-book-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .record-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

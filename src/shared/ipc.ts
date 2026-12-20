@@ -14,6 +14,7 @@ import type {
   UpdateRewardInput
 } from './habits'
 import type {
+  HabitPeriodProgress,
   MonthPageData,
   SaveMonthNoteInput,
   SaveWeekNoteInput,
@@ -23,6 +24,22 @@ import type {
   WeekPageData,
   YearPageData
 } from './period'
+import type {
+  AddPlanItemInput,
+  DeletePlanItemInput,
+  PeriodHabitCheckInput,
+  PlanItem,
+  RecordPlanItemWishInput,
+  TogglePlanItemInput,
+  UpdatePlanItemInput
+} from './plans'
+import type {
+  CreateDiaryEntryInput,
+  DeleteDiaryEntryInput,
+  DiaryEntry,
+  DiaryPageData,
+  UpdateDiaryEntryInput
+} from './diary'
 import type {
   AttachmentPreview,
   CleanupAttachmentsInput,
@@ -78,6 +95,16 @@ export const IPC_CHANNELS = {
   habitsCreate: 'planner:habits:create',
   habitsUpdate: 'planner:habits:update',
   habitsDelete: 'planner:habits:delete',
+  habitsSetPeriodCount: 'planner:habits:set-period-count',
+  tasksAdd: 'planner:tasks:add',
+  tasksToggle: 'planner:tasks:toggle',
+  tasksUpdate: 'planner:tasks:update',
+  tasksDelete: 'planner:tasks:delete',
+  tasksRecordWish: 'planner:tasks:record-wish',
+  diaryGetPage: 'planner:diary:get-page',
+  diaryCreate: 'planner:diary:create',
+  diaryUpdate: 'planner:diary:update',
+  diaryDelete: 'planner:diary:delete',
   rewardsCreate: 'planner:rewards:create',
   rewardsUpdate: 'planner:rewards:update',
   rewardsDelete: 'planner:rewards:delete',
@@ -183,6 +210,20 @@ export interface PlannerApi {
     create: (input: CreateHabitInput) => Promise<IpcResult<HabitOverview>>
     update: (input: UpdateHabitInput) => Promise<IpcResult<HabitOverview>>
     delete: (id: number) => Promise<IpcResult<HabitOverview>>
+    setPeriodCount: (input: PeriodHabitCheckInput) => Promise<IpcResult<HabitPeriodProgress>>
+  }
+  tasks: {
+    add: (input: AddPlanItemInput) => Promise<IpcResult<PlanItem>>
+    toggle: (input: TogglePlanItemInput) => Promise<IpcResult<PlanItem>>
+    update: (input: UpdatePlanItemInput) => Promise<IpcResult<PlanItem>>
+    delete: (input: DeletePlanItemInput) => Promise<IpcResult<void>>
+    recordWish: (input: RecordPlanItemWishInput) => Promise<IpcResult<PlanItem>>
+  }
+  diary: {
+    getPage: () => Promise<IpcResult<DiaryPageData>>
+    create: (input: CreateDiaryEntryInput) => Promise<IpcResult<DiaryEntry>>
+    update: (input: UpdateDiaryEntryInput) => Promise<IpcResult<DiaryEntry>>
+    delete: (input: DeleteDiaryEntryInput) => Promise<IpcResult<void>>
   }
   rewards: {
     create: (input: CreateRewardInput) => Promise<IpcResult<HabitOverview>>

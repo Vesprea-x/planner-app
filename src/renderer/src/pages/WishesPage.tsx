@@ -4,7 +4,7 @@ import { Alert } from 'antd'
 import { Link } from 'react-router-dom'
 import { parseYearKey } from '../../../shared/date'
 import { formatYuan, parseYuanToCents } from '../../../shared/finance'
-import type { HabitRecord } from '../../../shared/habits'
+import type { HabitOverview, HabitRecord, RewardRecord } from '../../../shared/habits'
 import type { ModuleDefinition } from '../../../shared/modules'
 import { PLANNER_SCOPES } from '../../../shared/presets'
 import type { PlannerScope } from '../../../shared/presets'
@@ -26,7 +26,7 @@ import {
   type WishRecord,
   type WishTriggerType
 } from '../../../shared/wishes'
-import { NotebookQuickInput } from '../components/NotebookQuickInput'
+import { RewardEditor } from './HabitsPage'
 
 const SCOPE_LABELS: Readonly<Record<PlannerScope, string>> = {
   daily: '每日',
@@ -183,12 +183,14 @@ export function WishesPage() {
   const [error, setError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [habits, setHabits] = useState<HabitRecord[]>([])
+  const [rewards, setRewards] = useState<RewardRecord[]>([])
   const [modules, setModules] = useState<ModuleDefinition[]>([])
   const [wishes, setWishes] = useState<WishRecord[]>([])
   const [reloadToken, setReloadToken] = useState(0)
   const [createOpen, setCreateOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<WishRecord | null>(null)
+  const [rewardEditing, setRewardEditing] = useState<RewardRecord | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [manualBusyId, setManualBusyId] = useState<number | null>(null)
 
@@ -218,6 +220,7 @@ export function WishesPage() {
         }
         if (active) {
           setHabits(habitResult.data.habits)
+          setRewards(habitResult.data.rewards)
           setModules(moduleResult.data)
           setWishes(wishResult.data.wishes)
         }
@@ -255,6 +258,70 @@ export function WishesPage() {
   }, [modules])
 
   const achievedCount = wishes.filter((wish) => wish.achieved).length
+  const editingWish = editingId === null ? null : (wishes.find((wish) => wish.id === editingId) ?? null)
+
+  function wishHabitNames(wish: WishRecord): string {
+    if (wish.condition.type !== 'habit') {
+      return '—'
+    }
+    const names = wish.condition.habitIds
+      .map((habitId) => habitNames[habitId])
+      .filter((name): name is string => name !== undefined)
+    return names.length > 0 ? names.join('、') : '—'
+  }
+
+  function rewardHabitNames(reward: RewardRecord): string {
+    const names = reward.habitIds
+      .map((habitId) => habitNames[habitId])
+      .filter((name): name is string => name !== undefined)
+    return names.length > 0 ? names.join('、') : '—'
+  }
+
+  function wishPeriodText(wish: WishRecord): string {
+    if (wish.condition.type === 'habit') {
+      return SCOPE_LABELS[wish.condition.period]
+    }
+    if (wish.condition.type === 'finance') {
+      return FINANCE_PERIOD_LABELS[wish.condition.period] === '月' ? '每月' : '每年'
+    }
+    if (wish.condition.type === 'module') {
+      return `${wish.condition.year} 年`
+    }
+    return '—'
+  }
+
+  function rewardConditionText(reward: RewardRecord): string {
+    return reward.requireAll
+      ? `${SCOPE_LABELS[reward.period]}全部关联习惯达成目标`
+      : `${SCOPE_LABELS[reward.period]}任一关联习惯达成目标`
+  }
+
+  function handleRewardSaved(overview: HabitOverview): void {
+    setHabits(overview.habits)
+    setRewards(overview.rewards)
+    setRewardEditing(null)
+  }
+
+  async function handleRewardDelete(reward: RewardRecord): Promise<void> {
+    if (!window.confirm(`删除奖励“${reward.text}”吗？删除后会从习惯和心愿里一起移除。`)) {
+      return
+    }
+    setActionError(null)
+    try {
+      const result = await window.planner.rewards.delete(reward.id)
+      if (!result.ok) {
+        setActionError(result.error.message)
+        return
+      }
+      setHabits(result.data.habits)
+      setRewards(result.data.rewards)
+      if (rewardEditing?.id === reward.id) {
+        setRewardEditing(null)
+      }
+    } catch (cause) {
+      setActionError(cause instanceof Error ? cause.message : '删除奖励失败')
+    }
+  }
 
   function applyWishResult(result: WishEvaluationResult): void {
     setWishes(result.wishes)
@@ -265,20 +332,6 @@ export function WishesPage() {
     applyWishResult(result)
     setCreateOpen(false)
     setEditingId(null)
-  }
-
-  async function quickCreate(content: string): Promise<void> {
-    if (!window.planner) {
-      throw new Error('未检测到桌面桥接接口')
-    }
-    const result = await window.planner.wishes.create({
-      content,
-      condition: { type: 'manual' }
-    })
-    if (!result.ok) {
-      throw new Error(result.error.message)
-    }
-    applyWishResult(result.data)
   }
 
   async function handleManualToggle(wish: WishRecord): Promise<void> {
@@ -367,9 +420,9 @@ export function WishesPage() {
         <>
           <div className="module-toolbar wish-toolbar">
             <p className="module-count" data-testid="wish-count">
-              {wishes.length === 0
+              {wishes.length === 0 && rewards.length === 0
                 ? '还没有心愿'
-                : `共 ${wishes.length} 个心愿，已达成 ${achievedCount} 个`}
+                : `共 ${wishes.length} 个心愿，已达成 ${achievedCount} 个${rewards.length > 0 ? `，${rewards.length} 个习惯奖励` : ''}`}
             </p>
             <button
               type="button"
@@ -396,141 +449,193 @@ export function WishesPage() {
             />
           )}
 
-          {wishes.length === 0 ? (
+          {(createOpen || editingWish) && (
+            <section
+              className="period-panel module-editor wish-inline-panel"
+              data-testid="wish-add-dialog"
+              aria-label={editingWish ? '编辑心愿' : '新增心愿'}
+            >
+              <div className="module-editor-heading">
+                <div>
+                  <p className="period-panel-kicker">{editingWish ? '修改心愿' : '新的心愿'}</p>
+                  <h3>{editingWish ? '编辑心愿' : '新增心愿'}</h3>
+                </div>
+                <button
+                  type="button"
+                  className="module-form-cancel"
+                  data-testid="wish-add-close"
+                  onClick={() => {
+                    setCreateOpen(false)
+                    setEditingId(null)
+                  }}
+                >
+                  返回列表
+                </button>
+              </div>
+              <p className="wish-inline-hint">
+                {editingWish
+                  ? '调整心愿内容或达成条件，保存后会重新计算达成状态。'
+                  : '像记一笔账一样写下愿望，再选一个把它点亮的条件。'}
+              </p>
+              <WishEditor
+                key={editingWish ? `edit-${editingWish.id}` : 'new'}
+                initialWish={editingWish ?? undefined}
+                habits={habits}
+                modules={modules}
+                onSaved={handleSaved}
+                onCancel={() => {
+                  setCreateOpen(false)
+                  setEditingId(null)
+                }}
+              />
+            </section>
+          )}
+
+          {wishes.length === 0 && rewards.length === 0 ? (
             <div className="module-empty-notebook wish-empty" data-testid="wish-empty">
               <div>
                 <h3>还没有心愿。</h3>
                 <p className="module-empty-copy">
                   写下一个具体的愿望，再选一个能把它点亮的小条件。
                 </p>
-                <NotebookQuickInput
-                  testId="wish-empty-quick"
-                  inputTestId="wish-empty-input"
-                  ariaLabel="快速写下第一个心愿"
-                  placeholder="写下一个心愿，回车或点别处保存…"
-                  maxLength={200}
-                  hint="快速写下的是手动标记达成的心愿；需要习惯、记录或财务条件时，点下方按钮打开完整表单。"
-                  onSubmit={quickCreate}
-                />
-                <button
-                  type="button"
-                  className="period-action-button"
-                  data-testid="wish-empty-add"
-                  onClick={() => {
-                    setEditingId(null)
-                    setCreateOpen(true)
-                  }}
-                >
-                  写下第一个心愿
-                </button>
               </div>
             </div>
           ) : (
-            <div className="wish-list" data-testid="wish-list">
-              {wishes.map((wish) => (
-                <article
-                  key={wish.id}
-                  className={wish.achieved ? 'module-item period-panel wish-item is-achieved' : 'module-item period-panel wish-item'}
-                  data-testid={`wish-item-${wish.id}`}
-                >
-                  {editingId === wish.id ? (
-                    <div className="wish-inline-editor" data-testid="wish-inline-editor">
-                      <div className="module-editor-heading">
-                        <div>
-                          <p className="period-panel-kicker">修改心愿</p>
-                          <h3>编辑心愿</h3>
-                        </div>
-                      </div>
-                      <WishEditor
-                        initialWish={wish}
-                        habits={habits}
-                        modules={modules}
-                        onSaved={handleSaved}
-                        onCancel={() => setEditingId(null)}
-                      />
-                    </div>
-                  ) : (
-                    <>
-                      <div className="module-item-header wish-item-header">
-                        <div>
-                          <h3 data-testid={`wish-content-${wish.id}`}>{wish.content}</h3>
-                          <p className="wish-condition" data-testid={`wish-condition-${wish.id}`}>
-                            {describeWishCondition(wish.condition, { habitNames, moduleNames })}
-                          </p>
-                        </div>
-                        <span
-                          className={wish.achieved ? 'wish-status is-achieved' : 'wish-status'}
-                          data-testid={`wish-status-${wish.id}`}
-                        >
-                          {wish.achieved ? '已达成' : '待达成'}
-                        </span>
-                      </div>
-
-                      <div className="wish-meta">
-                        <span data-testid={`wish-type-${wish.id}`}>
-                          {WISH_TRIGGER_LABELS[wish.triggerType]}
-                        </span>
-                        {wish.achieved && wish.achievedAt && (
-                          <span>
-                            达成于{' '}
-                            <time
-                              dateTime={wish.achievedAt}
-                              data-testid={`wish-achieved-at-${wish.id}`}
-                            >
-                              {formatAchievedAt(wish.achievedAt)}
-                            </time>
+            <div className="wish-table-wrap" data-testid="wish-list">
+              <table className="wish-table" data-testid="wish-table">
+                <thead>
+                  <tr>
+                    <th scope="col">心愿内容</th>
+                    <th scope="col">达成条件</th>
+                    <th scope="col">关联习惯</th>
+                    <th scope="col">心愿周期</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {wishes.map((wish) => (
+                    <tr
+                      key={`wish-${wish.id}`}
+                      className={wish.achieved ? 'wish-row is-achieved' : 'wish-row'}
+                      data-testid={`wish-item-${wish.id}`}
+                    >
+                      <td className="wish-content-cell">
+                        <div className="wish-content-top">
+                          <strong data-testid={`wish-content-${wish.id}`}>{wish.content}</strong>
+                          <span
+                            className={wish.achieved ? 'wish-status is-achieved' : 'wish-status'}
+                            data-testid={`wish-status-${wish.id}`}
+                          >
+                            {wish.achieved ? '已达成' : '待达成'}
                           </span>
-                        )}
-                      </div>
-
-                      <div className="module-item-actions wish-item-actions">
-                        {wish.triggerType === 'manual' && (
+                        </div>
+                        <div className="wish-meta">
+                          <span data-testid={`wish-type-${wish.id}`}>
+                            {WISH_TRIGGER_LABELS[wish.triggerType]}
+                          </span>
+                          {wish.achieved && wish.achievedAt && (
+                            <span>
+                              达成于{' '}
+                              <time
+                                dateTime={wish.achievedAt}
+                                data-testid={`wish-achieved-at-${wish.id}`}
+                              >
+                                {formatAchievedAt(wish.achievedAt)}
+                              </time>
+                            </span>
+                          )}
+                        </div>
+                        <div className="module-item-actions wish-item-actions">
+                          {wish.triggerType === 'manual' && (
+                            <button
+                              type="button"
+                              className="period-action-button wish-manual-button"
+                              data-testid={`wish-manual-${wish.id}`}
+                              disabled={manualBusyId === wish.id}
+                              onClick={() => void handleManualToggle(wish)}
+                            >
+                              {wish.achieved ? '取消达成' : '标记达成'}
+                            </button>
+                          )}
                           <button
                             type="button"
-                            className="period-action-button wish-manual-button"
-                            data-testid={`wish-manual-${wish.id}`}
-                            disabled={manualBusyId === wish.id}
-                            onClick={() => void handleManualToggle(wish)}
+                            className="settings-link-button"
+                            data-testid={`wish-edit-${wish.id}`}
+                            onClick={() => {
+                              setCreateOpen(false)
+                              setEditingId(wish.id)
+                            }}
                           >
-                            {wish.achieved ? '取消达成' : '标记达成'}
+                            编辑
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          className="settings-link-button"
-                          data-testid={`wish-edit-${wish.id}`}
-                          onClick={() => {
-                            setCreateOpen(false)
-                            setEditingId(wish.id)
-                          }}
-                        >
-                          编辑
-                        </button>
-                        <button
-                          type="button"
-                          className="settings-link-button is-danger"
-                          data-testid={`wish-delete-${wish.id}`}
-                          onClick={() => setDeleteTarget(wish)}
-                        >
-                          删除
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </article>
-              ))}
+                          <button
+                            type="button"
+                            className="settings-link-button is-danger"
+                            data-testid={`wish-delete-${wish.id}`}
+                            onClick={() => setDeleteTarget(wish)}
+                          >
+                            删除
+                          </button>
+                        </div>
+                      </td>
+                      <td data-testid={`wish-condition-${wish.id}`}>
+                        {describeWishCondition(wish.condition, { habitNames, moduleNames })}
+                      </td>
+                      <td data-testid={`wish-habits-${wish.id}`}>{wishHabitNames(wish)}</td>
+                      <td data-testid={`wish-period-${wish.id}`}>{wishPeriodText(wish)}</td>
+                    </tr>
+                  ))}
+                  {rewards.map((reward) => (
+                    <tr
+                      key={`reward-${reward.id}`}
+                      className="wish-row wish-reward-row"
+                      data-testid={`wish-reward-${reward.id}`}
+                    >
+                      <td className="wish-content-cell">
+                        <div className="wish-content-top">
+                          <strong data-testid={`wish-reward-text-${reward.id}`}>{reward.text}</strong>
+                          <span className="wish-status wish-status-reward">习惯奖励</span>
+                        </div>
+                        <div className="module-item-actions wish-item-actions">
+                          <button
+                            type="button"
+                            className="settings-link-button"
+                            data-testid={`wish-reward-edit-${reward.id}`}
+                            onClick={() => {
+                              setCreateOpen(false)
+                              setRewardEditing(reward)
+                            }}
+                          >
+                            编辑奖励
+                          </button>
+                          <button
+                            type="button"
+                            className="settings-link-button is-danger"
+                            data-testid={`wish-reward-delete-${reward.id}`}
+                            onClick={() => void handleRewardDelete(reward)}
+                          >
+                            删除奖励
+                          </button>
+                        </div>
+                      </td>
+                      <td>{rewardConditionText(reward)}</td>
+                      <td>{rewardHabitNames(reward)}</td>
+                      <td>{SCOPE_LABELS[reward.period]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </>
       )}
 
-      {createOpen && (
+      {rewardEditing && (
         <div
-          className="module-modal-backdrop wish-add-backdrop"
-          data-testid="wish-add-backdrop"
+          className="module-modal-backdrop wish-reward-backdrop"
+          data-testid="wish-reward-backdrop"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
-              setCreateOpen(false)
+              setRewardEditing(null)
             }
           }}
         >
@@ -538,18 +643,18 @@ export function WishesPage() {
             className="module-modal wish-add-dialog"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="wish-add-title"
-            data-testid="wish-add-dialog"
+            aria-labelledby="wish-reward-title"
+            data-testid="wish-reward-dialog"
           >
             <div>
-              <h3 id="wish-add-title">新增心愿</h3>
-              <p>把一个愿望写下来，选择它达成的条件。</p>
+              <h3 id="wish-reward-title">编辑习惯奖励</h3>
+              <p>奖励由习惯管理统一维护，保存后会同步到心愿页。</p>
             </div>
-            <WishEditor
+            <RewardEditor
+              initial={rewardEditing}
               habits={habits}
-              modules={modules}
-              onSaved={handleSaved}
-              onCancel={() => setCreateOpen(false)}
+              onSaved={handleRewardSaved}
+              onCancel={() => setRewardEditing(null)}
             />
           </div>
         </div>

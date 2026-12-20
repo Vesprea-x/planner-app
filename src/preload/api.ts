@@ -23,6 +23,7 @@ import {
   type PlannerApi
 } from '../shared/ipc'
 import type {
+  HabitPeriodProgress,
   MonthPageData,
   SaveMonthNoteInput,
   SaveWeekNoteInput,
@@ -32,6 +33,22 @@ import type {
   WeekPageData,
   YearPageData
 } from '../shared/period'
+import type {
+  AddPlanItemInput,
+  DeletePlanItemInput,
+  PeriodHabitCheckInput,
+  PlanItem,
+  RecordPlanItemWishInput,
+  TogglePlanItemInput,
+  UpdatePlanItemInput
+} from '../shared/plans'
+import type {
+  CreateDiaryEntryInput,
+  DeleteDiaryEntryInput,
+  DiaryEntry,
+  DiaryPageData,
+  UpdateDiaryEntryInput
+} from '../shared/diary'
 import type {
   AttachmentPreview,
   CleanupAttachmentsInput,
@@ -114,7 +131,29 @@ export function createPlannerApi(
         invoke<HabitOverview>(IPC_CHANNELS.habitsCreate, input),
       update: (input: UpdateHabitInput) =>
         invoke<HabitOverview>(IPC_CHANNELS.habitsUpdate, input),
-      delete: (id: number) => invoke<HabitOverview>(IPC_CHANNELS.habitsDelete, id)
+      delete: (id: number) => invoke<HabitOverview>(IPC_CHANNELS.habitsDelete, id),
+      setPeriodCount: (input: PeriodHabitCheckInput) =>
+        invoke<HabitPeriodProgress>(IPC_CHANNELS.habitsSetPeriodCount, input)
+    },
+    tasks: {
+      add: (input: AddPlanItemInput) => invoke<PlanItem>(IPC_CHANNELS.tasksAdd, input),
+      toggle: (input: TogglePlanItemInput) =>
+        invoke<PlanItem>(IPC_CHANNELS.tasksToggle, input),
+      update: (input: UpdatePlanItemInput) =>
+        invoke<PlanItem>(IPC_CHANNELS.tasksUpdate, input),
+      delete: (input: DeletePlanItemInput) =>
+        invoke<void>(IPC_CHANNELS.tasksDelete, input),
+      recordWish: (input: RecordPlanItemWishInput) =>
+        invoke<PlanItem>(IPC_CHANNELS.tasksRecordWish, input)
+    },
+    diary: {
+      getPage: () => invoke<DiaryPageData>(IPC_CHANNELS.diaryGetPage),
+      create: (input: CreateDiaryEntryInput) =>
+        invoke<DiaryEntry>(IPC_CHANNELS.diaryCreate, input),
+      update: (input: UpdateDiaryEntryInput) =>
+        invoke<DiaryEntry>(IPC_CHANNELS.diaryUpdate, input),
+      delete: (input: DeleteDiaryEntryInput) =>
+        invoke<void>(IPC_CHANNELS.diaryDelete, input)
     },
     rewards: {
       create: (input: CreateRewardInput) =>

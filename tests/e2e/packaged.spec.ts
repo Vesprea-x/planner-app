@@ -73,7 +73,7 @@ async function verifyPackagedApp(
     expect(page, `${label} should open its planner window`).toBeTruthy()
     await page.waitForSelector('[data-testid="home-page"]', { timeout: 30000 })
 
-    await expect(page.locator('[data-testid="schema-version"]')).toHaveText('1')
+    await expect(page.locator('[data-testid="schema-version"]')).toHaveText('2')
     await expect(page.locator('[data-testid="database-path"]')).toContainText(
       path.join(userDataDir, 'planner-data', 'planner.db'),
     )
@@ -98,12 +98,12 @@ async function verifyPackagedApp(
     })
     expect(status.ok).toBe(true)
     if (!status.ok) throw new Error(status.error.message)
-    expect(status.data.schemaVersion).toBe(1)
+    expect(status.data.schemaVersion).toBe(2)
     expect(status.data.journalMode.toLowerCase()).toBe('wal')
     expect(status.data.foreignKeysEnabled).toBe(true)
     expect(status.data.tables).toEqual(expect.arrayContaining([
-      'daily_plans', 'finance', 'habit_logs', 'habits', 'module_defs', 'module_items',
-      'schema_version', 'settings', 'wishes', 'yearly_goals',
+      'daily_plans', 'diary_entries', 'finance', 'habit_logs', 'habit_period_checks', 'habits',
+      'module_defs', 'module_items', 'plan_items', 'schema_version', 'settings', 'wishes', 'yearly_goals',
     ]))
 
     const overview = await page.evaluate(async () => {

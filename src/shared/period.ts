@@ -9,6 +9,7 @@ import {
 } from './date'
 import type { PlannerScope } from './presets'
 import type { RewardRecord } from './habits'
+import type { PlanItem } from './plans'
 
 export type PeriodViewScope = 'weekly' | 'monthly' | 'yearly'
 
@@ -28,6 +29,17 @@ export interface HabitAggregate {
   totalDays: number
   allowance: number
   fullAttendance: boolean
+}
+
+/** Progress of a habit's direct check-ins for one week/month/year. */
+export interface HabitPeriodProgress {
+  habitId: number
+  name: string
+  scope: PlannerScope[]
+  period: PlannerScope
+  count: number
+  target: number
+  isFull: boolean
 }
 
 export interface RewardDisplay {
@@ -50,7 +62,9 @@ export interface WeekPageData {
   weekEnd: string
   totalDays: number
   days: WeekPlanDay[]
-  habits: HabitAggregate[]
+  habits: HabitPeriodProgress[]
+  tasks: PlanItem[]
+  periodFlower: boolean
   rewards: RewardDisplay[]
   note: string
 }
@@ -63,7 +77,9 @@ export interface MonthPageData {
   month: number
   totalDays: number
   flowers: Record<string, boolean>
-  habits: HabitAggregate[]
+  habits: HabitPeriodProgress[]
+  tasks: PlanItem[]
+  periodFlower: boolean
   rewards: RewardDisplay[]
   note: string
 }
@@ -84,7 +100,9 @@ export interface YearPageData {
   year: number
   totalDays: number
   months: YearMonthSummary[]
-  habits: HabitAggregate[]
+  habits: HabitPeriodProgress[]
+  tasks: PlanItem[]
+  periodFlower: boolean
   rewards: RewardDisplay[]
   goals: YearlyGoal[]
   summary: string
@@ -196,6 +214,17 @@ export function isYearMonthFlower(monthlyResults: readonly boolean[]): boolean {
   return monthlyResults.length > 0 && monthlyResults.every(Boolean)
 }
 
+/** A period flower needs at least one item and every habit/task complete. */
+export function isPeriodFlowerComplete(
+  habits: readonly { isFull: boolean }[],
+  tasks: readonly { completed: boolean }[]
+): boolean {
+  if (habits.length === 0 && tasks.length === 0) {
+    return false
+  }
+  return habits.every((habit) => habit.isFull) && tasks.every((task) => task.completed)
+}
+
 export function aggregatePeriodLabel(period: PlannerScope): string {
   if (period === 'weekly') {
     return '这一周'
@@ -244,24 +273,30 @@ interface LinkedAggregate {
   fullAttendance: boolean
 }
 
+export type RewardCompletionSource = HabitAggregate | HabitPeriodProgress
+
+function isCompletionFull(aggregate: RewardCompletionSource): boolean {
+  return 'isFull' in aggregate ? aggregate.isFull : aggregate.fullAttendance
+}
+
 function collectLinkedAggregates(
   reward: RewardRecord,
-  aggregateById: ReadonlyMap<number, HabitAggregate>
+  aggregateById: ReadonlyMap<number, RewardCompletionSource>
 ): LinkedAggregate[] {
   return reward.habitIds
     .map((habitId) => aggregateById.get(habitId))
-    .filter((aggregate): aggregate is HabitAggregate => aggregate !== undefined)
+    .filter((aggregate): aggregate is RewardCompletionSource => aggregate !== undefined)
     .map((aggregate) => ({
       habitId: aggregate.habitId,
       name: aggregate.name,
-      fullAttendance: aggregate.fullAttendance
+      fullAttendance: isCompletionFull(aggregate)
     }))
     .sort((left, right) => left.habitId - right.habitId)
 }
 
 export function evaluateRewardDisplays(
   rewards: readonly RewardRecord[],
-  aggregates: readonly HabitAggregate[],
+  aggregates: readonly RewardCompletionSource[],
   period: PlannerScope
 ): RewardDisplay[] {
   const aggregateById = new Map(aggregates.map((aggregate) => [aggregate.habitId, aggregate]))

@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3'
 import { isValidDateKey } from '../../shared/date'
 import {
-  isDailyFlowerComplete,
+  isDailyPlanComplete,
   isDailyStatusKey,
   isHabitDayState,
   isValidDailyStatusValue,
@@ -18,6 +18,7 @@ import {
   type TimelineNote
 } from '../../shared/daily'
 import { habitIncludesScope, parseStoredScopes } from '../../shared/habits'
+import { PlanService } from './plan-service'
 
 interface DailyPlanRow {
   date: string
@@ -303,11 +304,14 @@ export class DailyService {
       })
     }
 
+    const tasks = new PlanService(this.db).list('daily', date)
+
     return {
       date,
       plan,
       habits,
-      dailyFlower: isDailyFlowerComplete(habits)
+      tasks,
+      dailyFlower: isDailyPlanComplete(habits, tasks)
     }
   }
 

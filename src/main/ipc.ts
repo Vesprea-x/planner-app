@@ -23,6 +23,19 @@ import type {
   SaveYearSummaryInput
 } from '../shared/period'
 import type {
+  AddPlanItemInput,
+  DeletePlanItemInput,
+  PeriodHabitCheckInput,
+  RecordPlanItemWishInput,
+  TogglePlanItemInput,
+  UpdatePlanItemInput
+} from '../shared/plans'
+import type {
+  CreateDiaryEntryInput,
+  DeleteDiaryEntryInput,
+  UpdateDiaryEntryInput
+} from '../shared/diary'
+import type {
   CleanupAttachmentsInput,
   ImportAttachmentsInput
 } from '../shared/attachments'
@@ -53,10 +66,12 @@ import type { AggregationService } from './services/aggregation-service'
 import type { AttachmentService } from './services/attachment-service'
 import type { BackupService } from './services/backup-service'
 import type { DailyService } from './services/daily-service'
+import type { DiaryService } from './services/diary-service'
 import type { ExportService } from './services/export-service'
 import type { FinanceService } from './services/finance-service'
 import type { HabitService } from './services/habit-service'
 import type { ModuleService } from './services/module-service'
+import type { PlanService } from './services/plan-service'
 import type { SettingsService } from './services/settings-service'
 import type { WishService } from './services/wish-service'
 
@@ -65,6 +80,8 @@ interface IpcHandlerDependencies {
   getDatabaseStatus: () => DatabaseStatus
   daily: DailyService
   habits: HabitService
+  plans: PlanService
+  diary: DiaryService
   aggregation: AggregationService
   modules: ModuleService
   attachments: AttachmentService
@@ -208,6 +225,37 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   )
   registerWishAwareHandler(IPC_CHANNELS.habitsDelete, (id: number) =>
     dependencies.habits.deleteHabit(id)
+  )
+  registerWishAwareHandler(
+    IPC_CHANNELS.habitsSetPeriodCount,
+    (input: PeriodHabitCheckInput) => dependencies.aggregation.setHabitPeriodCount(input)
+  )
+
+  registerSafeHandler(IPC_CHANNELS.tasksAdd, (input: AddPlanItemInput) =>
+    dependencies.plans.add(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.tasksToggle, (input: TogglePlanItemInput) =>
+    dependencies.plans.toggle(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.tasksUpdate, (input: UpdatePlanItemInput) =>
+    dependencies.plans.update(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.tasksDelete, (input: DeletePlanItemInput) =>
+    dependencies.plans.delete(input)
+  )
+  registerWishAwareHandler(IPC_CHANNELS.tasksRecordWish, (input: RecordPlanItemWishInput) =>
+    dependencies.plans.recordWish(input)
+  )
+
+  registerSafeHandler(IPC_CHANNELS.diaryGetPage, () => dependencies.diary.getPage())
+  registerSafeHandler(IPC_CHANNELS.diaryCreate, (input: CreateDiaryEntryInput) =>
+    dependencies.diary.create(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.diaryUpdate, (input: UpdateDiaryEntryInput) =>
+    dependencies.diary.update(input)
+  )
+  registerSafeHandler(IPC_CHANNELS.diaryDelete, (input: DeleteDiaryEntryInput) =>
+    dependencies.diary.delete(input)
   )
 
   registerSafeHandler(IPC_CHANNELS.rewardsCreate, (input: CreateRewardInput) =>

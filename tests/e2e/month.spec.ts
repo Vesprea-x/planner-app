@@ -7,6 +7,7 @@ import {
   getHabitOverview,
   getMonth,
   openMonth,
+  setHabitPeriodCount,
   setHabitStates
 } from './period-helpers'
 
@@ -43,14 +44,14 @@ test.describe('M3 monthly view', () => {
     expect(sideBox.x).toBeGreaterThan(calendarBox.x + calendarBox.width - 1)
   })
 
-  test('E2E-MONTH-02 sums a monthly habit, shows its flower and reward, and stays read-only', async ({
+  test('E2E-MONTH-02 counts a monthly target, shows its flower and reward, and updates when a check-in changes', async ({
     planner
   }) => {
     const { page } = planner
     const created = await createHabit(page, {
       name: '晨跑',
       scope: ['monthly'],
-      restAllowance: { daily: 0, weekly: 0, monthly: 1, yearly: 0 }
+      restAllowance: { daily: 0, weekly: 0, monthly: 3, yearly: 0 }
     })
     const habit = findHabitByName(created, '晨跑')
     const withReward = await createReward(page, {
@@ -60,21 +61,31 @@ test.describe('M3 monthly view', () => {
       habitIds: [habit.id]
     })
     const reward = findRewardByText(withReward, '吃顿好的')
-    const dates = Array.from(
-      { length: 30 },
-      (_, index) => `2026-12-${String(index + 1).padStart(2, '0')}`
-    )
-    await setHabitStates(page, habit.id, dates, 'done')
+    await setHabitPeriodCount(page, habit.id, 'monthly', '2026-12', 3)
 
     await openMonth(page, '2026-12')
     await expect(page.getByTestId(`month-habit-${habit.id}`)).toBeVisible()
-    await expect(page.getByTestId(`month-aggregate-${habit.id}`)).toHaveText('这一月 共晨跑 30 天')
+    await expect(page.getByTestId(`month-aggregate-${habit.id}`)).toHaveText(
+      '本月已记录 3 / 3 次'
+    )
     await expect(page.getByTestId(`month-habit-flower-${habit.id}`)).toBeVisible()
     await expect(page.getByTestId(`month-reward-${reward.id}`)).toContainText(
       '本月完成晨跑，吃顿好的吧！'
     )
-    await expect(page.locator('.month-todo-panel .period-habit')).toHaveCount(1)
-    await expect(page.getByTestId(`month-habit-${habit.id}`).locator('input')).toHaveCount(0)
+    await expect(page.locator('.month-todo-panel .period-habit')).toHaveCount(4)
+
+    await page.getByTestId(`month-habit-minus-${habit.id}`).click()
+    await expect(page.getByTestId(`month-aggregate-${habit.id}`)).toHaveText(
+      '本月已记录 2 / 3 次'
+    )
+    await expect(page.getByTestId(`month-habit-flower-${habit.id}`)).toHaveCount(0)
+    await expect(page.getByTestId(`month-reward-${reward.id}`)).toHaveCount(0)
+    await page.getByTestId(`month-habit-plus-${habit.id}`).click()
+    await expect(page.getByTestId(`month-aggregate-${habit.id}`)).toHaveText(
+      '本月已记录 3 / 3 次'
+    )
+    await expect(page.getByTestId(`month-habit-flower-${habit.id}`)).toBeVisible()
+    await expect(page.getByTestId(`month-reward-${reward.id}`)).toBeVisible()
   })
 
   test('E2E-MONTH-03 saves the month note and restores it after reload', async ({ planner }) => {

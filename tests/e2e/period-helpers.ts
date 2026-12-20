@@ -63,6 +63,35 @@ export async function setHabitStates(
   }, { habitId, dates, state })
 }
 
+export async function setHabitPeriodCount(
+  page: Page,
+  habitId: number,
+  period: 'weekly' | 'monthly' | 'yearly',
+  periodKey: string,
+  count: number
+): Promise<void> {
+  await page.evaluate(async ({ habitId: id, period: scope, periodKey: key, count: value }) => {
+    const planner = (window as unknown as { planner: PlannerApi }).planner
+    const result = await planner.habits.setPeriodCount({
+      habitId: id,
+      period: scope,
+      periodKey: key,
+      count: value
+    })
+    if (!result.ok) {
+      throw new Error(result.error.message)
+    }
+  }, { habitId, period, periodKey, count })
+}
+
+export async function openHabits(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    window.location.hash = '#/habits'
+  })
+  await expect(page.getByTestId('page-title')).toHaveText('习惯管理')
+  await expect(page.getByTestId('habit-settings-panel')).toBeVisible({ timeout: 30_000 })
+}
+
 export async function getWeek(page: Page, date: string): Promise<WeekPageData> {
   return page.evaluate(async (value) => {
     const planner = (window as unknown as { planner: PlannerApi }).planner
@@ -138,9 +167,8 @@ export async function openYear(page: Page, year: string): Promise<void> {
 
 export async function openSettings(page: Page): Promise<void> {
   await page.evaluate(() => {
-    window.location.hash = '#/settings'
+    window.location.hash = '#/preferences'
   })
-  await expect(page.getByTestId('page-title')).toHaveText('设置')
-  await expect(page.getByTestId('habit-settings-panel')).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByTestId('reward-settings-panel')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('page-title')).toHaveText('偏好设置')
+  await expect(page.getByTestId('preferences-page')).toBeVisible({ timeout: 30_000 })
 }

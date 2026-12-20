@@ -3,12 +3,11 @@ import type { FinancePageData } from '../../src/shared/finance'
 import type { HabitOverview } from '../../src/shared/habits'
 import type { PlannerApi } from '../../src/shared/ipc'
 import type { ModuleDefinition, ModulePageData } from '../../src/shared/modules'
-import type { WishRecord } from '../../src/shared/wishes'
 import type { YearPageData } from '../../src/shared/period'
 import { currentMonthKey, todayKey } from '../../src/shared/date'
 import { expect, test } from './planner-fixture'
-import { getModulePage, openModule, getModuleDefinitions } from './module-helpers'
-import { openSettings, openYear } from './period-helpers'
+import { openModule, getModuleDefinitions } from './module-helpers'
+import { openHabits, openSettings, openYear } from './period-helpers'
 
 async function getFinancePage(page: Page, month: string): Promise<FinancePageData> {
   return page.evaluate(async (value) => {
@@ -19,17 +18,6 @@ async function getFinancePage(page: Page, month: string): Promise<FinancePageDat
     }
     return result.data
   }, month)
-}
-
-async function getWishes(page: Page): Promise<WishRecord[]> {
-  return page.evaluate(async () => {
-    const planner = (window as unknown as { planner: PlannerApi }).planner
-    const result = await planner.wishes.getPage()
-    if (!result.ok) {
-      throw new Error(result.error.message)
-    }
-    return result.data.wishes
-  })
 }
 
 async function getYear(page: Page, year: string): Promise<YearPageData> {
@@ -70,8 +58,8 @@ async function deleteAllHabits(page: Page): Promise<void> {
   })
 }
 
-test.describe('M8 D13 ruled notebook empty states', () => {
-  test('E2E-EMPTY-01 empty lists are ruled notebooks and save inline with Enter or blur', async ({
+test.describe('M9 revised empty states', () => {
+  test('E2E-EMPTY-01 empty lists use add tiles or ruled quick inputs without the removed inline editors', async ({
     planner
   }) => {
     const { page } = planner
@@ -80,41 +68,33 @@ test.describe('M8 D13 ruled notebook empty states', () => {
     const year = today.slice(0, 4)
 
     await openModule(page, 'books', '阅读记录')
-    await expect(page.getByTestId('module-empty-input')).toBeVisible({ timeout: 30_000 })
-    await page.getByTestId('module-empty-input').fill('小王子')
-    await page.getByTestId('module-empty-input').press('Enter')
+    await expect(page.getByTestId('module-list')).toBeVisible({ timeout: 30_000 })
     await expect(page.getByTestId('module-empty')).toHaveCount(0)
-    await expect
-      .poll(async () => (await getModulePage(page, 'books')).items.length)
-      .toBe(1)
-    const books = await getModulePage(page, 'books')
-    expect(books.items[0]).toMatchObject({
-      title: '小王子',
-      extra: { book_type: '未分类', finish_date: today }
-    })
+    await expect(page.getByTestId('module-empty-input')).toHaveCount(0)
+    const moduleItems = page.locator('.record-grid .record-card:not(.record-card-add)')
+    await expect(moduleItems).toHaveCount(0)
+    await page.getByTestId('module-add').click()
+    await expect(page.getByTestId('module-editor')).toBeVisible()
+    await page.getByTestId('module-cancel-bottom').click()
+    await expect(page.getByTestId('module-editor')).toHaveCount(0)
 
     await page.getByTestId('nav-item-finance').click()
-    await expect(page.getByTestId('finance-empty-input')).toBeVisible({ timeout: 30_000 })
-    await page.getByTestId('finance-empty-input').fill('28.50')
-    await page.getByTestId('finance-empty-input').press('Tab')
-    await expect
-      .poll(async () => (await getFinancePage(page, month)).records.length)
-      .toBe(1)
-    const finance = await getFinancePage(page, month)
-    expect(finance.records[0]).toMatchObject({
-      type: '支出',
-      category: '其他',
-      amount: 2850,
-      recordDate: today
-    })
+    await expect(page.getByTestId('finance-empty')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByTestId('finance-empty-input')).toHaveCount(0)
+    await expect(page.getByTestId('finance-add')).toBeVisible()
+    await page.getByTestId('finance-add').click()
+    await expect(page.getByTestId('finance-editor')).toBeVisible()
+    await page.getByTestId('finance-cancel').click()
+    await expect(page.getByTestId('finance-editor')).toHaveCount(0)
+    expect((await getFinancePage(page, month)).records).toEqual([])
 
     await page.getByTestId('nav-item-wishes').click()
-    await expect(page.getByTestId('wish-empty-input')).toBeVisible({ timeout: 30_000 })
-    await page.getByTestId('wish-empty-input').fill('学会做一道新菜')
-    await page.getByTestId('wish-empty-input').press('Enter')
-    await expect
-      .poll(async () => (await getWishes(page)).map((wish) => wish.content))
-      .toContain('学会做一道新菜')
+    await expect(page.getByTestId('wish-empty')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByTestId('wish-empty-input')).toHaveCount(0)
+    await page.getByTestId('wish-add').click()
+    await expect(page.getByTestId('wish-add-dialog')).toBeVisible()
+    await page.getByTestId('wish-cancel').click()
+    await expect(page.getByTestId('wish-add-dialog')).toHaveCount(0)
 
     await openYear(page, year)
     await expect(page.getByTestId('year-goals-empty')).toBeVisible({ timeout: 30_000 })
@@ -130,14 +110,7 @@ test.describe('M8 D13 ruled notebook empty states', () => {
       .toEqual(['完成一次半程马拉松'])
 
     await openSettings(page)
-    await expect(page.getByTestId('rewards-empty-input')).toBeVisible({ timeout: 30_000 })
-    await page.getByTestId('rewards-empty-input').fill('周末看一场电影')
-    await page.getByTestId('rewards-empty-input').press('Enter')
-    await expect
-      .poll(async () => (await getHabitOverview(page)).rewards.map((reward) => reward.text))
-      .toContain('周末看一场电影')
-
-    await expect(page.getByTestId('custom-module-empty-input')).toBeVisible()
+    await expect(page.getByTestId('custom-module-empty-input')).toBeVisible({ timeout: 30_000 })
     await page.getByTestId('custom-module-empty-input').fill('咖啡手记')
     await page.getByTestId('custom-module-empty-input').press('Enter')
     await expect
@@ -149,8 +122,7 @@ test.describe('M8 D13 ruled notebook empty states', () => {
       .toBe(true)
 
     await deleteAllHabits(page)
-    await page.reload()
-    await openSettings(page)
+    await openHabits(page)
     await expect(page.getByTestId('habits-empty-input')).toBeVisible({ timeout: 30_000 })
     await page.getByTestId('habits-empty-input').fill('早睡')
     await page.getByTestId('habits-empty-input').press('Enter')

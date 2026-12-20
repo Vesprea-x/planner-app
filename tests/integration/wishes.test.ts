@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { openPlannerDatabase, type PlannerDatabaseHandle } from '../../src/main/db/database'
+import { AggregationService } from '../../src/main/services/aggregation-service'
 import { AttachmentService } from '../../src/main/services/attachment-service'
 import { ModuleService } from '../../src/main/services/module-service'
 import { WishService } from '../../src/main/services/wish-service'
@@ -73,6 +74,20 @@ describe('M5 wishes service', () => {
     run()
   }
 
+  function setPeriodCount(
+    habitId: number,
+    period: 'weekly' | 'monthly' | 'yearly',
+    periodKey: string,
+    count: number
+  ): void {
+    new AggregationService(handle.connection).setHabitPeriodCount({
+      habitId,
+      period,
+      periodKey,
+      count
+    })
+  }
+
   function addFinance(
     type: '收入' | '支出',
     amount: number,
@@ -111,8 +126,9 @@ describe('M5 wishes service', () => {
     expect(() =>
       wishes.create({ content: '不存在习惯的心愿', condition: { type: 'habit', habitIds: [99999], period: 'daily', requireAll: true } })
     ).toThrow('心愿引用的习惯不存在')
+    const yearlyOnlyId = addHabit('仅年度', ['yearly'])
     expect(() =>
-      wishes.create({ content: '周期不合法的心愿', condition: { type: 'habit', habitIds: [habitIdByName('读书')], period: 'weekly', requireAll: true } })
+      wishes.create({ content: '周期不合法的心愿', condition: { type: 'habit', habitIds: [yearlyOnlyId], period: 'monthly', requireAll: true } })
     ).toThrow('心愿周期必须在该习惯的有效范围内')
     expect(() =>
       wishes.create({ content: '不存在模块的心愿', condition: { type: 'module', moduleKey: 'nope', year: 2026, count: 1 } })
@@ -240,14 +256,7 @@ describe('M5 wishes service', () => {
 
   it('IT-WISH-03 returns reminder-ready achieved wishes and newly achieved notifications once', () => {
     const runId = addHabit('早起', ['weekly'], { weekly: 1 })
-    logHabit(runId, [
-      '2026-12-14',
-      '2026-12-15',
-      '2026-12-16',
-      '2026-12-17',
-      '2026-12-18',
-      '2026-12-19'
-    ])
+    setPeriodCount(runId, 'weekly', '2026-12-14', 1)
 
     const manual = wishes.create({ content: '手动完成的心愿', condition: { type: 'manual' } }).wishes[0]!
     const manualOn = wishes.setManualAchieved({ id: manual.id, achieved: true })
@@ -275,15 +284,7 @@ describe('M5 wishes service', () => {
 
   it('IT-WISH-04 ignores trigger_ref for evaluation, keeps achievement monotonic, and resets on condition edit', () => {
     const runId = addHabit('晨跑', ['weekly'], { weekly: 1 })
-    const weeklyDates = [
-      '2026-12-14',
-      '2026-12-15',
-      '2026-12-16',
-      '2026-12-17',
-      '2026-12-18',
-      '2026-12-19'
-    ]
-    logHabit(runId, weeklyDates)
+    setPeriodCount(runId, 'weekly', '2026-12-14', 1)
 
     const created = wishes.create({
       content: '晨跑一周全勤',
@@ -294,9 +295,9 @@ describe('M5 wishes service', () => {
 
     const growthId = addHabit('成长', ['yearly'])
     const auditWish = wishes.create({
-      content: '本月成长全勤',
-      condition: { type: 'habit', habitIds: [growthId], period: 'monthly', requireAll: true }
-    }).wishes.find((wish) => wish.content === '本月成长全勤')!
+      content: '本年成长全勤',
+      condition: { type: 'habit', habitIds: [growthId], period: 'yearly', requireAll: true }
+    }).wishes.find((wish) => wish.content === '本年成长全勤')!
     expect(auditWish).toMatchObject({ achieved: false, achievedAt: null })
 
     // A misleading audit field must not affect evaluation; only trigger_condition does.
@@ -308,8 +309,10 @@ describe('M5 wishes service', () => {
       achievedAt: null
     })
 
-    // Removing logs does not revoke an auto-achieved wish.
-    handle.connection.prepare('UPDATE habit_logs SET completed = 0 WHERE habit_id = ?').run(runId)
+    // Lowering the period count does not revoke an auto-achieved wish.
+    handle.connection
+      .prepare('UPDATE habit_period_checks SET count = 0 WHERE habit_id = ? AND period = ?')
+      .run(runId, 'weekly')
     const monotonic = wishes.evaluate()
     expect(monotonic.wishes.find((wish) => wish.id === autoWish.id)).toMatchObject({
       achieved: true,
@@ -320,7 +323,7 @@ describe('M5 wishes service', () => {
     const editedCondition: WishCondition = {
       type: 'habit',
       habitIds: [runId],
-      period: 'daily',
+      period: 'monthly',
       requireAll: true
     }
     const reset = wishes.update({
@@ -330,18 +333,13 @@ describe('M5 wishes service', () => {
     })
     expect(reset.wishes.find((wish) => wish.id === autoWish.id)).toMatchObject({
       condition: editedCondition,
-      triggerRef: `habit:${runId};period:daily;require_all:1`,
+      triggerRef: `habit:${runId};period:monthly;require_all:1`,
       achieved: false,
       achievedAt: null
     })
 
-    // Once every daily-effective habit is done on today, the edited wish can be re-achieved.
-    handle.connection
-      .prepare(
-        `INSERT OR REPLACE INTO habit_logs (habit_id, date, completed, is_rest_day)
-         SELECT id, ?, 1, 0 FROM habits`
-      )
-      .run(TODAY)
+    // Reaching the monthly target lets the edited wish be re-achieved.
+    setPeriodCount(runId, 'monthly', '2026-12', 1)
     const reevaluated = wishes.evaluate()
     expect(reevaluated.wishes.find((wish) => wish.id === autoWish.id)).toMatchObject({
       achieved: true,

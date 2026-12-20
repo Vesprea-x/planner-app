@@ -106,24 +106,24 @@ export const DEFAULT_HABITS: readonly DefaultHabit[] = [
     name: '读书',
     scope: ['daily'],
     restAllowanceDaily: 1,
-    restAllowanceWeekly: 0,
-    restAllowanceMonthly: 0,
-    restAllowanceYearly: 0
+    restAllowanceWeekly: 1,
+    restAllowanceMonthly: 1,
+    restAllowanceYearly: 1
   },
   {
     name: '运动',
     scope: ['daily'],
     restAllowanceDaily: 1,
-    restAllowanceWeekly: 0,
-    restAllowanceMonthly: 0,
-    restAllowanceYearly: 0
+    restAllowanceWeekly: 1,
+    restAllowanceMonthly: 1,
+    restAllowanceYearly: 1
   },
   {
     name: '喝水',
     scope: ['daily'],
     restAllowanceDaily: 1,
-    restAllowanceWeekly: 0,
-    restAllowanceMonthly: 0,
-    restAllowanceYearly: 0
+    restAllowanceWeekly: 1,
+    restAllowanceMonthly: 1,
+    restAllowanceYearly: 1
   }
 ]

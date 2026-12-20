@@ -5,9 +5,11 @@ import { resolvePlannerPaths } from '../../src/main/db/paths'
 import { AggregationService } from '../../src/main/services/aggregation-service'
 import { AttachmentService } from '../../src/main/services/attachment-service'
 import { DailyService } from '../../src/main/services/daily-service'
+import { DiaryService } from '../../src/main/services/diary-service'
 import { FinanceService } from '../../src/main/services/finance-service'
 import { HabitService } from '../../src/main/services/habit-service'
 import { ModuleService } from '../../src/main/services/module-service'
+import { PlanService } from '../../src/main/services/plan-service'
 import { WishService } from '../../src/main/services/wish-service'
 import { createTempUserData, type TempUserData } from '../helpers/temp-user-data'
 
@@ -61,6 +63,21 @@ describe('M8 business persistence', () => {
     })
 
     const aggregation = new AggregationService(db)
+    aggregation.setHabitPeriodCount({
+      habitId: meditation.id,
+      period: 'weekly',
+      periodKey: '2026-12-14',
+      count: 1
+    })
+    const plans = new PlanService(db)
+    const dailyTask = plans.add({ period: 'daily', periodKey: '2026-12-19', title: '整理旧照片' })
+    plans.toggle({ id: dailyTask.id })
+    plans.add({ period: 'weekly', periodKey: '2026-12-14', title: '复盘这一周' })
+    new DiaryService(db).create({
+      entryDate: '2026-12-19',
+      title: '周末随想',
+      content: '慢一点。'
+    })
     aggregation.saveWeekPlan({ date: '2026-12-19', text: '周六整理项目周报' })
     aggregation.saveWeekNote({ weekStart: '2026-12-14', text: '这一周完成了很多事。' })
     aggregation.saveMonthNote({ month: '2026-12', text: '十二月复盘。' })
@@ -105,7 +122,10 @@ describe('M8 business persistence', () => {
       items: countRows(db, 'module_items'),
       finance: countRows(db, 'finance'),
       wishes: countRows(db, 'wishes'),
-      settings: countRows(db, 'settings')
+      settings: countRows(db, 'settings'),
+      tasks: countRows(db, 'plan_items'),
+      periodChecks: countRows(db, 'habit_period_checks'),
+      diary: countRows(db, 'diary_entries')
     }
 
     handle.close()
@@ -113,7 +133,7 @@ describe('M8 business persistence', () => {
     handle = openPlannerDatabase(temp.dir)
     const restartedDb = handle.connection
 
-    expect(handle.getSchemaVersion()).toBe(1)
+    expect(handle.getSchemaVersion()).toBe(2)
     expect(restartedDb.pragma('foreign_key_check')).toEqual([])
 
     const persistedDaily = new DailyService(restartedDb).getDay('2026-12-19')
@@ -127,11 +147,14 @@ describe('M8 business persistence', () => {
       state: 'done',
       isFocus: true
     })
+    expect(persistedDaily.tasks.map((task) => [task.title, task.completed])).toEqual([
+      ['整理旧照片', true]
+    ])
 
     const persistedHabits = new HabitService(restartedDb).getOverview()
     expect(persistedHabits.habits.find((habit) => habit.id === meditation.id)).toMatchObject({
       name: '冥想',
-      scope: ['daily', 'weekly']
+      scope: ['daily', 'weekly', 'monthly', 'yearly']
     })
     expect(persistedHabits.rewards.find((reward) => reward.text === '看一场电影')).toMatchObject({
       period: 'weekly',
@@ -145,6 +168,15 @@ describe('M8 business persistence', () => {
         ?.planText
     ).toBe('周六整理项目周报')
     expect(persistedAggregation.getWeek('2026-12-19').note).toBe('这一周完成了很多事。')
+    expect(
+      persistedAggregation.getWeek('2026-12-19').habits.find((habit) => habit.habitId === meditation.id)
+    ).toMatchObject({ period: 'weekly', count: 1, target: 1, isFull: true })
+    expect(persistedAggregation.getWeek('2026-12-19').tasks.map((task) => task.title)).toEqual([
+      '复盘这一周'
+    ])
+    expect(new DiaryService(restartedDb).getPage().entries).toEqual([
+      expect.objectContaining({ title: '周末随想', content: '慢一点。' })
+    ])
     expect(persistedAggregation.getMonth('2026-12').note).toBe('十二月复盘。')
     expect(persistedAggregation.getYear('2026').goals).toEqual([
       { id: 'goal-1', text: '跑一次半程马拉松' }
@@ -185,7 +217,10 @@ describe('M8 business persistence', () => {
       items: countRows(restartedDb, 'module_items'),
       finance: countRows(restartedDb, 'finance'),
       wishes: countRows(restartedDb, 'wishes'),
-      settings: countRows(restartedDb, 'settings')
+      settings: countRows(restartedDb, 'settings'),
+      tasks: countRows(restartedDb, 'plan_items'),
+      periodChecks: countRows(restartedDb, 'habit_period_checks'),
+      diary: countRows(restartedDb, 'diary_entries')
     }).toEqual(counts)
   })
 })

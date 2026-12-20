@@ -11,6 +11,7 @@ import {
   SaveIndicator
 } from '../components/PeriodPanels'
 import { NotebookQuickInput } from '../components/NotebookQuickInput'
+import { PlanTaskList } from '../components/PlanTaskList'
 
 function createGoalId(): string {
   return `goal-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
@@ -84,9 +85,11 @@ function YearBoard({ yearKey }: { yearKey: string }) {
           </dl>
         </div>
         <div className="page-heading-side">
-          <span className="page-flower" aria-hidden="true">
-            ✿
-          </span>
+          {data?.periodFlower && (
+            <span className="page-flower" data-testid="year-flower-badge" aria-label="本年小红花" title="本年小红花">
+              🌸
+            </span>
+          )}
           <Link to="/" className="period-back" data-testid="back-home">
             回到首页日历
           </Link>
@@ -115,13 +118,22 @@ function YearBoard({ yearKey }: { yearKey: string }) {
           </button>
         </div>
       ) : (
-        <YearEditor data={data} />
+        <YearEditor
+          data={data}
+          onChanged={() => setReloadToken((value) => value + 1)}
+        />
       )}
     </section>
   )
 }
 
-function YearEditor({ data }: { data: YearPageData }) {
+function YearEditor({
+  data,
+  onChanged
+}: {
+  data: YearPageData
+  onChanged: () => void
+}) {
   const [goals, setGoals] = useState<YearlyGoal[]>(data.goals)
   const [summary, setSummary] = useState(data.summary)
   const yearText = String(data.year)
@@ -208,7 +220,7 @@ function YearEditor({ data }: { data: YearPageData }) {
           })}
         </div>
         <p className="period-subtle">
-          全年 {data.totalDays} 天 · 小月历只看月习惯的月度全勤，不借用每日记录之外的计数。
+          全年 {data.totalDays} 天 · 月小红花由当月的习惯次数和自己的待办一起点亮。
         </p>
       </section>
 
@@ -278,15 +290,24 @@ function YearEditor({ data }: { data: YearPageData }) {
           <PeriodPanelHeading
             kicker="这一年的小坚持"
             title="年度习惯"
-            aside={<span className="period-help">按年度全勤规则实时汇总</span>}
+            aside={<span className="period-help">按年度目标次数实时汇总</span>}
           />
           <PeriodHabitList
             prefix="year"
             period="yearly"
+            periodKey={data.key}
             habits={data.habits}
-            emptyHint="还没有能按年汇总的习惯。去设置里创建一个包含年计划的习惯吧。"
+            onChanged={onChanged}
+            emptyHint="还没有这年要做的习惯。去习惯管理里创建一个包含年计划的习惯吧。"
           />
           <PeriodRewardList prefix="year" rewards={data.rewards} />
+          <PlanTaskList
+            prefix="year"
+            period="yearly"
+            periodKey={data.key}
+            tasks={data.tasks}
+            onChanged={onChanged}
+          />
         </section>
       </div>
 

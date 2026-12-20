@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { getAttachmentFileName } from '../../src/shared/attachments'
-import { currentMonthKey, getWeekDates } from '../../src/shared/date'
+import { currentMonthKey } from '../../src/shared/date'
 import type { UpdateHabitInput } from '../../src/shared/habits'
 import type { PlannerApi } from '../../src/shared/ipc'
 import type { CreateWishInput, WishEvaluationResult, WishRecord } from '../../src/shared/wishes'
@@ -22,11 +22,11 @@ import {
   findHabitByName,
   findRewardByText,
   getHabitOverview,
+  openHabits,
   openMonth,
-  openSettings,
   openWeek,
   openYear,
-  setHabitStates
+  setHabitPeriodCount
 } from './period-helpers'
 
 const PNG_BYTES = Buffer.from(
@@ -84,10 +84,7 @@ async function createHabitViaUi(
   await page.getByTestId('habit-add').click()
   await expect(page.getByTestId('habit-editor')).toBeVisible()
   await page.getByTestId('habit-name-input').fill(name)
-  await page.getByTestId('habit-scope-weekly').check()
-  await page.getByTestId('habit-scope-monthly').check()
-  await page.getByTestId('habit-scope-yearly').check()
-  for (const scope of ['daily', 'weekly', 'monthly', 'yearly'] as const) {
+  for (const scope of ['weekly', 'monthly', 'yearly'] as const) {
     await page.getByTestId(`habit-allowance-${scope}`).fill(String(allowances[scope]))
   }
   await page.getByTestId('habit-save').click()
@@ -96,8 +93,8 @@ async function createHabitViaUi(
 
 const allScopes = ['daily', 'weekly', 'monthly', 'yearly'] as const
 
-test.describe('M8 acceptance scenarios', () => {
-  test('E2E-ACPT-01 creates multi-scope habits with per-period rest allowances', async ({
+test.describe('M9 acceptance scenarios', () => {
+  test('E2E-ACPT-01 creates upward-scoped habits with per-period target counts', async ({
     planner
   }) => {
     const { page } = planner
@@ -106,7 +103,7 @@ test.describe('M8 acceptance scenarios', () => {
       await deleteHabitByApi(page, findHabitByName(seed, name).id)
     }
 
-    await openSettings(page)
+    await openHabits(page)
     await createHabitViaUi(page, '读书', { daily: 1, weekly: 2, monthly: 3, yearly: 4 })
     await createHabitViaUi(page, '运动', { daily: 1, weekly: 1, monthly: 2, yearly: 3 })
     await createHabitViaUi(page, '学英语', { daily: 1, weekly: 1, monthly: 2, yearly: 3 })
@@ -123,7 +120,7 @@ test.describe('M8 acceptance scenarios', () => {
     })
   })
 
-  test('E2E-ACPT-02 checking 读书 in the daily plan increases week, month and year aggregates', async ({
+  test('E2E-ACPT-02 daily completion and weekly/monthly/yearly check-in counts stay independent', async ({
     planner
   }) => {
     const { page } = planner
@@ -132,7 +129,7 @@ test.describe('M8 acceptance scenarios', () => {
       id: reading.id,
       name: reading.name,
       scope: [...allScopes],
-      restAllowance: { daily: 1, weekly: 0, monthly: 0, yearly: 0 }
+      restAllowance: { daily: 1, weekly: 2, monthly: 3, yearly: 4 }
     })
 
     const date = '2026-12-21'
@@ -143,20 +140,36 @@ test.describe('M8 acceptance scenarios', () => {
     await expect(checkbox).toBeChecked()
 
     await openWeek(page, date)
-    await expect(page.getByTestId(`week-aggregate-${reading.id}`)).toHaveText(
-      '这一周 共读书 1 天'
-    )
+    const weeklyAggregate = page.getByTestId(`week-aggregate-${reading.id}`)
+    await expect(weeklyAggregate).toHaveText('本周已记录 0 / 2 次')
+    const weekPlus = page.getByTestId(`week-habit-plus-${reading.id}`)
+    await weekPlus.click()
+    await weekPlus.click()
+    await expect(weeklyAggregate).toHaveText('本周已记录 2 / 2 次')
+    await expect(page.getByTestId(`week-habit-flower-${reading.id}`)).toBeVisible()
+
     await openMonth(page, '2026-12')
-    await expect(page.getByTestId(`month-aggregate-${reading.id}`)).toHaveText(
-      '这一月 共读书 1 天'
-    )
+    const monthlyAggregate = page.getByTestId(`month-aggregate-${reading.id}`)
+    await expect(monthlyAggregate).toHaveText('本月已记录 0 / 3 次')
+    const monthPlus = page.getByTestId(`month-habit-plus-${reading.id}`)
+    for (let step = 0; step < 3; step += 1) {
+      await monthPlus.click()
+    }
+    await expect(monthlyAggregate).toHaveText('本月已记录 3 / 3 次')
+    await expect(page.getByTestId(`month-habit-flower-${reading.id}`)).toBeVisible()
+
     await openYear(page, '2026')
-    await expect(page.getByTestId(`year-aggregate-${reading.id}`)).toHaveText(
-      '这一年 共读书 1 天'
-    )
+    const yearlyAggregate = page.getByTestId(`year-aggregate-${reading.id}`)
+    await expect(yearlyAggregate).toHaveText('本年已记录 0 / 4 次')
+    const yearPlus = page.getByTestId(`year-habit-plus-${reading.id}`)
+    for (let step = 0; step < 4; step += 1) {
+      await yearPlus.click()
+    }
+    await expect(yearlyAggregate).toHaveText('本年已记录 4 / 4 次')
+    await expect(page.getByTestId(`year-habit-flower-${reading.id}`)).toBeVisible()
   })
 
-  test('E2E-ACPT-03 marking a completed day as rest keeps the weekly count and flower', async ({
+  test('E2E-ACPT-03 marking a daily rest keeps the weekly check-in count and flower', async ({
     planner
   }) => {
     const { page } = planner
@@ -164,15 +177,15 @@ test.describe('M8 acceptance scenarios', () => {
       await createHabit(page, {
         name: '晨练',
         scope: ['daily', 'weekly'],
-        restAllowance: { daily: 0, weekly: 0, monthly: 0, yearly: 0 }
+        restAllowance: { daily: 0, weekly: 1, monthly: 0, yearly: 0 }
       }),
       '晨练'
     )
-    await setHabitStates(page, habit.id, getWeekDates('2026-12-21'), 'done')
+    await setHabitPeriodCount(page, habit.id, 'weekly', '2026-12-21', 1)
 
     await openWeek(page, '2026-12-21')
     await expect(page.getByTestId(`week-aggregate-${habit.id}`)).toHaveText(
-      '这一周 共晨练 7 天'
+      '本周已记录 1 / 1 次'
     )
     await expect(page.getByTestId(`week-habit-flower-${habit.id}`)).toBeVisible()
 
@@ -186,12 +199,12 @@ test.describe('M8 acceptance scenarios', () => {
 
     await openWeek(page, '2026-12-21')
     await expect(page.getByTestId(`week-aggregate-${habit.id}`)).toHaveText(
-      '这一周 共晨练 7 天'
+      '本周已记录 1 / 1 次'
     )
     await expect(page.getByTestId(`week-habit-flower-${habit.id}`)).toBeVisible()
   })
 
-  test('E2E-ACPT-04 six completed days plus one rest day shows the weekly flower', async ({
+  test('E2E-ACPT-04 weekly check-in progress controls the weekly flower', async ({
     planner
   }) => {
     const { page } = planner
@@ -199,23 +212,25 @@ test.describe('M8 acceptance scenarios', () => {
       await createHabit(page, {
         name: '背单词',
         scope: ['weekly'],
-        restAllowance: { daily: 0, weekly: 0, monthly: 0, yearly: 0 }
+        restAllowance: { daily: 0, weekly: 2, monthly: 0, yearly: 0 }
       }),
       '背单词'
     )
-    await setHabitStates(
-      page,
-      habit.id,
-      ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'],
-      'done'
-    )
-    await setHabitStates(page, habit.id, ['2026-12-27'], 'rest')
+    await setHabitPeriodCount(page, habit.id, 'weekly', '2026-12-21', 1)
 
     await openWeek(page, '2026-12-21')
-    await expect(page.getByTestId(`week-aggregate-${habit.id}`)).toHaveText(
-      '这一周 共背单词 7 天'
-    )
-    await expect(page.getByTestId(`week-habit-flower-${habit.id}`)).toBeVisible()
+    const progress = page.getByTestId(`week-aggregate-${habit.id}`)
+    const flower = page.getByTestId(`week-habit-flower-${habit.id}`)
+    await expect(progress).toHaveText('本周已记录 1 / 2 次')
+    await expect(flower).toHaveCount(0)
+
+    await page.getByTestId(`week-habit-plus-${habit.id}`).click()
+    await expect(progress).toHaveText('本周已记录 2 / 2 次')
+    await expect(flower).toBeVisible()
+
+    await page.getByTestId(`week-habit-minus-${habit.id}`).click()
+    await expect(progress).toHaveText('本周已记录 1 / 2 次')
+    await expect(flower).toHaveCount(0)
   })
 
   test('E2E-ACPT-05 shows the exact monthly message for a require_all reward', async ({
@@ -227,13 +242,13 @@ test.describe('M8 acceptance scenarios', () => {
       id: reading.id,
       name: reading.name,
       scope: ['monthly'],
-      restAllowance: { daily: 1, weekly: 0, monthly: 0, yearly: 0 }
+      restAllowance: { daily: 1, weekly: 0, monthly: 1, yearly: 0 }
     })
     const english = findHabitByName(
       await createHabit(page, {
         name: '学英语',
         scope: ['monthly'],
-        restAllowance: { daily: 0, weekly: 0, monthly: 0, yearly: 0 }
+        restAllowance: { daily: 0, weekly: 0, monthly: 1, yearly: 0 }
       }),
       '学英语'
     )
@@ -246,12 +261,8 @@ test.describe('M8 acceptance scenarios', () => {
       }),
       '奖励自己一顿火锅'
     )
-    const dates = Array.from(
-      { length: 31 },
-      (_, index) => `2026-12-${String(index + 1).padStart(2, '0')}`
-    )
-    await setHabitStates(page, reading.id, dates, 'done')
-    await setHabitStates(page, english.id, dates, 'done')
+    await setHabitPeriodCount(page, reading.id, 'monthly', '2026-12', 1)
+    await setHabitPeriodCount(page, english.id, 'monthly', '2026-12', 1)
 
     await openMonth(page, '2026-12')
     await expect(page.getByTestId(`month-reward-${reward.id}`)).toContainText(
@@ -374,18 +385,24 @@ test.describe('M8 acceptance scenarios', () => {
     expect(existsSync(keepFilePath)).toBe(true)
     expect(existsSync(removeFilePath)).toBe(true)
 
-    await page.getByTestId(`module-item-delete-${keep.id}`).click()
+    await page.getByTestId(`module-item-${keep.id}`).click()
+    await expect(page.getByTestId('module-editor')).toBeVisible()
+    await page.getByTestId('module-editor-delete').click()
     await expect(page.getByTestId('module-delete-dialog')).toBeVisible()
     await expect(page.getByTestId('module-delete-files')).not.toBeChecked()
     await page.getByTestId('module-delete-confirm').click()
     await expect(page.getByTestId('module-delete-dialog')).toHaveCount(0)
+    await expect(page.getByTestId('module-editor')).toHaveCount(0)
     expect(existsSync(keepFilePath)).toBe(true)
 
-    await page.getByTestId(`module-item-delete-${remove.id}`).click()
+    await page.getByTestId(`module-item-${remove.id}`).click()
+    await expect(page.getByTestId('module-editor')).toBeVisible()
+    await page.getByTestId('module-editor-delete').click()
     await expect(page.getByTestId('module-delete-dialog')).toBeVisible()
     await page.getByTestId('module-delete-files').check()
     await page.getByTestId('module-delete-confirm').click()
     await expect(page.getByTestId('module-delete-dialog')).toHaveCount(0)
+    await expect(page.getByTestId('module-editor')).toHaveCount(0)
     expect(existsSync(removeFilePath)).toBe(false)
     expect(existsSync(keepFilePath)).toBe(true)
   })

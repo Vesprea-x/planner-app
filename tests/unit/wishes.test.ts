@@ -141,15 +141,15 @@ describe('M5 wishes', () => {
 
   it('UT-WISH-02 intersects effective scopes for the selected habits', () => {
     expect(getAvailableWishPeriods([])).toEqual([])
-    expect(getAvailableWishPeriods([['daily'], ['weekly', 'monthly']])).toEqual(['daily'])
-    expect(getAvailableWishPeriods([['monthly'], ['yearly']])).toEqual([
-      'daily',
+    expect(getAvailableWishPeriods([['daily'], ['weekly', 'monthly']])).toEqual([
       'weekly',
-      'monthly'
+      'monthly',
+      'yearly'
     ])
+    expect(getAvailableWishPeriods([['monthly'], ['yearly']])).toEqual(['yearly'])
     expect(getAvailableWishPeriods([['weekly'], ['monthly', 'yearly']])).toEqual([
-      'daily',
-      'weekly'
+      'monthly',
+      'yearly'
     ])
   })
 
@@ -209,7 +209,7 @@ describe('M5 wishes', () => {
     ).toBe(true)
     expect(
       isWishSatisfied(condition, context([habit(1, ['weekly'], [today])]))
-    ).toBe(true)
+    ).toBe(false)
   })
 
   it('UT-WISH-03 counts module records by completion year, never by other dates', () => {

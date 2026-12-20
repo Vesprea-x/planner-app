@@ -188,12 +188,14 @@ function ModuleEditor({
   module,
   item,
   onCancel,
-  onSaved
+  onSaved,
+  onDelete
 }: {
   module: ModuleDefinition
   item?: ModuleItem
   onCancel: () => void
   onSaved: (data: ModulePageData) => void
+  onDelete?: () => void
 }) {
   const titleLabel = getModuleTitleLabel(module.key)
   const semanticDateField = getModuleDateField(module)
@@ -567,6 +569,7 @@ function ModuleEditor({
             <span className="module-attachment-empty">还没有附件</span>
           )}
         </div>
+        {keptPaths.length > 0 && <ModuleAttachmentGallery paths={keptPaths} />}
       </div>
 
       {error && (
@@ -593,6 +596,17 @@ function ModuleEditor({
         >
           取消
         </button>
+        {onDelete && (
+          <button
+            className="module-form-cancel module-delete-inline"
+            data-testid="module-editor-delete"
+            type="button"
+            onClick={onDelete}
+            disabled={saving}
+          >
+            删除这条记录
+          </button>
+        )}
         <span className="module-hint module-save-hint">保存后，记录会按日期排在列表里。</span>
       </div>
     </form>
@@ -721,6 +735,7 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
         throw new Error(result.error.message)
       }
       setData(result.data)
+      setEditor(null)
       setDeleteTarget(null)
     } catch (caught) {
       setActionError(toErrorText(caught))
@@ -795,95 +810,44 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
               item={editor.mode === 'edit' ? editor.item : undefined}
               onCancel={() => setEditor(null)}
               onSaved={handleSaved}
+              onDelete={editor.mode === 'edit' ? () => askDelete(editor.item) : undefined}
             />
           ) : (
             <>
-              <div className="module-toolbar">
-                <p className="module-count" data-testid="module-count">
-                  {data.items.length === 0
-                    ? '还没有记录'
-                    : `共 ${data.items.length} 条记录，按日期从新到旧排列`}
-                </p>
+              <p className="module-count" data-testid="module-count">
+                {data.items.length === 0
+                  ? '还没有记录'
+                  : `共 ${data.items.length} 条记录，按日期从新到旧排列`}
+              </p>
+
+              <div className="record-grid" data-testid="module-list">
+                {data.items.map((item) => (
+                  <button
+                    className="record-card"
+                    data-testid={`module-item-${item.id}`}
+                    key={item.id}
+                    type="button"
+                    onClick={() => startEdit(item)}
+                  >
+                    <span className="record-card-date">{item.recordDate}</span>
+                    <strong className="record-card-title" data-testid={`module-item-title-${item.id}`}>
+                      {item.title}
+                    </strong>
+                  </button>
+                ))}
                 <button
-                  className="period-action-button"
+                  className="record-card record-card-add"
                   data-testid="module-add"
                   type="button"
+                  aria-label="新增记录"
                   onClick={startCreate}
                 >
-                  ＋ 新增记录
+                  <span className="record-add-circle" aria-hidden="true">
+                    ＋
+                  </span>
+                  <span className="record-add-label">新增记录</span>
                 </button>
               </div>
-
-              {data.items.length === 0 ? (
-                <ModuleNotebookEmpty
-                  module={data.module}
-                  titleLabel={titleLabel}
-                  onAdd={startCreate}
-                  onQuickCreate={quickCreate}
-                />
-              ) : (
-                <div className="module-list" data-testid="module-list">
-                  {data.items.map((item) => (
-                    <article
-                      className="module-item period-panel"
-                      data-testid={`module-item-${item.id}`}
-                      key={item.id}
-                    >
-                      <div className="module-item-header">
-                        <div>
-                          <h3 data-testid={`module-item-title-${item.id}`}>{item.title}</h3>
-                          <p className="module-item-date">
-                            <time dateTime={item.recordDate}>{item.recordDate}</time>
-                          </p>
-                        </div>
-                        <div className="module-item-actions">
-                          <button
-                            className="settings-link-button"
-                            data-testid={`module-item-edit-${item.id}`}
-                            type="button"
-                            onClick={() => startEdit(item)}
-                          >
-                            编辑
-                          </button>
-                          <button
-                            className="settings-link-button is-danger"
-                            data-testid={`module-item-delete-${item.id}`}
-                            type="button"
-                            onClick={() => askDelete(item)}
-                          >
-                            删除
-                          </button>
-                        </div>
-                      </div>
-
-                      {data.module.fields.some((field) => item.extra[field.key] !== undefined) && (
-                        <dl className="module-item-fields">
-                          {data.module.fields.map((field) => {
-                            const value = item.extra[field.key]
-                            if (value === undefined) {
-                              return null
-                            }
-                            return (
-                              <div key={field.key}>
-                                <dt>{field.label}</dt>
-                                <dd>{String(value)}</dd>
-                              </div>
-                            )
-                          })}
-                        </dl>
-                      )}
-
-                      {item.reflection && (
-                        <p className="module-item-reflection">{item.reflection}</p>
-                      )}
-
-                      {item.photoPaths.length > 0 && (
-                        <ModuleAttachmentGallery paths={item.photoPaths} />
-                      )}
-                    </article>
-                  ))}
-                </div>
-              )}
             </>
           )}
 

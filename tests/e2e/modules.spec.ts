@@ -2,7 +2,7 @@ import { expect, test } from './planner-fixture'
 import { getModulePage, openModule } from './module-helpers'
 
 test.describe('M4a preset record modules', () => {
-  test('E2E-MODULE-01 creates, edits and reloads a reading record from the notebook page', async ({
+  test('E2E-MODULE-01 creates, edits and reloads a reading record from compact cards', async ({
     planner
   }) => {
     const { page } = planner
@@ -11,8 +11,9 @@ test.describe('M4a preset record modules', () => {
     await expect(page).toHaveURL(/#\/modules\/books$/)
     await expect(page.getByTestId('page-title')).toHaveText('阅读记录')
     await expect(page.getByTestId('module-key')).toHaveText('阅读')
-    await expect(page.getByTestId('module-empty')).toBeVisible()
-    await expect(page.getByTestId('module-empty-input')).toBeVisible()
+    await expect(page.getByTestId('module-list')).toBeVisible()
+    await expect(page.getByTestId('module-empty')).toHaveCount(0)
+    await expect(page.getByTestId('module-add')).toBeVisible()
 
     await page.getByTestId('module-add').click()
     await expect(page.getByTestId('module-editor')).toBeVisible()
@@ -33,11 +34,15 @@ test.describe('M4a preset record modules', () => {
       reflection: '重读一遍',
       extra: { book_type: '童话', finish_date: '2026-12-19' }
     })
-    await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('小王子')
-    await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('2026-12-19')
+    const card = page.getByTestId(`module-item-${item.id}`)
+    await expect(card).toContainText('小王子')
+    await expect(card).toContainText('2026-12-19')
+    await expect(card).not.toContainText('童话')
+    await expect(card).not.toContainText('重读一遍')
     await expect(page.getByTestId('module-count')).toContainText('共 1 条记录')
+    await expect(page.getByTestId('module-add')).toBeVisible()
 
-    await page.getByTestId(`module-item-edit-${item.id}`).click()
+    await card.click()
     await expect(page.getByTestId('module-editor')).toBeVisible()
     await page.getByTestId('module-title-input').fill('小王子（修订）')
     await page.getByTestId('module-field-finish_date').fill('2026-12-21')
@@ -81,7 +86,11 @@ test.describe('M4a preset record modules', () => {
     expect(created.items).toHaveLength(1)
     const item = created.items[0]!
     expect(item.extra).toMatchObject({ watch_type: '电视剧', watch_date: '2026-12-18' })
-    await expect(page.getByTestId(`module-item-${item.id}`)).toContainText('电视剧')
+    await page.getByTestId(`module-item-${item.id}`).click()
+    await expect(page.getByTestId('module-field-watch_type')).toHaveValue('电视剧')
+    await expect(page.getByTestId('module-field-watch_date')).toHaveValue('2026-12-18')
+    await page.getByTestId('module-cancel-bottom').click()
+    await expect(page.getByTestId('module-editor')).toHaveCount(0)
 
     await page.getByTestId('module-add').click()
     await page.getByTestId('module-title-input').fill('未选类型')

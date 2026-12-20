@@ -2,27 +2,34 @@ import { expect, test } from './planner-fixture'
 import {
   createHabit,
   findHabitByName,
+  getHabitOverview,
   getYear,
   openYear,
-  setHabitStates
+  setHabitPeriodCount
 } from './period-helpers'
 
 test.describe('M3 yearly view', () => {
-  test('E2E-YEAR-01 draws twelve month cells with flowers and the yearly habit aggregate', async ({
+  test('E2E-YEAR-01 draws twelve month cells with monthly flowers and the yearly habit target', async ({
     planner
   }) => {
     const { page } = planner
     const created = await createHabit(page, {
       name: '晨练',
-      scope: ['yearly'],
-      restAllowance: { daily: 0, weekly: 0, monthly: 0, yearly: 0 }
+      scope: ['monthly'],
+      restAllowance: { daily: 0, weekly: 0, monthly: 1, yearly: 2 }
     })
     const habit = findHabitByName(created, '晨练')
-    const january = Array.from(
-      { length: 31 },
-      (_, index) => `2026-01-${String(index + 1).padStart(2, '0')}`
-    )
-    await setHabitStates(page, habit.id, january, 'done')
+    const overview = await getHabitOverview(page)
+    for (const item of overview.habits) {
+      await setHabitPeriodCount(
+        page,
+        item.id,
+        'monthly',
+        '2026-01',
+        Math.max(1, item.restAllowance.monthly)
+      )
+    }
+    await setHabitPeriodCount(page, habit.id, 'monthly', '2026-01', 1)
 
     await openYear(page, '2026')
     await expect(page.getByTestId('year-key')).toHaveText('2026')
@@ -36,7 +43,7 @@ test.describe('M3 yearly view', () => {
 
     await expect(page.getByTestId(`year-habit-${habit.id}`)).toBeVisible()
     await expect(page.getByTestId(`year-aggregate-${habit.id}`)).toHaveText(
-      '这一年 共晨练 31 天'
+      '本年已记录 0 / 2 次'
     )
 
     const monthBox = await page.locator('.year-months-panel').boundingBox()

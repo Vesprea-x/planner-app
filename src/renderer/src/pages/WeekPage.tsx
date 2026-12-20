@@ -10,6 +10,7 @@ import {
   PeriodRewardList,
   SaveIndicator
 } from '../components/PeriodPanels'
+import { PlanTaskList } from '../components/PlanTaskList'
 
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const
 
@@ -86,9 +87,11 @@ function WeekBoard({ date }: { date: string }) {
           </dl>
         </div>
         <div className="page-heading-side">
-          <span className="page-flower" aria-hidden="true">
-            ✿
-          </span>
+          {data?.periodFlower && (
+            <span className="page-flower" data-testid="week-flower" aria-label="本周小红花" title="本周小红花">
+              🌸
+            </span>
+          )}
           <Link to="/" className="period-back" data-testid="back-home">
             回到首页日历
           </Link>
@@ -117,13 +120,22 @@ function WeekBoard({ date }: { date: string }) {
           </button>
         </div>
       ) : (
-        <WeekEditor data={data} />
+        <WeekEditor
+          data={data}
+          onChanged={() => setReloadToken((value) => value + 1)}
+        />
       )}
     </section>
   )
 }
 
-function WeekEditor({ data }: { data: WeekPageData }) {
+function WeekEditor({
+  data,
+  onChanged
+}: {
+  data: WeekPageData
+  onChanged: () => void
+}) {
   const [note, setNote] = useState(data.note)
   const noteSaver = useDebouncedSave<string>(async (value) => {
     const result = await window.planner.week.saveNote({
@@ -136,53 +148,49 @@ function WeekEditor({ data }: { data: WeekPageData }) {
   })
 
   return (
-    <>
+    <div className="week-grid">
       <section className="period-panel week-table-panel">
         <PeriodPanelHeading
-          kicker="一周七格"
+          kicker="一周七天"
           title="本周安排"
-          aside={<span className="period-help">点击表格里的每一格写下当天计划</span>}
+          aside={<span className="period-help">每一天都能写下更多的安排</span>}
         />
-        <div className="week-table-scroll">
-          <table className="week-table" data-testid="week-table">
-            <thead>
-              <tr>
-                {data.days.map((day, index) => (
-                  <th key={day.date} scope="col">
-                    <span className="week-table-weekday">{WEEKDAY_LABELS[index]}</span>
-                    <span className="week-table-date">{day.date}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                {data.days.map((day) => (
-                  <td key={day.date}>
-                    <WeekPlanCell date={day.date} initialText={day.planText} />
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
+        <div className="week-arrange-list" data-testid="week-table">
+          {data.days.map((day, index) => (
+            <div className="week-day-row" key={day.date}>
+              <div className="week-day-label">
+                <span className="week-table-weekday">{WEEKDAY_LABELS[index]}</span>
+                <span className="week-table-date">{day.date}</span>
+              </div>
+              <WeekPlanCell date={day.date} initialText={day.planText} />
+            </div>
+          ))}
         </div>
       </section>
 
-      <div className="week-lower">
+      <div className="week-side">
         <section className="period-panel week-todo-panel" data-testid="week-todo-panel">
           <PeriodPanelHeading
             kicker="这一周的小坚持"
             title="本周要做"
-            aside={<span className="period-help">现在只做汇总，不在这里打卡</span>}
+            aside={<span className="period-help">点一下就能完成打卡</span>}
           />
           <PeriodHabitList
             prefix="week"
             period="weekly"
+            periodKey={data.key}
             habits={data.habits}
-            showWeeklyLabel
-            emptyHint="还没有能在这周汇总的习惯。去设置里创建一个包含周计划的习惯吧。"
+            onChanged={onChanged}
+            emptyHint="还没有这周要做的习惯。去习惯管理里创建一个包含周计划的习惯吧。"
           />
           <PeriodRewardList prefix="week" rewards={data.rewards} />
+          <PlanTaskList
+            prefix="week"
+            period="weekly"
+            periodKey={data.key}
+            tasks={data.tasks}
+            onChanged={onChanged}
+          />
         </section>
 
         <section className="period-panel week-note-panel" data-testid="week-note-panel">
@@ -205,7 +213,7 @@ function WeekEditor({ data }: { data: WeekPageData }) {
           />
         </section>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -226,12 +234,13 @@ function WeekPlanCell({
 
   return (
     <div className="week-plan-cell">
-      <input
+      <textarea
         className="week-plan-input"
         data-testid={`week-plan-input-${date}`}
         aria-label={`${date} 的计划`}
         placeholder="写下一件想做的事…"
         value={text}
+        rows={2}
         onChange={(event) => {
           const value = event.target.value
           setText(value)

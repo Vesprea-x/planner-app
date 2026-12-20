@@ -15,15 +15,18 @@ import { createTempUserData, type TempUserData } from '../helpers/temp-user-data
 
 const EXPECTED_TABLES = [
   'daily_plans',
+  'diary_entries',
   'finance',
   'habit_daily_meta',
   'habit_logs',
+  'habit_period_checks',
   'habit_reward_links',
   'habit_rewards',
   'habits',
   'module_defs',
   'module_items',
   'period_notes',
+  'plan_items',
   'schema_version',
   'settings',
   'weekly_plan_items',
@@ -133,7 +136,7 @@ describe('M0 SQLite baseline', () => {
     expect(JSON.parse(persisted?.value ?? 'null')).toEqual({ ok: true })
     expect(handle.connection.pragma('foreign_keys', { simple: true })).toBe(1)
     expect(String(handle.connection.pragma('journal_mode', { simple: true })).toLowerCase()).toBe('wal')
-    expect(handle.getSchemaVersion()).toBe(1)
+    expect(handle.getSchemaVersion()).toBe(2)
   })
 
   it('IT-SCHEMA-01 creates the required tables, constraints, cascades, indexes and rollback-safe migrations', () => {
@@ -144,9 +147,8 @@ describe('M0 SQLite baseline', () => {
     const versions = db
       .prepare('SELECT version, applied_at FROM schema_version ORDER BY version')
       .all() as { version: number; applied_at: string }[]
-    expect(versions).toHaveLength(1)
-    expect(versions[0]?.version).toBe(1)
-    expect(typeof versions[0]?.applied_at).toBe('string')
+    expect(versions.map((item) => item.version)).toEqual([1, 2])
+    expect(versions.every((item) => typeof item.applied_at === 'string')).toBe(true)
     expect(db.pragma('foreign_key_check')).toEqual([])
 
     const habitId = createHabit(db)
@@ -342,9 +344,9 @@ describe('M0 SQLite baseline', () => {
     for (const row of habitRows) {
       expect(JSON.parse(row.scope)).toEqual(['daily'])
       expect(row.rest_allowance_daily).toBe(1)
-      expect(row.rest_allowance_weekly).toBe(0)
-      expect(row.rest_allowance_monthly).toBe(0)
-      expect(row.rest_allowance_yearly).toBe(0)
+      expect(row.rest_allowance_weekly).toBe(1)
+      expect(row.rest_allowance_monthly).toBe(1)
+      expect(row.rest_allowance_yearly).toBe(1)
     }
 
     const settings = db.prepare('SELECT key, value FROM settings').all() as {

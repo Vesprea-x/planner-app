@@ -11,7 +11,7 @@ import {
   openMonth,
   openWeek,
   openYear,
-  setHabitStates
+  setHabitPeriodCount
 } from './period-helpers'
 
 async function openWishes(page: Page): Promise<void> {
@@ -154,10 +154,10 @@ test.describe('M5 wishes', () => {
     await expect(page.getByTestId(`wish-content-${wish.id}`)).toHaveText('整理一次旅行计划')
 
     await page.getByTestId(`wish-edit-${wish.id}`).click()
-    await expect(page.getByTestId('wish-inline-editor')).toBeVisible()
+    await expect(page.getByTestId('wish-add-dialog')).toBeVisible()
     await page.getByTestId('wish-content-input').fill('整理一次秋日旅行计划')
     await page.getByTestId('wish-save').click()
-    await expect(page.getByTestId('wish-inline-editor')).toHaveCount(0)
+    await expect(page.getByTestId('wish-add-dialog')).toHaveCount(0)
     await expect(page.getByTestId(`wish-content-${wish.id}`)).toHaveText('整理一次秋日旅行计划')
 
     await page.reload()
@@ -219,7 +219,7 @@ test.describe('M5 wishes', () => {
     const today = todayKey()
     const year = today.slice(0, 4)
     const month = today.slice(0, 7)
-    const weeklyDates = getWeekDates(today)
+    const weekStart = getWeekDates(today)[0]!
 
     const createdHabit = await createHabit(page, {
       name: 'E2E 晨间快走',
@@ -227,7 +227,7 @@ test.describe('M5 wishes', () => {
       restAllowance: { daily: 0, weekly: 1, monthly: 0, yearly: 0 }
     })
     const habit = findHabitByName(createdHabit, 'E2E 晨间快走')
-    await setHabitStates(page, habit.id, weeklyDates, 'done')
+    await setHabitPeriodCount(page, habit.id, 'weekly', weekStart, 1)
 
     await openDay(page, today)
     await expect(page.getByTestId('wish-reminder-banner')).toHaveCount(0)
@@ -278,12 +278,14 @@ test.describe('M5 wishes', () => {
     await expect(page.getByTestId('wish-reminder-banner')).toContainText(content)
   })
 
-  test('E2E-WISH-05 adds in a modal and edits inline inside the wish list', async ({ planner }) => {
+  test('E2E-WISH-05 adds and edits a wish in the modal from the empty list', async ({
+    planner
+  }) => {
     const { page } = planner
     await openWishes(page)
     await expect(page.getByTestId('wish-empty')).toBeVisible()
 
-    await page.getByTestId('wish-empty-add').click()
+    await page.getByTestId('wish-add').click()
     await expect(page.getByTestId('wish-add-dialog')).toBeVisible()
 
     await page.getByTestId('wish-content-input').fill('去做一件一直想做的事')
@@ -298,11 +300,10 @@ test.describe('M5 wishes', () => {
     await expect(page.getByTestId(`wish-item-${wish!.id}`)).toBeVisible()
 
     await page.getByTestId(`wish-edit-${wish!.id}`).click()
-    await expect(page.getByTestId('wish-inline-editor')).toBeVisible()
-    await expect(page.getByTestId('wish-add-dialog')).toHaveCount(0)
+    await expect(page.getByTestId('wish-add-dialog')).toBeVisible()
     await page.getByTestId('wish-content-input').fill('去做一件一直想做的事（已完成）')
     await page.getByTestId('wish-save').click()
-    await expect(page.getByTestId('wish-inline-editor')).toHaveCount(0)
+    await expect(page.getByTestId('wish-add-dialog')).toHaveCount(0)
     await expect(page.getByTestId(`wish-content-${wish!.id}`)).toHaveText(
       '去做一件一直想做的事（已完成）'
     )

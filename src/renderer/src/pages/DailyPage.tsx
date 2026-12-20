@@ -14,6 +14,7 @@ import { getMonthGrid, getWeekdayIndex, parseDateKey, resolveDayParam } from '..
 import type { IpcResult } from '../../../shared/ipc'
 import { useDebouncedSave } from '../hooks/useDebouncedSave'
 import { NotebookQuickInput } from '../components/NotebookQuickInput'
+import { PlanTaskList } from '../components/PlanTaskList'
 
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const
 const MINI_WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'] as const
@@ -372,9 +373,11 @@ function DailyBoard({ date }: { date: string }) {
             )}
             {day && (
               <span className="daily-progress">
-                {day.habits.length === 0
-                  ? '今天没有日计划习惯'
-                  : `${day.habits.filter((habit) => habit.state !== 'todo').length}/${day.habits.length} 项已打卡`}
+                {day.habits.length === 0 && day.tasks.length === 0
+                  ? '今天还没有要做的事'
+                  : `${day.habits.filter((habit) => habit.state !== 'todo').length + day.tasks.filter((task) => task.completed).length}/${
+                      day.habits.length + day.tasks.length
+                    } 项已完成`}
               </span>
             )}
           </p>
@@ -548,6 +551,14 @@ function DailyBoard({ date }: { date: string }) {
                   ))}
                 </ul>
               )}
+
+              <PlanTaskList
+                prefix="daily"
+                period="daily"
+                periodKey={date}
+                tasks={day.tasks}
+                onChanged={() => setReloadToken((value) => value + 1)}
+              />
             </section>
 
             <section

@@ -643,7 +643,7 @@ export function SettingsPage() {
   )
 }
 
-function CustomModuleEditor({
+export function CustomModuleEditor({
   onCancel,
   onSaved
 }: {

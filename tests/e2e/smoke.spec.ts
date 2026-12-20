@@ -16,7 +16,7 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
     await page.waitForLoadState('domcontentloaded')
 
     await expect(page.getByTestId('app-title')).toHaveText('电子计划本')
-    await expect(page.getByTestId('schema-version')).toHaveText('1', { timeout: 30_000 })
+    await expect(page.getByTestId('schema-version')).toHaveText('2', { timeout: 30_000 })
     await expect(page.getByTestId('database-path')).toContainText('planner.db')
     await expect(page.getByTestId('startup-error')).toHaveCount(0)
 
@@ -70,11 +70,11 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
     expect(existsSync(join(userDataDir, 'planner-data', 'backups'))).toBe(true)
     expect(existsSync(join(userDataDir, 'databases'))).toBe(false)
 
-    expect(status.schemaVersion).toBe(1)
+    expect(status.schemaVersion).toBe(2)
     expect(status.journalMode).toBe('wal')
     expect(status.foreignKeysEnabled).toBe(true)
     expect(status.tables).toContain('schema_version')
-    expect(status.tables).toHaveLength(15)
+    expect(status.tables).toHaveLength(18)
 
     const exposure = await page.evaluate(() => {
       const root = window as unknown as Record<string, unknown>
@@ -90,6 +90,8 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
         databaseMethods: Object.keys(planner.database as object),
         dailyMethods: Object.keys(planner.daily as object),
         habitsMethods: Object.keys(planner.habits as object),
+        tasksMethods: Object.keys(planner.tasks as object),
+        diaryMethods: Object.keys(planner.diary as object),
         rewardsMethods: Object.keys(planner.rewards as object),
         weekMethods: Object.keys(planner.week as object),
         monthMethods: Object.keys(planner.month as object),
@@ -112,6 +114,7 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
       'attachments',
       'daily',
       'database',
+      'diary',
       'finance',
       'habits',
       'matrix',
@@ -119,6 +122,7 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
       'month',
       'rewards',
       'settings',
+      'tasks',
       'week',
       'wishes',
       'year'
@@ -133,7 +137,15 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
       'setHabitState',
       'setHabitFocus'
     ])
-    expect(exposure.habitsMethods).toEqual(['getOverview', 'create', 'update', 'delete'])
+    expect(exposure.habitsMethods).toEqual([
+      'getOverview',
+      'create',
+      'update',
+      'delete',
+      'setPeriodCount'
+    ])
+    expect(exposure.tasksMethods).toEqual(['add', 'toggle', 'update', 'delete', 'recordWish'])
+    expect(exposure.diaryMethods).toEqual(['getPage', 'create', 'update', 'delete'])
     expect(exposure.rewardsMethods).toEqual(['create', 'update', 'delete'])
     expect(exposure.weekMethods).toEqual(['get', 'savePlan', 'saveNote'])
     expect(exposure.monthMethods).toEqual(['get', 'saveNote'])

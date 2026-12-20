@@ -1,8 +1,8 @@
 import type Database from 'better-sqlite3'
 import {
+  effectivePlannerScopes,
   habitIncludesScope,
   isPlannerScope,
-  normalizePlannerScopes,
   parseStoredScopes,
   type CreateHabitInput,
   type CreateRewardInput,
@@ -94,7 +94,7 @@ function parseInputScopes(value: unknown): PlannerScope[] {
       throw new Error('习惯周期参数无效')
     }
   }
-  return normalizePlannerScopes(value)
+  return effectivePlannerScopes(value as PlannerScope[])
 }
 
 function parseRestAllowance(value: unknown): HabitRestAllowance {
@@ -126,6 +126,26 @@ function asPeriod(value: string): PlannerScope {
     throw new Error('奖励周期数据无效')
   }
   return value
+}
+
+interface ParsedNewReward {
+  text: string
+  period: PlannerScope
+  requireAll: boolean
+}
+
+function parseNewReward(value: unknown): ParsedNewReward | undefined {
+  if (value === undefined) {
+    return undefined
+  }
+  const source = requireObject(value, '奖励参数无效')
+  const text = requireText(source.text, '奖励文案')
+  if (!isPlannerScope(source.period)) {
+    throw new Error('奖励周期参数无效')
+  }
+  const requireAll =
+    source.requireAll === undefined ? true : requireBoolean(source.requireAll, '奖励条件')
+  return { text, period: source.period, requireAll }
 }
 
 function toHabitRecord(row: HabitRow, rewardIds: number[]): HabitRecord {
@@ -192,10 +212,14 @@ export class HabitService {
     const scope = parseInputScopes(source.scope)
     const restAllowance = parseRestAllowance(source.restAllowance)
     const rewardIds = parseIdList(source.rewardIds, '奖励绑定') ?? []
+    const newReward = parseNewReward(source.newReward)
+    const createdAt = new Date().toISOString()
 
     this.assertRewardLinksCompatible(rewardIds, scope)
+    if (newReward && !habitIncludesScope(scope, newReward.period)) {
+      throw new Error('奖励周期不在习惯的有效周期内')
+    }
 
-    const createdAt = new Date().toISOString()
     const create = this.db.transaction(() => {
       const result = this.db
         .prepare(
@@ -216,6 +240,9 @@ export class HabitService {
 
       const habitId = Number(result.lastInsertRowid)
       this.replaceHabitRewards(habitId, rewardIds)
+      if (newReward) {
+        this.insertRewardForHabit(habitId, newReward, createdAt)
+      }
     })
     create()
 
@@ -234,6 +261,7 @@ export class HabitService {
     const scope = parseInputScopes(source.scope)
     const restAllowance = parseRestAllowance(source.restAllowance)
     const requestedRewardIds = parseIdList(source.rewardIds, '奖励绑定')
+    const newReward = parseNewReward(source.newReward)
 
     const currentRewardIds = this.getHabitRewardIds(id)
     const nextRewardIds =
@@ -241,6 +269,9 @@ export class HabitService {
       currentRewardIds.filter((rewardId) => this.isRewardCompatibleWithScopes(rewardId, scope))
 
     this.assertRewardLinksCompatible(nextRewardIds, scope)
+    if (newReward && !habitIncludesScope(scope, newReward.period)) {
+      throw new Error('奖励周期不在习惯的有效周期内')
+    }
 
     const update = this.db.transaction(() => {
       this.db
@@ -260,6 +291,9 @@ export class HabitService {
           id
         )
       this.replaceHabitRewards(id, nextRewardIds)
+      if (newReward) {
+        this.insertRewardForHabit(id, newReward, new Date().toISOString())
+      }
     })
     update()
 
@@ -422,5 +456,22 @@ export class HabitService {
     for (const habitId of habitIds) {
       insert.run(rewardId, habitId)
     }
+  }
+
+  private insertRewardForHabit(
+    habitId: number,
+    reward: ParsedNewReward,
+    createdAt: string
+  ): void {
+    const result = this.db
+      .prepare(
+        `INSERT INTO habit_rewards (reward_text, period, require_all, created_at)
+         VALUES (?, ?, ?, ?)`
+      )
+      .run(reward.text, reward.period, reward.requireAll ? 1 : 0, createdAt)
+    const rewardId = Number(result.lastInsertRowid)
+    this.db
+      .prepare('INSERT INTO habit_reward_links (reward_id, habit_id) VALUES (?, ?)')
+      .run(rewardId, habitId)
   }
 }

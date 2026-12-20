@@ -1,4 +1,6 @@
 import type Database from 'better-sqlite3'
+import { effectivePlannerScopes, parseStoredScopes } from '../../shared/habits'
+import { PLANNER_SCOPES, type PlannerScope } from '../../shared/presets'
 
 export interface Migration {
   version: number
@@ -141,8 +143,102 @@ function createInitialSchema(db: Database.Database): void {
   db.exec(INITIAL_SCHEMA_SQL)
 }
 
+const PERIODIC_PLAN_SQL = `
+CREATE TABLE plan_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  period TEXT NOT NULL CHECK (period IN ('daily', 'weekly', 'monthly', 'yearly')),
+  period_key TEXT NOT NULL,
+  title TEXT NOT NULL,
+  completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1)),
+  wish_id INTEGER REFERENCES wishes(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX idx_plan_items_period ON plan_items(period, period_key);
+
+CREATE TABLE habit_period_checks (
+  habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+  period TEXT NOT NULL CHECK (period IN ('weekly', 'monthly', 'yearly')),
+  period_key TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0 CHECK (count >= 0),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (habit_id, period, period_key)
+);
+
+CREATE INDEX idx_habit_period_checks_period ON habit_period_checks(period, period_key);
+
+CREATE TABLE diary_entries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entry_date TEXT NOT NULL,
+  title TEXT NOT NULL,
+  content TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX idx_diary_entries_date ON diary_entries(entry_date);
+`
+
+/**
+ * The old UI auto-included smaller periods, so the checked period with the
+ * largest reach is the closest record of the period the user actually chose.
+ * Convert that choice to the new upward-inclusion scope, and turn the old
+ * rest-allowance numbers into check-in targets (at least one).
+ */
+function createPeriodicPlanSchema(db: Database.Database): void {
+  db.exec(PERIODIC_PLAN_SQL)
+
+  const rows = db
+    .prepare(
+      `SELECT id, scope, rest_allowance_daily, rest_allowance_weekly,
+              rest_allowance_monthly, rest_allowance_yearly
+       FROM habits`
+    )
+    .all() as {
+    id: number
+    scope: string
+    rest_allowance_daily: number
+    rest_allowance_weekly: number
+    rest_allowance_monthly: number
+    rest_allowance_yearly: number
+  }[]
+
+  const update = db.prepare(
+    `UPDATE habits
+     SET scope = ?, rest_allowance_daily = ?, rest_allowance_weekly = ?,
+         rest_allowance_monthly = ?, rest_allowance_yearly = ?
+     WHERE id = ?`
+  )
+
+  for (const row of rows) {
+    const oldScopes = parseStoredScopes(row.scope)
+    let base: PlannerScope = 'daily'
+    for (const scope of PLANNER_SCOPES) {
+      if (oldScopes.includes(scope)) {
+        base = scope
+      }
+    }
+    const target = (value: number): number =>
+      Math.max(1, Number.isFinite(value) ? Math.trunc(value) : 1)
+    update.run(
+      JSON.stringify(effectivePlannerScopes([base])),
+      1,
+      target(row.rest_allowance_weekly),
+      target(row.rest_allowance_monthly),
+      target(row.rest_allowance_yearly),
+      row.id
+    )
+  }
+}
+
 export const MIGRATIONS: readonly Migration[] = [
-  { version: 1, name: 'initial_schema', up: createInitialSchema }
+  { version: 1, name: 'initial_schema', up: createInitialSchema },
+  {
+    version: 2,
+    name: 'periodic_plan_tasks_and_diary',
+    up: createPeriodicPlanSchema
+  }
 ]
 
 export function configureConnection(db: Database.Database): void {

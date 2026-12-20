@@ -6,18 +6,18 @@ import {
   findRewardByText,
   openMonth,
   openWeek,
-  setHabitStates
+  setHabitPeriodCount
 } from './period-helpers'
 
-test.describe('M3 period rewards', () => {
-  test('E2E-REWARD-01 shows a weekly flower and the weekly reward message after full attendance', async ({
+test.describe('M9 period rewards', () => {
+  test('E2E-REWARD-01 shows a weekly flower and reward message after the weekly target is met', async ({
     planner
   }) => {
     const { page } = planner
     const created = await createHabit(page, {
       name: '晨读',
       scope: ['weekly'],
-      restAllowance: { daily: 0, weekly: 0, monthly: 0, yearly: 0 }
+      restAllowance: { daily: 0, weekly: 1, monthly: 2, yearly: 3 }
     })
     const habit = findHabitByName(created, '晨读')
     const withReward = await createReward(page, {
@@ -27,16 +27,7 @@ test.describe('M3 period rewards', () => {
       habitIds: [habit.id]
     })
     const reward = findRewardByText(withReward, '周末看一场电影')
-    const weekDates = [
-      '2026-12-21',
-      '2026-12-22',
-      '2026-12-23',
-      '2026-12-24',
-      '2026-12-25',
-      '2026-12-26',
-      '2026-12-27'
-    ]
-    await setHabitStates(page, habit.id, weekDates, 'done')
+    await setHabitPeriodCount(page, habit.id, 'weekly', '2026-12-21', 1)
 
     await openWeek(page, '2026-12-21')
     await expect(page.getByTestId(`week-habit-flower-${habit.id}`)).toBeVisible()
@@ -72,12 +63,8 @@ test.describe('M3 period rewards', () => {
       habitIds: [second.id, first.id]
     })
     const reward = findRewardByText(withReward, '周末吃顿好的')
-    const dates = Array.from(
-      { length: 26 },
-      (_, index) => `2027-02-${String(index + 1).padStart(2, '0')}`
-    )
-    await setHabitStates(page, first.id, dates, 'done')
-    await setHabitStates(page, second.id, dates, 'done')
+    await setHabitPeriodCount(page, first.id, 'monthly', '2027-02', 2)
+    await setHabitPeriodCount(page, second.id, 'monthly', '2027-02', 2)
 
     await openMonth(page, '2027-02')
     await expect(page.getByTestId(`month-habit-flower-${first.id}`)).toBeVisible()
@@ -95,7 +82,7 @@ test.describe('M3 period rewards', () => {
       await createHabit(page, {
         name: '练字',
         scope: ['weekly', 'monthly'],
-        restAllowance: { daily: 0, weekly: 0, monthly: 0, yearly: 0 }
+        restAllowance: { daily: 0, weekly: 1, monthly: 2, yearly: 0 }
       }),
       '练字'
     )
@@ -117,11 +104,8 @@ test.describe('M3 period rewards', () => {
       }),
       '月底吃顿好的'
     )
-    const december = Array.from(
-      { length: 31 },
-      (_, index) => `2026-12-${String(index + 1).padStart(2, '0')}`
-    )
-    await setHabitStates(page, habit.id, december, 'done')
+    await setHabitPeriodCount(page, habit.id, 'weekly', '2026-12-21', 1)
+    await setHabitPeriodCount(page, habit.id, 'monthly', '2026-12', 2)
 
     await openWeek(page, '2026-12-21')
     await expect(page.getByTestId(`week-reward-${weekly.id}`)).toBeVisible()
@@ -133,7 +117,7 @@ test.describe('M3 period rewards', () => {
     )
     await expect(page.getByTestId(`week-reward-${weekly.id}`)).toHaveCount(0)
 
-    await setHabitStates(page, habit.id, ['2026-12-21'], 'todo')
+    await setHabitPeriodCount(page, habit.id, 'weekly', '2026-12-21', 0)
     await openWeek(page, '2026-12-21')
     await expect(page.getByTestId(`week-reward-${weekly.id}`)).toHaveCount(0)
   })

@@ -177,13 +177,9 @@ describe('M2 daily plan and habit check-ins', () => {
     const invalidId = addHabit(handle!, '坏数据', 'not-json')
 
     data = service.getDay(DATE)
-    expect(data.habits.map((habit) => habit.name)).toEqual([
-      '读书',
-      '运动',
-      '喝水',
-      '每周复盘',
-      '月度整理'
-    ])
+    expect(data.habits.map((habit) => habit.name)).toEqual(['读书', '运动', '喝水'])
+    expect(data.habits.some((habit) => habit.id === weeklyId)).toBe(false)
+    expect(data.habits.some((habit) => habit.id === monthlyId)).toBe(false)
     expect(data.habits.some((habit) => habit.id === invalidId)).toBe(false)
 
     const first = data.habits[0]
@@ -195,12 +191,13 @@ describe('M2 daily plan and habit check-ins', () => {
         .get(first.id, DATE)
     ).toEqual({ completed: 1, is_rest_day: 0 })
 
-    data = service.setHabitState({ habitId: weeklyId, date: DATE, state: 'done' })
-    expect(data.habits.find((habit) => habit.id === weeklyId)?.state).toBe('done')
+    expect(() =>
+      service.setHabitState({ habitId: weeklyId, date: DATE, state: 'done' })
+    ).toThrow('该习惯不在日计划范围内')
 
     data = service.setHabitState({ habitId: first.id, date: DATE, state: 'todo' })
     expect(data.habits.find((habit) => habit.id === first.id)?.state).toBe('todo')
-    expect(data.habits.some((habit) => habit.id === monthlyId)).toBe(true)
+    expect(data.habits.some((habit) => habit.id === monthlyId)).toBe(false)
 
     expect(() =>
       service.setHabitState({ habitId: invalidId, date: DATE, state: 'done' })
@@ -212,7 +209,7 @@ describe('M2 daily plan and habit check-ins', () => {
     reopen()
     data = service.getDay(DATE)
     expect(data.habits.find((habit) => habit.id === first.id)?.state).toBe('todo')
-    expect(data.habits.find((habit) => habit.id === weeklyId)?.state).toBe('done')
+    expect(data.habits.some((habit) => habit.id === weeklyId)).toBe(false)
   })
 
   it('IT-HABIT-02 keeps done and rest mutually exclusive and computes the D16 daily flower', () => {

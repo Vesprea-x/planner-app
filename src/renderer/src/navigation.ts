@@ -7,6 +7,7 @@ export type CustomModuleKey = `custom-${string}`
 
 export type NavKey =
   | 'home'
+  | 'habits'
   | 'day'
   | 'week'
   | 'month'
@@ -16,7 +17,8 @@ export type NavKey =
   | 'finance'
   | 'wishes'
   | 'matrix'
-  | 'settings'
+  | 'diary'
+  | 'preferences'
 
 export interface NavItem {
   key: NavKey
@@ -35,11 +37,14 @@ const MODULE_GLYPHS: Readonly<Record<PlannerModuleKey, string>> = {
 
 const PLANNER_ITEMS: readonly NavItem[] = [
   { key: 'home', label: '首页日历', glyph: '历' },
+  { key: 'habits', label: '习惯管理', glyph: '习' },
   { key: 'day', label: '日计划', glyph: '日' },
   { key: 'week', label: '周计划', glyph: '周' },
   { key: 'month', label: '月计划', glyph: '月' },
   { key: 'year', label: '年计划', glyph: '年' }
 ]
+
+const MATRIX_ITEM: NavItem = { key: 'matrix', label: '月度打卡表', glyph: '表' }
 
 const MODULE_ITEMS: readonly NavItem[] = PRESET_MODULES.map((module) => ({
   key: module.key,
@@ -50,11 +55,15 @@ const MODULE_ITEMS: readonly NavItem[] = PRESET_MODULES.map((module) => ({
 const OTHER_ITEMS: readonly NavItem[] = [
   { key: 'finance', label: '财务记录', glyph: '财' },
   { key: 'wishes', label: '心愿', glyph: '愿' },
-  { key: 'matrix', label: '月度打卡表', glyph: '表' },
-  { key: 'settings', label: '设置', glyph: '设' }
+  { key: 'diary', label: '日记', glyph: '记' }
 ]
 
-export const NAV_ITEMS: readonly NavItem[] = [...PLANNER_ITEMS, ...MODULE_ITEMS, ...OTHER_ITEMS]
+export const NAV_ITEMS: readonly NavItem[] = [
+  ...PLANNER_ITEMS,
+  MATRIX_ITEM,
+  ...MODULE_ITEMS,
+  ...OTHER_ITEMS
+]
 
 export const MODULES_CHANGED_EVENT = 'planner:modules-changed'
 
@@ -66,7 +75,7 @@ export function buildNavItems(customModules: readonly ModuleDefinition[]): NavIt
       label: `${module.name}记录`,
       glyph: Array.from(module.name.trim())[0] ?? '记'
     }))
-  return [...PLANNER_ITEMS, ...MODULE_ITEMS, ...customItems, ...OTHER_ITEMS]
+  return [...PLANNER_ITEMS, MATRIX_ITEM, ...MODULE_ITEMS, ...customItems, ...OTHER_ITEMS]
 }
 
 export function notifyModulesChanged(): void {
@@ -83,6 +92,12 @@ export function getNavPath(key: NavKey, now: Date = new Date()): string {
   switch (key) {
     case 'home':
       return '/'
+    case 'habits':
+      return '/habits'
+    case 'diary':
+      return '/diary'
+    case 'preferences':
+      return '/preferences'
     case 'day':
       return `/day/${todayKey(now)}`
     case 'week':
@@ -97,8 +112,6 @@ export function getNavPath(key: NavKey, now: Date = new Date()): string {
       return '/wishes'
     case 'matrix':
       return '/matrix'
-    case 'settings':
-      return '/settings'
     default:
       return isPlannerModuleKey(key) || isCustomModuleKey(key) ? `/modules/${key}` : '/'
   }
@@ -129,8 +142,13 @@ export function getActiveNavKey(pathname: string): NavKey | null {
       return 'wishes'
     case 'matrix':
       return 'matrix'
+    case 'habits':
+      return 'habits'
+    case 'diary':
+      return 'diary'
+    case 'preferences':
     case 'settings':
-      return 'settings'
+      return 'preferences'
     default:
       return null
   }

@@ -9,19 +9,19 @@ import {
   parseMonthKey,
   parseYearKey
 } from '../../shared/date'
-import { isDailyFlowerComplete } from '../../shared/daily'
+import { isDailyPlanComplete } from '../../shared/daily'
 import {
   habitIncludesScope,
   isPlannerScope,
   parseStoredScopes,
+  targetCountFor,
   type RewardRecord
 } from '../../shared/habits'
 import {
   evaluateRewardDisplays,
   getPeriodBounds,
-  isFullAttendance,
-  isYearMonthFlower,
-  type HabitAggregate,
+  isPeriodFlowerComplete,
+  type HabitPeriodProgress,
   type MonthPageData,
   type PeriodViewScope,
   type RewardDisplay,
@@ -36,6 +36,8 @@ import {
   type YearPageData,
   type YearlyGoal
 } from '../../shared/period'
+import type { PeriodHabitCheckInput } from '../../shared/plans'
+import { PlanService } from './plan-service'
 import {
   isMatrixCellDone,
   type MatrixPageData,
@@ -65,20 +67,9 @@ interface LinkRow {
   habit_id: number
 }
 
-interface CountRow {
+interface PeriodCheckRow {
   habit_id: number
-  done: number
-}
-
-interface MonthCountRow {
-  habit_id: number
-  month: number
-  done: number
-}
-
-interface LogDateRow {
-  habit_id: number
-  date: string
+  count: number
 }
 
 interface MatrixLogRow {
@@ -187,7 +178,8 @@ export class AggregationService {
     }
 
     const bounds = getPeriodBounds('weekly', rawDate)
-    const habits = this.loadAggregates('weekly', bounds.startDate, bounds.endDate, bounds.totalDays)
+    const habits = this.loadPeriodHabits('weekly', bounds.key)
+    const tasks = new PlanService(this.db).list('weekly', bounds.key)
     const rewards = evaluateRewardDisplays(this.loadRewardRecords(), habits, 'weekly')
 
     return {
@@ -198,6 +190,8 @@ export class AggregationService {
       totalDays: bounds.totalDays,
       days: this.loadWeekDays(bounds.key),
       habits,
+      tasks,
+      periodFlower: isPeriodFlowerComplete(habits, tasks),
       rewards,
       note: this.readPeriodNote('week', bounds.key)
     }
@@ -244,7 +238,8 @@ export class AggregationService {
       throw new Error('月份参数无效')
     }
 
-    const habits = this.loadAggregates('monthly', bounds.startDate, bounds.endDate, bounds.totalDays)
+    const habits = this.loadPeriodHabits('monthly', bounds.key)
+    const tasks = new PlanService(this.db).list('monthly', bounds.key)
     const rewards = evaluateRewardDisplays(this.loadRewardRecords(), habits, 'monthly')
 
     return {
@@ -256,6 +251,8 @@ export class AggregationService {
       totalDays: bounds.totalDays,
       flowers: this.loadMonthFlowers(bounds.startDate, bounds.endDate),
       habits,
+      tasks,
+      periodFlower: isPeriodFlowerComplete(habits, tasks),
       rewards,
       note: this.readPeriodNote('month', bounds.key)
     }
@@ -267,6 +264,78 @@ export class AggregationService {
     const text = requireString(source.text, '月备注参数无效')
     this.savePeriodNote('month', monthKey, text)
     return this.getMonth(monthKey)
+  }
+
+  setHabitPeriodCount(input: PeriodHabitCheckInput): HabitPeriodProgress {
+    const source = requireObject(input, '周期打卡参数无效')
+    const rawPeriod = source.period
+    if (rawPeriod !== 'weekly' && rawPeriod !== 'monthly' && rawPeriod !== 'yearly') {
+      throw new Error('周期打卡仅支持周/月/年')
+    }
+    if (typeof source.habitId !== 'number' || !Number.isInteger(source.habitId) || source.habitId <= 0) {
+      throw new Error('习惯参数无效')
+    }
+    if (typeof source.periodKey !== 'string') {
+      throw new Error('周期参数无效')
+    }
+    if (typeof source.count !== 'number' || !Number.isInteger(source.count) || source.count < 0) {
+      throw new Error('打卡次数无效')
+    }
+
+    let periodKey: string
+    if (rawPeriod === 'weekly') {
+      if (!isValidDateKey(source.periodKey)) {
+        throw new Error('日期参数无效')
+      }
+      periodKey = getPeriodBounds('weekly', source.periodKey).key
+    } else if (rawPeriod === 'monthly') {
+      if (!isValidMonthKey(source.periodKey)) {
+        throw new Error('月份参数无效')
+      }
+      periodKey = source.periodKey
+    } else {
+      if (!isValidYearKey(source.periodKey)) {
+        throw new Error('年份参数无效')
+      }
+      periodKey = source.periodKey
+    }
+
+    const habit = this.db
+      .prepare(HABIT_SELECT)
+      .all()
+      .find((row) => (row as HabitRow).id === source.habitId) as HabitRow | undefined
+    if (!habit) {
+      throw new Error('习惯不存在')
+    }
+    const scope = parseStoredScopes(habit.scope)
+    if (!habitIncludesScope(scope, rawPeriod)) {
+      throw new Error('该习惯不在当前周期范围内')
+    }
+
+    const target = targetCountFor(allowanceForPeriod(habit, rawPeriod))
+    if (source.count > target) {
+      throw new Error('打卡次数不能超过目标次数')
+    }
+
+    this.db
+      .prepare(
+        `INSERT INTO habit_period_checks (habit_id, period, period_key, count, updated_at)
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(habit_id, period, period_key) DO UPDATE SET
+           count = excluded.count,
+           updated_at = excluded.updated_at`
+      )
+      .run(source.habitId, rawPeriod, periodKey, source.count, new Date().toISOString())
+
+    return {
+      habitId: habit.id,
+      name: habit.name,
+      scope,
+      period: rawPeriod,
+      count: source.count,
+      target,
+      isFull: source.count >= target
+    }
   }
 
   getMatrix(rawMonth: string): MatrixPageData {
@@ -329,7 +398,8 @@ export class AggregationService {
       throw new Error('年份参数无效')
     }
 
-    const habits = this.loadAggregates('yearly', bounds.startDate, bounds.endDate, bounds.totalDays)
+    const habits = this.loadPeriodHabits('yearly', bounds.key)
+    const tasks = new PlanService(this.db).list('yearly', bounds.key)
     const rewards = evaluateRewardDisplays(this.loadRewardRecords(), habits, 'yearly')
     const yearlyRow = this.readYearlyRow(rawYear)
 
@@ -340,6 +410,8 @@ export class AggregationService {
       totalDays: bounds.totalDays,
       months: this.loadYearMonthFlowers(year),
       habits,
+      tasks,
+      periodFlower: isPeriodFlowerComplete(habits, tasks),
       rewards,
       goals: parseGoals(yearlyRow?.goals_json ?? '[]'),
       summary: yearlyRow?.summary ?? ''
@@ -396,43 +468,39 @@ export class AggregationService {
     return this.getYear(year)
   }
 
-  private loadAggregates(
+  private loadPeriodHabits(
     period: PeriodViewScope,
-    startDate: string,
-    endDate: string,
-    totalDays: number
-  ): HabitAggregate[] {
+    periodKey: string
+  ): HabitPeriodProgress[] {
     const habitRows = this.db.prepare(HABIT_SELECT).all() as HabitRow[]
     const countRows = this.db
       .prepare(
-        `SELECT habit_id, COUNT(*) AS done
-         FROM habit_logs
-         WHERE date >= ? AND date <= ? AND (completed = 1 OR is_rest_day = 1)
-         GROUP BY habit_id`
+        `SELECT habit_id, count
+         FROM habit_period_checks
+         WHERE period = ? AND period_key = ?`
       )
-      .all(startDate, endDate) as CountRow[]
-    const doneByHabit = new Map(countRows.map((row) => [row.habit_id, row.done]))
+      .all(period, periodKey) as PeriodCheckRow[]
+    const countByHabit = new Map(countRows.map((row) => [row.habit_id, row.count]))
 
-    const aggregates: HabitAggregate[] = []
+    const progress: HabitPeriodProgress[] = []
     for (const row of habitRows) {
       const scope = parseStoredScopes(row.scope)
       if (!habitIncludesScope(scope, period)) {
         continue
       }
-      const doneDays = doneByHabit.get(row.id) ?? 0
-      const allowance = allowanceForPeriod(row, period)
-      aggregates.push({
+      const target = targetCountFor(allowanceForPeriod(row, period))
+      const count = countByHabit.get(row.id) ?? 0
+      progress.push({
         habitId: row.id,
         name: row.name,
         scope,
-        doneDays,
-        totalDays,
-        allowance,
-        fullAttendance: isFullAttendance(doneDays, totalDays, allowance)
+        period,
+        count,
+        target,
+        isFull: count >= target
       })
     }
-
-    return aggregates
+    return progress
   }
 
   private loadWeekDays(weekStart: string): WeekPlanDay[] {
@@ -464,7 +532,7 @@ export class AggregationService {
          FROM habit_logs
          WHERE date >= ? AND date <= ? AND (completed = 1 OR is_rest_day = 1)`
       )
-      .all(startDate, endDate) as LogDateRow[]
+      .all(startDate, endDate) as { habit_id: number; date: string }[]
 
     const doneByDate = new Map<string, Set<number>>()
     for (const row of logRows) {
@@ -473,14 +541,29 @@ export class AggregationService {
       doneByDate.set(row.date, doneSet)
     }
 
+    const taskRows = this.db
+      .prepare(
+        `SELECT period_key, completed
+         FROM plan_items
+         WHERE period = 'daily' AND period_key >= ? AND period_key <= ?`
+      )
+      .all(startDate, endDate) as { period_key: string; completed: number }[]
+    const tasksByDate = new Map<string, { completed: boolean }[]>()
+    for (const task of taskRows) {
+      const list = tasksByDate.get(task.period_key) ?? []
+      list.push({ completed: task.completed === 1 })
+      tasksByDate.set(task.period_key, list)
+    }
+
     const flowers: Record<string, boolean> = {}
     let current = startDate
     while (current <= endDate) {
       const doneSet = doneByDate.get(current) ?? new Set<number>()
-      flowers[current] = isDailyFlowerComplete(
+      flowers[current] = isDailyPlanComplete(
         dailyHabitIds.map((habitId) => ({
           state: doneSet.has(habitId) ? 'done' : 'todo'
-        }))
+        })),
+        tasksByDate.get(current) ?? []
       )
       current = addDays(current, 1)
     }
@@ -488,38 +571,18 @@ export class AggregationService {
   }
 
   private loadYearMonthFlowers(year: number): YearMonthSummary[] {
-    const startDate = `${String(year).padStart(4, '0')}-01-01`
-    const endDate = `${String(year).padStart(4, '0')}-12-31`
-    const habitRows = this.db.prepare(HABIT_SELECT).all() as HabitRow[]
-    const monthlyHabits = habitRows.filter((row) =>
-      habitIncludesScope(parseStoredScopes(row.scope), 'monthly')
-    )
-
-    const countRows = this.db
-      .prepare(
-        `SELECT habit_id, CAST(strftime('%m', date) AS INTEGER) AS month, COUNT(*) AS done
-         FROM habit_logs
-         WHERE date >= ? AND date <= ? AND (completed = 1 OR is_rest_day = 1)
-         GROUP BY habit_id, strftime('%m', date)`
-      )
-      .all(startDate, endDate) as MonthCountRow[]
-    const doneByHabitMonth = new Map(
-      countRows.map((row) => [`${row.habit_id}:${row.month}`, row.done])
-    )
-
-    return Array.from({ length: 12 }, (_, monthIndex) => {
-      const month = monthIndex + 1
-      const monthDays = daysInMonth(year, month)
-      const monthlyResults = monthlyHabits.map((habit) =>
-        isFullAttendance(
-          doneByHabitMonth.get(`${habit.id}:${month}`) ?? 0,
-          monthDays,
-          habit.rest_allowance_monthly
-        )
-      )
-
-      return { month, flower: isYearMonthFlower(monthlyResults) }
+    const monthRows = Array.from({ length: 12 }, (_, index) => {
+      const month = index + 1
+      const monthKey = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`
+      const bounds = getPeriodBounds('monthly', monthKey)
+      const habits = this.loadPeriodHabits('monthly', bounds.key)
+      const tasks = new PlanService(this.db).list('monthly', bounds.key)
+      return {
+        month,
+        flower: isPeriodFlowerComplete(habits, tasks) && daysInMonth(year, month) > 0
+      }
     })
+    return monthRows
   }
 
   private loadRewardRecords(): RewardRecord[] {

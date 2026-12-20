@@ -1,5 +1,10 @@
 import { formatYuan } from './finance'
-import { effectivePlannerScopes, habitIncludesScope, type HabitRestAllowance } from './habits'
+import {
+  effectivePlannerScopes,
+  habitIncludesScope,
+  targetCountFor,
+  type HabitRestAllowance
+} from './habits'
 import { parseYearKey } from './date'
 import { getPeriodBounds, isFullAttendance } from './period'
 import { PLANNER_SCOPES, type PlannerScope } from './presets'
@@ -106,6 +111,8 @@ export interface WishHabitSnapshot {
   scope: PlannerScope[]
   restAllowance: HabitRestAllowance
   doneDates: readonly string[]
+  /** Current-period direct check-in counts supplied by WishService. */
+  periodCounts?: Partial<Record<'weekly' | 'monthly' | 'yearly', number>>
 }
 
 export interface WishModuleSnapshot {
@@ -436,24 +443,32 @@ function isHabitConditionSatisfied(
     return isDailyFlowerSatisfied(context.habits, context.today)
   }
 
+  const period = condition.period as 'weekly' | 'monthly' | 'yearly'
   const periodValue =
-    condition.period === 'weekly'
+    period === 'weekly'
       ? context.today
-      : condition.period === 'monthly'
+      : period === 'monthly'
         ? context.today.slice(0, 7)
         : context.today.slice(0, 4)
-  const bounds = getPeriodBounds(condition.period, periodValue)
+  const bounds = getPeriodBounds(period, periodValue)
   const results = condition.habitIds.map((habitId) => {
     const habit = context.habits.find((candidate) => candidate.id === habitId)
-    if (!habit || !habitIncludesScope(habit.scope, condition.period)) {
+    if (!habit || !habitIncludesScope(habit.scope, period)) {
       return false
+    }
+
+    if (habit.periodCounts) {
+      return (
+        (habit.periodCounts[period] ?? 0) >=
+        targetCountFor(habit.restAllowance[period])
+      )
     }
 
     const doneDays = habit.doneDates.filter(
       (date) => date >= bounds.startDate && date <= bounds.endDate
     ).length
 
-    return isFullAttendance(doneDays, bounds.totalDays, habit.restAllowance[condition.period])
+    return isFullAttendance(doneDays, bounds.totalDays, habit.restAllowance[period])
   })
 
   return condition.requireAll ? results.every(Boolean) : results.some(Boolean)

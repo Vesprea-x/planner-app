@@ -51,6 +51,7 @@ describe('M0 bridge and window policy', () => {
       'attachments',
       'daily',
       'database',
+      'diary',
       'finance',
       'habits',
       'matrix',
@@ -58,6 +59,7 @@ describe('M0 bridge and window policy', () => {
       'month',
       'rewards',
       'settings',
+      'tasks',
       'week',
       'wishes',
       'year'
@@ -72,7 +74,15 @@ describe('M0 bridge and window policy', () => {
       'setHabitState',
       'setHabitFocus'
     ])
-    expect(Object.keys(api.habits)).toEqual(['getOverview', 'create', 'update', 'delete'])
+    expect(Object.keys(api.habits)).toEqual([
+      'getOverview',
+      'create',
+      'update',
+      'delete',
+      'setPeriodCount'
+    ])
+    expect(Object.keys(api.tasks)).toEqual(['add', 'toggle', 'update', 'delete', 'recordWish'])
+    expect(Object.keys(api.diary)).toEqual(['getPage', 'create', 'update', 'delete'])
     expect(Object.keys(api.rewards)).toEqual(['create', 'update', 'delete'])
     expect(Object.keys(api.week)).toEqual(['get', 'savePlan', 'saveNote'])
     expect(Object.keys(api.month)).toEqual(['get', 'saveNote'])
@@ -261,6 +271,27 @@ describe('M0 bridge and window policy', () => {
     await api.settings.exportJson()
     await api.settings.exportCsv()
 
+    const periodCheckInput = {
+      habitId: 1,
+      period: 'weekly' as const,
+      periodKey: '2026-12-14',
+      count: 1
+    }
+    const planAddInput = { period: 'daily' as const, periodKey: date, title: '写周报' }
+    const planUpdateInput = { id: 7, title: '写周报（已归档）' }
+    const diaryCreateInput = { entryDate: date, title: '周末随想', content: '慢一点。' }
+    const diaryUpdateInput = { ...diaryCreateInput, id: 9, content: '再慢一点。' }
+    await api.habits.setPeriodCount(periodCheckInput)
+    await api.tasks.add(planAddInput)
+    await api.tasks.toggle({ id: 7 })
+    await api.tasks.update(planUpdateInput)
+    await api.tasks.recordWish({ id: 7 })
+    await api.tasks.delete({ id: 7 })
+    await api.diary.getPage()
+    await api.diary.create(diaryCreateInput)
+    await api.diary.update(diaryUpdateInput)
+    await api.diary.delete({ id: 9 })
+
     expect(calls).toEqual([
       { channel: IPC_CHANNELS.appInfo, args: [] },
       { channel: IPC_CHANNELS.databaseStatus, args: [] },
@@ -322,7 +353,17 @@ describe('M0 bridge and window policy', () => {
       { channel: IPC_CHANNELS.settingsRunBackup, args: [] },
       { channel: IPC_CHANNELS.settingsGetBackupStatus, args: [] },
       { channel: IPC_CHANNELS.settingsExportJson, args: [] },
-      { channel: IPC_CHANNELS.settingsExportCsv, args: [] }
+      { channel: IPC_CHANNELS.settingsExportCsv, args: [] },
+      { channel: IPC_CHANNELS.habitsSetPeriodCount, args: [periodCheckInput] },
+      { channel: IPC_CHANNELS.tasksAdd, args: [planAddInput] },
+      { channel: IPC_CHANNELS.tasksToggle, args: [{ id: 7 }] },
+      { channel: IPC_CHANNELS.tasksUpdate, args: [planUpdateInput] },
+      { channel: IPC_CHANNELS.tasksRecordWish, args: [{ id: 7 }] },
+      { channel: IPC_CHANNELS.tasksDelete, args: [{ id: 7 }] },
+      { channel: IPC_CHANNELS.diaryGetPage, args: [] },
+      { channel: IPC_CHANNELS.diaryCreate, args: [diaryCreateInput] },
+      { channel: IPC_CHANNELS.diaryUpdate, args: [diaryUpdateInput] },
+      { channel: IPC_CHANNELS.diaryDelete, args: [{ id: 9 }] }
     ])
     expect([...ALLOWED_IPC_CHANNELS].sort()).toEqual(Object.values(IPC_CHANNELS).sort())
 

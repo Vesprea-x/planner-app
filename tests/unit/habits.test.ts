@@ -7,16 +7,17 @@ import {
 } from '../../src/shared/habits'
 
 describe('M3 habit scope inclusion', () => {
-  it('UT-HABIT-01 includes every lower period and excludes higher periods', () => {
-    expect(effectivePlannerScopes(['yearly'])).toEqual(['daily', 'weekly', 'monthly', 'yearly'])
-    expect(effectivePlannerScopes(['monthly'])).toEqual(['daily', 'weekly', 'monthly'])
-    expect(effectivePlannerScopes(['weekly'])).toEqual(['daily', 'weekly'])
-    expect(effectivePlannerScopes(['daily'])).toEqual(['daily'])
+  it('UT-HABIT-01 includes every higher period and excludes lower periods', () => {
+    expect(effectivePlannerScopes(['yearly'])).toEqual(['yearly'])
+    expect(effectivePlannerScopes(['monthly'])).toEqual(['monthly', 'yearly'])
+    expect(effectivePlannerScopes(['weekly'])).toEqual(['weekly', 'monthly', 'yearly'])
+    expect(effectivePlannerScopes(['daily'])).toEqual(['daily', 'weekly', 'monthly', 'yearly'])
 
-    expect(habitIncludesScope(['monthly'], 'weekly')).toBe(true)
-    expect(habitIncludesScope(['monthly'], 'yearly')).toBe(false)
+    expect(habitIncludesScope(['monthly'], 'weekly')).toBe(false)
+    expect(habitIncludesScope(['monthly'], 'yearly')).toBe(true)
     expect(habitIncludesScope(['weekly', 'yearly'], 'yearly')).toBe(true)
     expect(habitIncludesScope(['weekly', 'yearly'], 'monthly')).toBe(true)
+    expect(habitIncludesScope(['daily'], 'weekly')).toBe(true)
   })
 
   it('normalizes duplicates and ignores unknown scopes from stored JSON', () => {

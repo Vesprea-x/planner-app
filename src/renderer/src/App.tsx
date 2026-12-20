@@ -4,12 +4,14 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import type { AppInfo, DatabaseStatus } from '../../shared/ipc'
 import { AppLayout } from './layout/AppLayout'
 import { DailyPage } from './pages/DailyPage'
+import { DiaryPage } from './pages/DiaryPage'
 import { FinancePage } from './pages/FinancePage'
+import { HabitsPage } from './pages/HabitsPage'
 import { HomeCalendar } from './pages/HomeCalendar'
 import { MatrixPage } from './pages/MatrixPage'
 import { MonthPage } from './pages/MonthPage'
 import { ModulePage } from './pages/ModulePage'
-import { SettingsPage } from './pages/SettingsPage'
+import { PreferencesPage } from './pages/PreferencesPage'
 import { WeekPage } from './pages/WeekPage'
 import { WishesPage } from './pages/WishesPage'
 import { YearPage } from './pages/YearPage'
@@ -119,6 +121,7 @@ export function App() {
     <AppLayout info={info} status={status}>
       <Routes>
         <Route path="/" element={<HomeCalendar />} />
+        <Route path="/habits" element={<HabitsPage />} />
         <Route path="/day" element={<DayIndexRedirect />} />
         <Route path="/day/:date" element={<DailyPage />} />
         <Route path="/week" element={<WeekIndexRedirect />} />
@@ -131,7 +134,9 @@ export function App() {
         <Route path="/finance" element={<FinancePage />} />
         <Route path="/wishes" element={<WishesPage />} />
         <Route path="/matrix" element={<MatrixPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/diary" element={<DiaryPage />} />
+        <Route path="/preferences" element={<PreferencesPage />} />
+        <Route path="/settings" element={<Navigate to="/preferences" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppLayout>

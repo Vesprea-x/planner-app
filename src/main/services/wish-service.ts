@@ -1,6 +1,7 @@
 import type Database from 'better-sqlite3'
 import { currentMonthKey, parseMonthKey, shiftMonth, toMonthKey, todayKey } from '../../shared/date'
 import { habitIncludesScope, parseStoredScopes } from '../../shared/habits'
+import { getPeriodBounds } from '../../shared/period'
 import type { PlannerScope } from '../../shared/presets'
 import {
   applyMonotonicAchievement,
@@ -49,6 +50,12 @@ interface HabitRow {
 interface HabitLogRow {
   habit_id: number
   date: string
+}
+
+interface PeriodCheckRow {
+  habit_id: number
+  period: string
+  count: number
 }
 
 interface ModuleDateRow {
@@ -293,13 +300,13 @@ export class WishService {
 
   private loadEvaluationContext(now: Date): WishEvaluationContext {
     const today = todayKey(now)
-    const habits = this.loadHabitSnapshots()
+    const habits = this.loadHabitSnapshots(now)
     const modules = this.loadModuleSnapshots()
     const finance = this.loadFinanceContext(now)
     return { today, habits, modules, finance }
   }
 
-  private loadHabitSnapshots(): WishHabitSnapshot[] {
+  private loadHabitSnapshots(now: Date): WishHabitSnapshot[] {
     const rows = this.db.prepare(HABIT_SELECT).all() as HabitRow[]
     const logRows = this.db
       .prepare(
@@ -320,6 +327,33 @@ export class WishService {
       }
     }
 
+    const today = todayKey(now)
+    const weekKey = getPeriodBounds('weekly', today).key
+    const monthKey = today.slice(0, 7)
+    const yearKey = today.slice(0, 4)
+    const periodRows = this.db
+      .prepare(
+        `SELECT habit_id, period, count
+         FROM habit_period_checks
+         WHERE (period = 'weekly' AND period_key = ?)
+            OR (period = 'monthly' AND period_key = ?)
+            OR (period = 'yearly' AND period_key = ?)`
+      )
+      .all(weekKey, monthKey, yearKey) as PeriodCheckRow[]
+
+    const countsByHabit = new Map<
+      number,
+      Partial<Record<'weekly' | 'monthly' | 'yearly', number>>
+    >()
+    for (const row of periodRows) {
+      if (row.period !== 'weekly' && row.period !== 'monthly' && row.period !== 'yearly') {
+        continue
+      }
+      const current = countsByHabit.get(row.habit_id) ?? {}
+      current[row.period] = row.count
+      countsByHabit.set(row.habit_id, current)
+    }
+
     return rows.map((row) => ({
       id: row.id,
       name: row.name,
@@ -330,7 +364,8 @@ export class WishService {
         monthly: row.rest_allowance_monthly,
         yearly: row.rest_allowance_yearly
       },
-      doneDates: datesByHabit.get(row.id) ?? []
+      doneDates: datesByHabit.get(row.id) ?? [],
+      periodCounts: countsByHabit.get(row.id) ?? {}
     }))
   }
 

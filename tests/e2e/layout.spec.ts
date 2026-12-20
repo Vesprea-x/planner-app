@@ -19,7 +19,7 @@ async function siderWidth(page: Page): Promise<number> {
 }
 
 test.describe('M1 application frame', () => {
-  test('E2E-LAYOUT-01 provides a collapsible 15-entry sidebar, fixed content frame and working navigation', async ({
+  test('E2E-LAYOUT-01 provides a collapsible 16-entry sidebar, fixed content frame and working navigation', async ({
     planner
   }) => {
     const { page } = planner
@@ -28,10 +28,12 @@ test.describe('M1 application frame', () => {
     const year = String(new Date().getFullYear())
     const navigation: NavigationCase[] = [
       { key: 'home', label: '首页日历', pageTestId: 'home-page', path: '/' },
+      { key: 'habits', label: '习惯管理', pageTestId: 'habits-page', path: '/habits' },
       { key: 'day', label: '日计划', pageTestId: 'day-page', path: `/day/${today}` },
       { key: 'week', label: '周计划', pageTestId: 'week-page', path: `/week/${today}` },
       { key: 'month', label: '月计划', pageTestId: 'month-page', path: `/month/${month}` },
       { key: 'year', label: '年计划', pageTestId: 'year-page', path: `/year/${year}` },
+      { key: 'matrix', label: '月度打卡表', pageTestId: 'monthly-matrix-page', path: '/matrix' },
       { key: 'books', label: '阅读记录', pageTestId: 'module-page', path: '/modules/books' },
       { key: 'movies', label: '观影记录', pageTestId: 'module-page', path: '/modules/movies' },
       { key: 'sports', label: '运动记录', pageTestId: 'module-page', path: '/modules/sports' },
@@ -40,12 +42,11 @@ test.describe('M1 application frame', () => {
       { key: 'travel', label: '旅行记录', pageTestId: 'module-page', path: '/modules/travel' },
       { key: 'finance', label: '财务记录', pageTestId: 'finance-page', path: '/finance' },
       { key: 'wishes', label: '心愿', pageTestId: 'wishes-page', path: '/wishes' },
-      { key: 'matrix', label: '月度打卡表', pageTestId: 'monthly-matrix-page', path: '/matrix' },
-      { key: 'settings', label: '设置', pageTestId: 'settings-page', path: '/settings' }
+      { key: 'diary', label: '日记', pageTestId: 'diary-page', path: '/diary' }
     ]
 
     await expect(page.getByTestId('app-title')).toHaveText('电子计划本')
-    await expect(page.getByTestId('schema-version')).toHaveText('1')
+    await expect(page.getByTestId('schema-version')).toHaveText('2')
     await expect(page.getByTestId('database-path')).toContainText('planner.db')
 
     const labelSizes = await page.evaluate(() => {
@@ -100,7 +101,7 @@ test.describe('M1 application frame', () => {
 
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-label', '折叠导航')
-    await expect(page.getByTestId('schema-version')).toHaveText('1')
+    await expect(page.getByTestId('schema-version')).toHaveText('2')
     await expect.poll(() => siderWidth(page)).toBe(expandedWidth)
 
     for (const item of navigation) {

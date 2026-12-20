@@ -11,10 +11,12 @@ import {
   startDailyBackupScheduler
 } from './services/backup-service'
 import { DailyService } from './services/daily-service'
+import { DiaryService } from './services/diary-service'
 import { ExportService } from './services/export-service'
 import { FinanceService } from './services/finance-service'
 import { HabitService } from './services/habit-service'
 import { ModuleService } from './services/module-service'
+import { PlanService } from './services/plan-service'
 import { SettingsService } from './services/settings-service'
 import { WishService } from './services/wish-service'
 import { getWindowOptions } from './window-options'
@@ -90,6 +92,8 @@ function startApplication(): void {
       getDatabaseStatus: () => openedDatabase.getStatus(),
       daily: new DailyService(openedDatabase.connection),
       habits: new HabitService(openedDatabase.connection),
+      plans: new PlanService(openedDatabase.connection),
+      diary: new DiaryService(openedDatabase.connection),
       aggregation: new AggregationService(openedDatabase.connection),
       attachments,
       modules: new ModuleService(openedDatabase.connection, attachments),

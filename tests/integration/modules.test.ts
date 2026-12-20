@@ -314,7 +314,7 @@ describe('M4a preset record modules and attachments', () => {
     })
 
     const tables = handle!.getStatus().tables
-    expect(tables).toHaveLength(15)
+    expect(tables).toHaveLength(18)
     expect(tables).toEqual(
       expect.arrayContaining([
         'module_defs',

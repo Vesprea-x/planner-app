@@ -88,6 +88,44 @@ describe('M3 habit and reward management', () => {
     expect(persisted.rewardIds).toEqual(updatedHabit.rewardIds)
   })
 
+  it('IT-HABIT-06 writes a new reward atomically with its habit', () => {
+    const created = habits.createHabit({
+      name: '晨跑',
+      scope: ['weekly'],
+      restAllowance: ALLOWANCE,
+      newReward: { text: '周末看场电影', period: 'weekly' }
+    })
+    const habit = created.habits.find((item) => item.name === '晨跑')!
+    const reward = created.rewards.find((item) => item.text === '周末看场电影')!
+    expect(reward.habitIds).toEqual([habit.id])
+    expect(reward.requireAll).toBe(true)
+    expect(habit.rewardIds).toContain(reward.id)
+
+    const second = habits.updateHabit({
+      id: habit.id,
+      name: '晨跑',
+      scope: ['weekly'],
+      restAllowance: ALLOWANCE,
+      newReward: { text: '买双跑鞋', period: 'weekly', requireAll: false }
+    })
+    const secondReward = second.rewards.find((item) => item.text === '买双跑鞋')!
+    expect(secondReward.habitIds).toEqual([habit.id])
+    expect(secondReward.requireAll).toBe(false)
+    expect(second.habits.find((item) => item.id === habit.id)?.rewardIds).toEqual(
+      [reward.id, secondReward.id].sort((left, right) => left - right)
+    )
+
+    expect(() =>
+      habits.createHabit({
+        name: '年度习惯',
+        scope: ['yearly'],
+        restAllowance: ALLOWANCE,
+        newReward: { text: '周奖励', period: 'weekly' }
+      })
+    ).toThrow('奖励周期不在习惯的有效周期内')
+    expect(habits.getOverview().habits.some((item) => item.name === '年度习惯')).toBe(false)
+  })
+
   it('IT-HABIT-04 validates scopes, allowances and reward period compatibility', () => {
     const habit = habits
       .createHabit({ name: '早起喝水', scope: ['daily', 'weekly'], restAllowance: ALLOWANCE })
@@ -136,29 +174,31 @@ describe('M3 habit and reward management', () => {
         rewardIds: [9999]
       })
     ).toThrow('奖励不存在')
+    const yearlyOnly = habits
+      .createHabit({ name: '年度习惯', scope: ['yearly'], restAllowance: ALLOWANCE })
+      .habits.find((item) => item.name === '年度习惯')!
     expect(() =>
       habits.createHabit({
         name: '周期不兼容',
-        scope: ['daily'],
+        scope: ['yearly'],
         restAllowance: ALLOWANCE,
         rewardIds: [reward.id]
       })
     ).toThrow('奖励周期不在习惯的有效周期内')
 
-    const seedHabit = habits.getOverview().habits.find((item) => item.name === '读书')!
     expect(() =>
       habits.createReward({
         text: '读书奖励',
         period: 'weekly',
         requireAll: true,
-        habitIds: [seedHabit.id]
+        habitIds: [yearlyOnly.id]
       })
     ).toThrow('习惯的有效周期不包含奖励周期')
 
     const shrunk = habits.updateHabit({
       id: habit.id,
       name: habit.name,
-      scope: ['daily'],
+      scope: ['yearly'],
       restAllowance: ALLOWANCE
     })
     expect(shrunk.habits.find((item) => item.id === habit.id)?.rewardIds).toEqual([])
