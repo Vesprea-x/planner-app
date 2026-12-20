@@ -32,17 +32,26 @@ export function SaveIndicator({
 export function PeriodPanelHeading({
   kicker,
   title,
-  aside
+  aside,
+  titleAction
 }: {
   kicker?: string
   title: string
   aside?: ReactNode
+  titleAction?: ReactNode
 }) {
   return (
     <header className="period-panel-heading">
       <div>
         {kicker && <p className="period-panel-kicker">{kicker}</p>}
-        <h3>{title}</h3>
+        {titleAction ? (
+          <div className="period-panel-title-row">
+            <h3>{title}</h3>
+            {titleAction}
+          </div>
+        ) : (
+          <h3>{title}</h3>
+        )}
       </div>
       {aside && <div className="period-panel-aside">{aside}</div>}
     </header>

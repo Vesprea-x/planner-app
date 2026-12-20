@@ -139,7 +139,6 @@ export function HabitsPage() {
     <section className="page-surface period-page habits-page" data-testid="habits-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">每天的小坚持</p>
           <h2 className="page-title" data-testid="page-title">
             习惯管理
           </h2>

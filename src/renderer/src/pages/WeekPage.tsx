@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Alert, Spin } from 'antd'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { getWeekStart, resolveWeekParam } from '../../../shared/date'
 import type { WeekPageData } from '../../../shared/period'
 import { useDebouncedSave } from '../hooks/useDebouncedSave'
@@ -10,6 +10,7 @@ import {
   PeriodRewardList,
   SaveIndicator
 } from '../components/PeriodPanels'
+import { WeekPicker } from '../components/PeriodPickers'
 import { PlanTaskList } from '../components/PlanTaskList'
 
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const
@@ -30,6 +31,7 @@ function WeekBoard({ date }: { date: string }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
+  const navigate = useNavigate()
   const weekStart = getWeekStart(date)
 
   useEffect(() => {
@@ -70,21 +72,26 @@ function WeekBoard({ date }: { date: string }) {
     <section className="page-surface period-page week-page" data-testid="week-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">计划 · 周视图</p>
           <h2 className="page-title" data-testid="page-title">
             周计划
           </h2>
           <p className="page-lead">从周一到周日，把这一周慢慢排开。</p>
-          <dl className="period-facts">
-            <div>
-              <dt>周一</dt>
-              <dd data-testid="week-start">{weekStart}</dd>
-            </div>
-            <div>
-              <dt>周日</dt>
-              <dd data-testid="week-end">{data?.weekEnd ?? weekStart}</dd>
-            </div>
-          </dl>
+          <div className="period-facts-row">
+            <dl className="period-facts">
+              <div>
+                <dt>周一</dt>
+                <dd data-testid="week-start">{weekStart}</dd>
+              </div>
+              <div>
+                <dt>周日</dt>
+                <dd data-testid="week-end">{data?.weekEnd ?? weekStart}</dd>
+              </div>
+            </dl>
+            <WeekPicker
+              value={weekStart}
+              onChange={(nextDate) => navigate(`/week/${getWeekStart(nextDate)}`)}
+            />
+          </div>
         </div>
         <div className="page-heading-side">
           {data?.periodFlower && (

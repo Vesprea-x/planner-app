@@ -41,7 +41,6 @@ function PlaceholderPage({
     <section className="page-surface placeholder-page" data-testid={pageTestId}>
       <header className="page-heading">
         <div>
-          <p className="page-kicker">{kicker}</p>
           <h2 className="page-title" data-testid="page-title">
             {title}
           </h2>

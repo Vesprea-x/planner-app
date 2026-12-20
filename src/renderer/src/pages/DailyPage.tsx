@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Alert, Spin } from 'antd'
-import { Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import {
   DAILY_STATUS_GROUPS,
   DAILY_TIMELINE_HOURS,
@@ -14,6 +14,7 @@ import { getMonthGrid, getWeekdayIndex, parseDateKey, resolveDayParam } from '..
 import type { IpcResult } from '../../../shared/ipc'
 import { useDebouncedSave } from '../hooks/useDebouncedSave'
 import { NotebookQuickInput } from '../components/NotebookQuickInput'
+import { MonthYearPicker } from '../components/PeriodPickers'
 import { PlanTaskList } from '../components/PlanTaskList'
 
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const
@@ -61,25 +62,50 @@ function SaveStatus({
 
 function DailyMiniCalendar({ date }: { date: string }) {
   const parts = parseDateKey(date)
+  const [view, setView] = useState(() => {
+    const initial = parseDateKey(date)
+    if (initial) {
+      return { year: initial.year, month: initial.month }
+    }
+    const now = new Date()
+    return { year: now.getFullYear(), month: now.getMonth() + 1 }
+  })
+
+  useEffect(() => {
+    const current = parseDateKey(date)
+    if (current) {
+      setView({ year: current.year, month: current.month })
+    }
+  }, [date])
 
   if (!parts) {
     return null
   }
 
-  const weeks = getMonthGrid(parts.year, parts.month)
+  const weeks = getMonthGrid(view.year, view.month)
 
   return (
     <section className="daily-panel daily-mini-calendar" data-testid="daily-mini-calendar">
       <header className="mini-calendar-head">
-        <div>
-          <p className="panel-kicker">今日坐标</p>
-          <h3 className="mini-calendar-month" data-testid="mini-calendar-month">
-            {parts.year} 年 {parts.month} 月
-          </h3>
+        <div className="mini-calendar-head-main">
+          <div className="mini-calendar-head-topline">
+            <p className="panel-kicker">今日坐标</p>
+            <span className="mini-calendar-selected" data-testid="mini-calendar-selected">
+              {date}
+            </span>
+          </div>
+          <div className="mini-calendar-heading">
+            <h3 className="mini-calendar-month" data-testid="mini-calendar-month">
+              {view.year} 年 {view.month} 月
+            </h3>
+            <MonthYearPicker
+              year={view.year}
+              month={view.month}
+              testIdPrefix="day-calendar"
+              onChange={(year, month) => setView({ year, month })}
+            />
+          </div>
         </div>
-        <span className="mini-calendar-selected" data-testid="mini-calendar-selected">
-          {date}
-        </span>
       </header>
 
       <div className="mini-calendar-weekdays" aria-hidden="true">
@@ -88,10 +114,11 @@ function DailyMiniCalendar({ date }: { date: string }) {
         ))}
       </div>
 
-      <div className="mini-calendar-grid" role="grid" aria-label={`${parts.year} 年 ${parts.month} 月`}>
+      <div className="mini-calendar-grid" role="grid" aria-label={`${view.year} 年 ${view.month} 月`}>
         {weeks.flat().map((day) => (
-          <span
+          <Link
             key={day.dateKey}
+            to={`/day/${day.dateKey}`}
             role="gridcell"
             className={`mini-calendar-day${day.inCurrentMonth ? '' : ' is-outside'}${
               day.dateKey === date ? ' is-selected' : ''
@@ -101,7 +128,7 @@ function DailyMiniCalendar({ date }: { date: string }) {
             aria-label={day.dateKey}
           >
             {day.day}
-          </span>
+          </Link>
         ))}
       </div>
     </section>
@@ -348,7 +375,6 @@ function DailyBoard({ date }: { date: string }) {
     <section className="page-surface daily-page" data-testid="day-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">计划 · 日视图</p>
           <h2 className="page-title" data-testid="page-title">
             日计划
           </h2>

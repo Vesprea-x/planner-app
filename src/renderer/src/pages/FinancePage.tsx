@@ -129,7 +129,6 @@ export function FinancePage() {
     <section className="page-surface period-page finance-page" data-testid="finance-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">生活账本</p>
           <h2 className="page-title" data-testid="page-title">
             财务记录
           </h2>

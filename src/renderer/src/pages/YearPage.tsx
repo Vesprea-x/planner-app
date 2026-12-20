@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Alert, Spin } from 'antd'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { resolveYearParam } from '../../../shared/date'
 import type { YearPageData, YearlyGoal } from '../../../shared/period'
 import { useDebouncedSave } from '../hooks/useDebouncedSave'
@@ -11,6 +11,7 @@ import {
   SaveIndicator
 } from '../components/PeriodPanels'
 import { NotebookQuickInput } from '../components/NotebookQuickInput'
+import { YearPicker } from '../components/PeriodPickers'
 import { PlanTaskList } from '../components/PlanTaskList'
 
 function createGoalId(): string {
@@ -33,6 +34,7 @@ function YearBoard({ yearKey }: { yearKey: string }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
+  const navigate = useNavigate()
 
   useEffect(() => {
     let active = true
@@ -72,17 +74,22 @@ function YearBoard({ yearKey }: { yearKey: string }) {
     <section className="page-surface period-page year-page" data-testid="year-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">计划 · 年视图</p>
           <h2 className="page-title" data-testid="page-title">
             年计划
           </h2>
           <p className="page-lead">把一整年的期待，放在可以看见的地方。</p>
-          <dl className="period-facts">
-            <div>
-              <dt>年份</dt>
-              <dd data-testid="year-key">{String(Number(yearKey))}</dd>
-            </div>
-          </dl>
+          <div className="period-facts-row">
+            <dl className="period-facts">
+              <div>
+                <dt>年份</dt>
+                <dd data-testid="year-key">{String(Number(yearKey))}</dd>
+              </div>
+            </dl>
+            <YearPicker
+              value={Number(yearKey)}
+              onChange={(year) => navigate(`/year/${String(year).padStart(4, '0')}`)}
+            />
+          </div>
         </div>
         <div className="page-heading-side">
           {data?.periodFlower && (

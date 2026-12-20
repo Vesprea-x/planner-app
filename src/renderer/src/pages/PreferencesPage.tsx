@@ -111,7 +111,6 @@ export function PreferencesPage() {
     <section className="page-surface period-page settings-page preferences-page" data-testid="preferences-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">计划本设置</p>
           <h2 className="page-title" data-testid="page-title">
             偏好设置
           </h2>

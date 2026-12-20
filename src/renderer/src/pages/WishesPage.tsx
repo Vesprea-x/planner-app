@@ -380,7 +380,6 @@ export function WishesPage() {
     <section className="page-surface period-page wish-page" data-testid="wishes-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">心愿</p>
           <h2 className="page-title" data-testid="page-title">
             心愿
           </h2>

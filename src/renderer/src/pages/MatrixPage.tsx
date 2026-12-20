@@ -87,7 +87,6 @@ export function MatrixPage() {
     >
       <header className="page-heading">
         <div>
-          <p className="page-kicker">月度打卡表</p>
           <h2 className="page-title" data-testid="page-title">
             月度打卡表
           </h2>
@@ -110,9 +109,10 @@ export function MatrixPage() {
             className="period-action-button"
             data-testid="matrix-prev-month"
             aria-label="上个月"
+            title="上个月"
             onClick={() => moveMonth(-1)}
           >
-            上个月
+            <span aria-hidden="true">▲</span>
           </button>
           <label className="matrix-month-field">
             <span>月份</span>
@@ -133,9 +133,10 @@ export function MatrixPage() {
             className="period-action-button"
             data-testid="matrix-next-month"
             aria-label="下个月"
+            title="下个月"
             onClick={() => moveMonth(1)}
           >
-            下个月
+            <span aria-hidden="true">▼</span>
           </button>
         </div>
       </div>

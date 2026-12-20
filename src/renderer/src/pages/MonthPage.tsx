@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Alert, Spin } from 'antd'
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { getMonthGrid, resolveMonthParam } from '../../../shared/date'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { getMonthGrid, resolveMonthParam, toMonthKey } from '../../../shared/date'
 import type { MonthPageData } from '../../../shared/period'
 import { useDebouncedSave } from '../hooks/useDebouncedSave'
 import {
@@ -10,6 +10,7 @@ import {
   PeriodRewardList,
   SaveIndicator
 } from '../components/PeriodPanels'
+import { MonthYearPicker } from '../components/PeriodPickers'
 import { PlanTaskList } from '../components/PlanTaskList'
 
 const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'] as const
@@ -69,7 +70,6 @@ function MonthBoard({ monthKey }: { monthKey: string }) {
     <section className="page-surface period-page month-page" data-testid="month-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">计划 · 月视图</p>
           <h2 className="page-title" data-testid="page-title">
             月计划
           </h2>
@@ -131,6 +131,7 @@ function MonthEditor({
   data: MonthPageData
   onChanged: () => void
 }) {
+  const navigate = useNavigate()
   const [note, setNote] = useState(data.note)
   const noteSaver = useDebouncedSave<string>(async (value) => {
     const result = await window.planner.month.saveNote({
@@ -146,7 +147,17 @@ function MonthEditor({
   return (
     <div className="period-grid month-layout">
       <section className="period-panel month-calendar-panel">
-        <PeriodPanelHeading title={`${data.year} 年 ${data.month} 月`} />
+        <PeriodPanelHeading
+          title={`${data.year} 年 ${data.month} 月`}
+          titleAction={
+            <MonthYearPicker
+              year={data.year}
+              month={data.month}
+              testIdPrefix="month-calendar"
+              onChange={(year, month) => navigate(`/month/${toMonthKey(year, month)}`)}
+            />
+          }
+        />
         <div className="month-weekdays" aria-hidden="true">
           {WEEKDAY_LABELS.map((label) => (
             <span key={label}>{label}</span>

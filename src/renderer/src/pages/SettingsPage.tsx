@@ -230,7 +230,6 @@ export function SettingsPage() {
     <section className="page-surface period-page settings-page" data-testid="settings-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">计划本设置</p>
           <h2 className="page-title" data-testid="page-title">
             设置
           </h2>

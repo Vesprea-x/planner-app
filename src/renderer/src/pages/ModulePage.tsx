@@ -1156,7 +1156,6 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
     <section className="page-surface period-page module-page" data-testid="module-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">记录模块</p>
           <h2 className="page-title" data-testid="page-title">
             {title}
           </h2>

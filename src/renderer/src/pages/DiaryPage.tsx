@@ -88,7 +88,6 @@ export function DiaryPage() {
     <section className="page-surface period-page diary-page" data-testid="diary-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">写给自己</p>
           <h2 className="page-title" data-testid="page-title">
             日记
           </h2>

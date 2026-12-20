@@ -10,6 +10,7 @@ import {
   todayKey,
   toMonthKey
 } from '../../../shared/date'
+import { buildYearOptions } from '../components/PeriodPickers'
 
 interface CalendarView {
   year: number
@@ -17,12 +18,6 @@ interface CalendarView {
 }
 
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
-
-function buildYearOptions(viewYear: number, currentYear: number): number[] {
-  const start = Math.max(1, Math.min(currentYear - 10, viewYear))
-  const end = Math.min(9999, Math.max(currentYear + 10, viewYear))
-  return Array.from({ length: end - start + 1 }, (_, index) => start + index)
-}
 
 export function HomeCalendar() {
   const [today] = useState(() => todayKey())
@@ -91,7 +86,6 @@ export function HomeCalendar() {
     <section className="page-surface" data-testid="home-page">
       <header className="page-heading">
         <div>
-          <p className="page-kicker">首页 · 月历</p>
           <h2 className="page-title" data-testid="page-title">
             首页日历
           </h2>
@@ -109,11 +103,11 @@ export function HomeCalendar() {
             className="calendar-nav-button"
             data-testid="calendar-prev"
             aria-label="上一月"
+            title="上一月"
             disabled={atFirstMonth}
             onClick={() => changeMonth(-1)}
           >
-            <span aria-hidden="true">‹</span>
-            <span>上一月</span>
+            <span aria-hidden="true">▲</span>
           </button>
 
           <div className="calendar-title-group">
@@ -164,11 +158,11 @@ export function HomeCalendar() {
             className="calendar-nav-button calendar-nav-next"
             data-testid="calendar-next"
             aria-label="下一月"
+            title="下一月"
             disabled={atLastMonth}
             onClick={() => changeMonth(1)}
           >
-            <span>下一月</span>
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true">▼</span>
           </button>
         </div>
 
