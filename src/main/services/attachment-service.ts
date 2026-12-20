@@ -234,6 +234,15 @@ export class AttachmentService {
       }
     }
 
+    const coverRows = this.db
+      .prepare('SELECT cover_path FROM module_items WHERE cover_path IS NOT NULL')
+      .all() as { cover_path: string }[]
+    for (const row of coverRows) {
+      if (isValidAttachmentRelativePath(row.cover_path)) {
+        paths.add(row.cover_path)
+      }
+    }
+
     return paths
   }
 }

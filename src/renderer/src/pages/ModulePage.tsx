@@ -11,6 +11,9 @@ import {
 } from '../../../shared/attachments'
 import { todayKey } from '../../../shared/date'
 import {
+  COVER_OFFSET_LIMIT,
+  COVER_ZOOM_MAX,
+  COVER_ZOOM_MIN,
   getModuleDateField,
   getModulePresentation,
   getModuleTitleLabel,
@@ -25,6 +28,111 @@ import { NotebookQuickInput } from '../components/NotebookQuickInput'
 interface PendingAttachment {
   name: string
   data: Uint8Array
+}
+
+interface PendingCover extends PendingAttachment {
+  previewUrl: string
+}
+
+const COVER_IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
+const COVER_IMAGE_NAME = /\.(?:jpe?g|png|webp|gif)$/i
+
+function coverImageStyle(zoom: number, offsetX: number, offsetY: number): { transform: string } {
+  return { transform: `translate(${offsetX}%, ${offsetY}%) scale(${zoom})` }
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '')
+    reader.onerror = () => reject(reader.error ?? new Error('封面图片读取失败'))
+    reader.readAsDataURL(file)
+  })
+}
+
+function DefaultCoverArt() {
+  return (
+    <svg
+      className="record-cover-default"
+      viewBox="0 0 300 400"
+      role="presentation"
+      aria-hidden="true"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <rect width="300" height="400" fill="#f3e7cf" />
+      <circle cx="152" cy="162" r="118" fill="#e9d6af" opacity="0.72" />
+      <g transform="translate(152 162)">
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+          <ellipse
+            key={angle}
+            cx="0"
+            cy="-67"
+            rx="21"
+            ry="52"
+            fill={angle % 90 === 0 ? '#d4a144' : '#e1b75f'}
+            transform={`rotate(${angle})`}
+          />
+        ))}
+        <circle r="25" fill="#49786f" />
+        <circle r="9" fill="#f2dba9" />
+      </g>
+      <path
+        d="M58 294 C95 266 125 276 150 300 C184 332 220 331 252 300"
+        fill="none"
+        stroke="#b9a16f"
+        strokeWidth="5"
+        strokeLinecap="round"
+        opacity="0.8"
+      />
+      <ellipse cx="239" cy="94" rx="34" ry="55" fill="#6e978c" opacity="0.76" transform="rotate(28 239 94)" />
+      <ellipse cx="66" cy="94" rx="23" ry="42" fill="#c88a6b" opacity="0.58" transform="rotate(-35 66 94)" />
+    </svg>
+  )
+}
+
+function ModuleCoverArt({
+  path,
+  zoom,
+  offsetX,
+  offsetY
+}: {
+  path: string | null
+  zoom: number
+  offsetX: number
+  offsetY: number
+}) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    if (!path || !window.planner) {
+      setPreviewUrl(null)
+      return
+    }
+    void window.planner.attachments.preview(path).then((result) => {
+      if (active) {
+        setPreviewUrl(result.ok ? result.data.dataUrl ?? null : null)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [path])
+
+  return (
+    <span className="record-cover-frame">
+      {previewUrl ? (
+        <img
+          className="record-cover-image"
+          src={previewUrl}
+          alt=""
+          style={coverImageStyle(zoom, offsetX, offsetY)}
+        />
+      ) : (
+        <DefaultCoverArt />
+      )}
+    </span>
+  )
 }
 
 type EditorState = { mode: 'create' } | { mode: 'edit'; item: ModuleItem }
@@ -168,7 +276,6 @@ function ModuleNotebookEmpty({
         inputTestId="module-empty-input"
         ariaLabel={`写下第一条${titleLabel}`}
         placeholder={`写第一条${titleLabel}…`}
-        hint={`回车或点别处保存；也可以打开完整表单，补充${module.name}的其他信息。`}
         onSubmit={onQuickCreate}
       />
       <button
@@ -179,7 +286,6 @@ function ModuleNotebookEmpty({
       >
         打开完整表单
       </button>
-      <p className="module-empty-hint">快速记录会先填好必要字段，之后仍可编辑。</p>
     </div>
   )
 }
@@ -215,11 +321,78 @@ function ModuleEditor({
   const [reflection, setReflection] = useState(item?.reflection ?? '')
   const [keptPaths, setKeptPaths] = useState<string[]>(item?.photoPaths ?? [])
   const [pendingFiles, setPendingFiles] = useState<PendingAttachment[]>([])
+  const [coverPath, setCoverPath] = useState<string | null>(item?.coverPath ?? null)
+  const [pendingCover, setPendingCover] = useState<PendingCover | null>(null)
+  const [existingCoverPreview, setExistingCoverPreview] = useState<string | null>(null)
+  const [coverZoom, setCoverZoom] = useState(item?.coverZoom ?? 1)
+  const [coverOffsetX, setCoverOffsetX] = useState(item?.coverOffsetX ?? 0)
+  const [coverOffsetY, setCoverOffsetY] = useState(item?.coverOffsetY ?? 0)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const coverInputRef = useRef<HTMLInputElement>(null)
 
   const remainingSlots = MAX_ATTACHMENTS_PER_RECORD - keptPaths.length - pendingFiles.length
+  const hasCover = Boolean(pendingCover || coverPath)
+  const coverPreviewUrl = pendingCover?.previewUrl ?? existingCoverPreview
+
+  useEffect(() => {
+    let active = true
+    if (!coverPath || !window.planner) {
+      setExistingCoverPreview(null)
+      return
+    }
+    void window.planner.attachments.preview(coverPath).then((result) => {
+      if (active) {
+        setExistingCoverPreview(result.ok ? result.data.dataUrl ?? null : null)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [coverPath])
+
+  function resetCoverTransform(): void {
+    setCoverZoom(1)
+    setCoverOffsetX(0)
+    setCoverOffsetY(0)
+  }
+
+  async function handleCoverChange(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) {
+      return
+    }
+    if (!COVER_IMAGE_NAME.test(file.name)) {
+      setError(`不支持的封面图片类型：${file.name}`)
+      return
+    }
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      setError(`封面图片“${file.name}”超过 20 MB 限制`)
+      return
+    }
+    try {
+      const [data, previewUrl] = await Promise.all([
+        file.arrayBuffer().then((buffer) => new Uint8Array(buffer)),
+        readFileAsDataUrl(file)
+      ])
+      setPendingCover({ name: file.name, data, previewUrl })
+      setCoverPath(null)
+      setExistingCoverPreview(null)
+      resetCoverTransform()
+      setError(null)
+    } catch (caught) {
+      setError(toErrorText(caught))
+    }
+  }
+
+  function removeCover(): void {
+    setPendingCover(null)
+    setCoverPath(null)
+    setExistingCoverPreview(null)
+    resetCoverTransform()
+  }
 
   function setFieldValue(key: string, value: string): void {
     setValues((previous) => ({ ...previous, [key]: value }))
@@ -271,13 +444,31 @@ function ModuleEditor({
 
     setError(null)
     setSaving(true)
-    let importedPaths: string[] = []
+    const importedPaths: string[] = []
 
     try {
       if (!window.planner) {
         throw new Error('未检测到桌面桥接接口')
       }
 
+      let finalCoverPath = coverPath
+      if (pendingCover) {
+        const coverImport = await window.planner.attachments.importFiles({
+          files: [{ name: pendingCover.name, data: pendingCover.data }],
+          existingCount: 0
+        })
+        if (!coverImport.ok) {
+          throw new Error(coverImport.error.message)
+        }
+        const [importedCover] = coverImport.data.paths
+        if (!importedCover) {
+          throw new Error('封面图片导入失败')
+        }
+        importedPaths.push(importedCover)
+        finalCoverPath = importedCover
+      }
+
+      let importedPhotoPaths: string[] = []
       if (pendingFiles.length > 0) {
         const importResult = await window.planner.attachments.importFiles({
           files: pendingFiles,
@@ -286,10 +477,11 @@ function ModuleEditor({
         if (!importResult.ok) {
           throw new Error(importResult.error.message)
         }
-        importedPaths = importResult.data.paths
+        importedPhotoPaths = importResult.data.paths
+        importedPaths.push(...importedPhotoPaths)
       }
 
-      const allPaths = [...keptPaths, ...importedPaths]
+      const allPaths = [...keptPaths, ...importedPhotoPaths]
       const extra: Record<string, string> = {}
       for (const field of module.fields) {
         const value = values[field.key] ?? ''
@@ -303,7 +495,11 @@ function ModuleEditor({
         title,
         extra,
         reflection,
-        photoPaths: allPaths
+        photoPaths: allPaths,
+        coverPath: finalCoverPath,
+        coverZoom,
+        coverOffsetX,
+        coverOffsetY
       }
       const result = item
         ? await window.planner.modules.updateItem({
@@ -354,6 +550,98 @@ function ModuleEditor({
         >
           返回列表
         </button>
+      </div>
+
+      <div className="module-cover-editor">
+        <div className="module-cover-preview" data-testid="module-cover-preview">
+          {coverPreviewUrl ? (
+            <img
+              className="record-cover-image"
+              src={coverPreviewUrl}
+              alt=""
+              style={coverImageStyle(coverZoom, coverOffsetX, coverOffsetY)}
+            />
+          ) : (
+            <DefaultCoverArt />
+          )}
+        </div>
+        <div className="module-cover-controls">
+          <div className="module-cover-actions">
+            <button
+              className="period-action-button"
+              data-testid="module-cover-choose"
+              type="button"
+              onClick={() => coverInputRef.current?.click()}
+              disabled={saving}
+            >
+              {hasCover ? '更换封面' : '添加封面'}
+            </button>
+            {hasCover && (
+              <button
+                className="module-form-cancel"
+                data-testid="module-cover-remove"
+                type="button"
+                onClick={removeCover}
+                disabled={saving}
+              >
+                恢复默认封面
+              </button>
+            )}
+          </div>
+          <input
+            ref={coverInputRef}
+            className="module-file-input"
+            data-testid="module-cover-input"
+            type="file"
+            accept={COVER_IMAGE_ACCEPT}
+            aria-label="选择封面图片"
+            onChange={(event) => void handleCoverChange(event)}
+            disabled={saving}
+          />
+          {hasCover && (
+            <div className="module-cover-adjust">
+              <label>
+                <span>缩放</span>
+                <input
+                  type="range"
+                  data-testid="module-cover-zoom"
+                  min={COVER_ZOOM_MIN}
+                  max={COVER_ZOOM_MAX}
+                  step={0.05}
+                  value={coverZoom}
+                  onChange={(event) => setCoverZoom(Number(event.currentTarget.value))}
+                  disabled={saving}
+                />
+              </label>
+              <label>
+                <span>左右</span>
+                <input
+                  type="range"
+                  data-testid="module-cover-offset-x"
+                  min={-COVER_OFFSET_LIMIT}
+                  max={COVER_OFFSET_LIMIT}
+                  step={1}
+                  value={coverOffsetX}
+                  onChange={(event) => setCoverOffsetX(Number(event.currentTarget.value))}
+                  disabled={saving}
+                />
+              </label>
+              <label>
+                <span>上下</span>
+                <input
+                  type="range"
+                  data-testid="module-cover-offset-y"
+                  min={-COVER_OFFSET_LIMIT}
+                  max={COVER_OFFSET_LIMIT}
+                  step={1}
+                  value={coverOffsetY}
+                  onChange={(event) => setCoverOffsetY(Number(event.currentTarget.value))}
+                  disabled={saving}
+                />
+              </label>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="module-editor-fields">
@@ -509,9 +797,6 @@ function ModuleEditor({
         <div className="module-attachments-head">
           <div>
             <h4>附件</h4>
-            <p className="module-hint">
-              最多 {MAX_ATTACHMENTS_PER_RECORD} 个，单个不超过 20 MB；支持 jpg、jpeg、png、webp、gif、pdf、doc、docx、txt、md。
-            </p>
           </div>
           <button
             className="period-action-button module-attachment-add"
@@ -607,7 +892,6 @@ function ModuleEditor({
             删除这条记录
           </button>
         )}
-        <span className="module-hint module-save-hint">保存后，记录会按日期排在列表里。</span>
       </div>
     </form>
   )
@@ -753,7 +1037,7 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
           <h2 className="page-title" data-testid="page-title">
             {title}
           </h2>
-          <p className="page-lead">把关于{moduleName}的片段，慢慢收进自己的时间线。</p>
+          {data?.module.description ? <p className="page-lead">{data.module.description}</p> : null}
         </div>
         <div className="module-heading-side">
           <span className="module-key-chip" data-testid="module-key">
@@ -823,20 +1107,30 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
               <div className="record-grid" data-testid="module-list">
                 {data.items.map((item) => (
                   <button
-                    className="record-card"
+                    className="record-card module-record-card"
                     data-testid={`module-item-${item.id}`}
                     key={item.id}
                     type="button"
                     onClick={() => startEdit(item)}
                   >
-                    <span className="record-card-date">{item.recordDate}</span>
-                    <strong className="record-card-title" data-testid={`module-item-title-${item.id}`}>
-                      {item.title}
-                    </strong>
+                    <ModuleCoverArt
+                      path={item.coverPath}
+                      zoom={item.coverZoom}
+                      offsetX={item.coverOffsetX}
+                      offsetY={item.coverOffsetY}
+                    />
+                    <span className="module-record-caption">
+                      <strong className="record-card-title" data-testid={`module-item-title-${item.id}`}>
+                        {item.title}
+                      </strong>
+                      <span className="record-card-date" data-testid={`module-item-date-${item.id}`}>
+                        {item.recordDate}
+                      </span>
+                    </span>
                   </button>
                 ))}
                 <button
-                  className="record-card record-card-add"
+                  className="record-card record-card-add module-record-add"
                   data-testid="module-add"
                   type="button"
                   aria-label="新增记录"
@@ -874,9 +1168,6 @@ function ModuleBoard({ moduleKey }: { moduleKey: string }) {
                   />
                   同时删除附件文件
                 </label>
-                <p className="module-hint">
-                  不勾选时只解除附件引用；附件文件仍然留在本机附件目录中。
-                </p>
                 <div className="module-modal-actions">
                   <button
                     className="module-form-cancel"

@@ -94,7 +94,6 @@ export function PlanTaskList({
       {!hideHeading && (
         <div className="plan-tasks-heading">
           <h4>自己的待办</h4>
-          <span className="period-help">做完可以记到心愿里</span>
         </div>
       )}
 
@@ -156,7 +155,6 @@ export function PlanTaskList({
         inputTestId={`${prefix}-task-input`}
         ariaLabel="添加一条自己的待办"
         placeholder="写下一件想做的小事…"
-        hint="回车或点别处保存；完成会点亮这一页的小红花。"
         onSubmit={addTask}
       />
     </div>

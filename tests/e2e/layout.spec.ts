@@ -46,7 +46,7 @@ test.describe('M1 application frame', () => {
     ]
 
     await expect(page.getByTestId('app-title')).toHaveText('电子计划本')
-    await expect(page.getByTestId('schema-version')).toHaveText('2')
+    await expect(page.getByTestId('schema-version')).toHaveText('3')
     await expect(page.getByTestId('database-path')).toContainText('planner.db')
 
     const labelSizes = await page.evaluate(() => {
@@ -101,7 +101,7 @@ test.describe('M1 application frame', () => {
 
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-label', '折叠导航')
-    await expect(page.getByTestId('schema-version')).toHaveText('2')
+    await expect(page.getByTestId('schema-version')).toHaveText('3')
     await expect.poll(() => siderWidth(page)).toBe(expandedWidth)
 
     for (const item of navigation) {

@@ -188,7 +188,6 @@ function MonthEditor({
           <PeriodPanelHeading
             kicker="这一月的小坚持"
             title="本月要做"
-            aside={<span className="period-help">点一下就能完成打卡</span>}
           />
           <PeriodHabitList
             prefix="month"
@@ -196,7 +195,7 @@ function MonthEditor({
             periodKey={data.monthKey}
             habits={data.habits}
             onChanged={onChanged}
-            emptyHint="还没有这月要做的习惯。去习惯管理里创建一个包含月计划的习惯吧。"
+            emptyHint="还没有这月要做的习惯。"
           />
           <PeriodRewardList prefix="month" rewards={data.rewards} />
           <PlanTaskList

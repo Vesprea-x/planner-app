@@ -57,6 +57,9 @@ test.describe('M7 themes, backup, export and performance', () => {
     const { page } = planner
     await openPreferences(page)
 
+    await expect(page.getByText('选择基础档和配色方案', { exact: false })).toHaveCount(0)
+    await expect(page.getByText('每天首次打开应用时自动生成', { exact: false })).toHaveCount(0)
+    await expect(page.getByTestId('export-attachment-notice')).toHaveCount(0)
     await expect(page.getByTestId('theme-base-light')).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('[data-testid^="theme-scheme-"]')).toHaveCount(41)
 
@@ -75,7 +78,7 @@ test.describe('M7 themes, backup, export and performance', () => {
     await expect
       .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
       .toBe('dark')
-    await expect(page.getByTestId('theme-save-status')).toContainText('主题已应用并保存')
+    await expect(page.getByTestId('theme-save-status')).toHaveCount(0)
     const darkVars = await readCssVars(page)
     const darkExpected = resolveTheme('dark', 'tri-01')
     expect(darkVars.primary.toLowerCase()).toBe(darkExpected.primary.toLowerCase())
@@ -175,7 +178,7 @@ test.describe('M7 themes, backup, export and performance', () => {
         record_date: string
       }>
     }
-    expect(snapshot.schema_version).toBe(2)
+    expect(snapshot.schema_version).toBe(3)
     expect(snapshot.finance).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

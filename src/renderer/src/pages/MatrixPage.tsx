@@ -138,7 +138,6 @@ export function MatrixPage() {
             下个月
           </button>
         </div>
-        <span className="period-help">只读统计 · 打卡请到日计划</span>
       </div>
 
       {loading ? (
@@ -183,13 +182,12 @@ function MatrixTable({
     <div className="period-panel matrix-panel">
       {data.habits.length === 0 && (
         <div className="matrix-empty notebook-empty-block" data-testid="matrix-empty">
-          <p className="period-help">还没有每日习惯。写下第一个，它会显示在打卡表里。</p>
+          <p className="period-help">还没有每日习惯。</p>
           <NotebookQuickInput
             testId="matrix-empty-quick"
             inputTestId="matrix-empty-input"
             ariaLabel="快速创建一个每日习惯"
             placeholder="写一个每日习惯，如 读书…"
-            hint="回车或点别处保存为每日习惯，默认每天休息额度为 1。"
             onSubmit={onQuickCreateHabit}
           />
         </div>
@@ -230,9 +228,6 @@ function MatrixTable({
           </tbody>
         </table>
       </div>
-      <p className="period-help matrix-footnote">
-        共 {data.days.length} 天 · {data.habits.length} 个每日习惯 · 表内只显示结果
-      </p>
     </div>
   )
 }

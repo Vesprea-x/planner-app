@@ -133,7 +133,7 @@ describe('M8 business persistence', () => {
     handle = openPlannerDatabase(temp.dir)
     const restartedDb = handle.connection
 
-    expect(handle.getSchemaVersion()).toBe(2)
+    expect(handle.getSchemaVersion()).toBe(3)
     expect(restartedDb.pragma('foreign_key_check')).toEqual([])
 
     const persistedDaily = new DailyService(restartedDb).getDay('2026-12-19')
@@ -154,7 +154,7 @@ describe('M8 business persistence', () => {
     const persistedHabits = new HabitService(restartedDb).getOverview()
     expect(persistedHabits.habits.find((habit) => habit.id === meditation.id)).toMatchObject({
       name: '冥想',
-      scope: ['daily', 'weekly', 'monthly', 'yearly']
+      scope: ['daily', 'weekly']
     })
     expect(persistedHabits.rewards.find((reward) => reward.text === '看一场电影')).toMatchObject({
       period: 'weekly',

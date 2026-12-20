@@ -3,7 +3,13 @@ import type Database from 'better-sqlite3'
 import { isValidAttachmentRelativePath, MAX_ATTACHMENTS_PER_RECORD } from '../../shared/attachments'
 import { isValidDateKey } from '../../shared/date'
 import {
+  COVER_OFFSET_LIMIT,
+  COVER_ZOOM_MAX,
+  COVER_ZOOM_MIN,
   CUSTOM_MODULE_FIELD_TYPES,
+  MAX_MODULE_DESCRIPTION_LENGTH,
+  MAX_MODULE_NAME_LENGTH,
+  defaultModuleDescription,
   getModuleDateField,
   getModuleTitleLabel,
   type CreateCustomModuleInput,
@@ -14,6 +20,7 @@ import {
   type ModuleDefinition,
   type ModuleItem,
   type ModulePageData,
+  type UpdateModuleDefinitionInput,
   type UpdateModuleItemInput
 } from '../../shared/modules'
 import type { ModuleFieldDefinition, ModuleFieldType } from '../../shared/presets'
@@ -23,6 +30,7 @@ interface ModuleRow {
   id: number
   module_key: string
   name: string
+  description: string
   kind: 'preset' | 'custom'
   fields_json: string
   created_at: string
@@ -36,6 +44,10 @@ interface ModuleItemRow {
   extra_json: string
   reflection: string
   photo_paths: string
+  cover_path: string | null
+  cover_zoom: number
+  cover_offset_x: number
+  cover_offset_y: number
   created_at: string
 }
 
@@ -45,6 +57,10 @@ interface NormalizedModuleItem {
   extra: Record<string, string | number>
   reflection: string
   photoPaths: string[]
+  coverPath: string | null
+  coverZoom: number
+  coverOffsetX: number
+  coverOffsetY: number
 }
 
 const FIELD_TYPES: ReadonlySet<string> = new Set([
@@ -64,7 +80,6 @@ const RESERVED_CUSTOM_FIELD_LABELS: ReadonlySet<string> = new Set([
   '附件'
 ])
 
-const MAX_CUSTOM_MODULE_NAME_LENGTH = 30
 const MAX_CUSTOM_FIELD_LABEL_LENGTH = 30
 const MAX_CUSTOM_MODULE_FIELDS = 20
 
@@ -232,6 +247,63 @@ function normalizePhotoPaths(raw: unknown): string[] {
   return paths
 }
 
+function normalizeModuleName(value: unknown): string {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error('模块名称不能为空')
+  }
+  const name = value.trim()
+  if (Array.from(name).length > MAX_MODULE_NAME_LENGTH) {
+    throw new Error(`模块名称不能超过 ${MAX_MODULE_NAME_LENGTH} 个字`)
+  }
+  return name
+}
+
+function normalizeModuleDescription(value: unknown, fallback: string): string {
+  if (value === undefined) {
+    return fallback
+  }
+  if (typeof value !== 'string') {
+    throw new Error('模块说明必须是文本')
+  }
+  const description = value.trim()
+  if (Array.from(description).length > MAX_MODULE_DESCRIPTION_LENGTH) {
+    throw new Error(`模块说明不能超过 ${MAX_MODULE_DESCRIPTION_LENGTH} 个字`)
+  }
+  return description
+}
+
+function normalizeCoverPath(value: unknown, fallback: string | null): string | null {
+  if (value === undefined) {
+    return fallback
+  }
+  if (value === null || value === '') {
+    return null
+  }
+  if (typeof value !== 'string' || !isValidAttachmentRelativePath(value)) {
+    throw new Error('封面路径无效')
+  }
+  return value
+}
+
+function normalizeCoverNumber(
+  value: unknown,
+  fallback: number,
+  label: string,
+  minimum: number,
+  maximum: number
+): number {
+  if (value === undefined) {
+    return fallback
+  }
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`${label}无效`)
+  }
+  if (value < minimum || value > maximum) {
+    throw new Error(`${label}超出范围`)
+  }
+  return Math.round(value * 1000) / 1000
+}
+
 export class ModuleService {
   constructor(
     private readonly db: Database.Database,
@@ -241,7 +313,7 @@ export class ModuleService {
   listDefinitions(): ModuleDefinition[] {
     const rows = this.db
       .prepare(
-        `SELECT id, module_key, name, kind, fields_json, created_at
+        `SELECT id, module_key, name, description, kind, fields_json, created_at
            FROM module_defs
           ORDER BY id ASC`
       )
@@ -253,18 +325,16 @@ export class ModuleService {
     if (!isRecord(input)) {
       throw new Error('模块数据无效')
     }
-    if (typeof input.name !== 'string' || input.name.trim() === '') {
-      throw new Error('模块名称不能为空')
-    }
-    const name = input.name.trim()
-    if (Array.from(name).length > MAX_CUSTOM_MODULE_NAME_LENGTH) {
-      throw new Error(`模块名称不能超过 ${MAX_CUSTOM_MODULE_NAME_LENGTH} 个字`)
-    }
+    const name = normalizeModuleName(input.name)
     if (
       this.db.prepare('SELECT id FROM module_defs WHERE name = ?').get(name) !== undefined
     ) {
       throw new Error('模块名称已存在')
     }
+    const description = normalizeModuleDescription(
+      input.description,
+      defaultModuleDescription(name)
+    )
     if (!Array.isArray(input.fields)) {
       throw new Error('模块字段数据无效')
     }
@@ -309,11 +379,33 @@ export class ModuleService {
     const key = `custom-${randomUUID()}`
     this.db
       .prepare(
-        `INSERT INTO module_defs (module_key, name, kind, fields_json, created_at)
-         VALUES (?, ?, 'custom', ?, ?)`
+        `INSERT INTO module_defs (module_key, name, description, kind, fields_json, created_at)
+         VALUES (?, ?, ?, 'custom', ?, ?)`
       )
-      .run(key, name, JSON.stringify(fields), new Date().toISOString())
+      .run(key, name, description, JSON.stringify(fields), new Date().toISOString())
 
+    return this.listDefinitions()
+  }
+
+  updateModuleDefinition(input: UpdateModuleDefinitionInput): ModuleDefinition[] {
+    if (!isRecord(input)) {
+      throw new Error('模块数据无效')
+    }
+    if (typeof input.moduleKey !== 'string' || input.moduleKey.trim() === '') {
+      throw new Error('模块标识无效')
+    }
+    const module = this.loadModule(input.moduleKey)
+    const name = normalizeModuleName(input.name)
+    const duplicate = this.db
+      .prepare('SELECT id FROM module_defs WHERE name = ? AND id <> ?')
+      .get(name, module.id) as { id: number } | undefined
+    if (duplicate) {
+      throw new Error('模块名称已存在')
+    }
+    const description = normalizeModuleDescription(input.description, module.description)
+    this.db
+      .prepare('UPDATE module_defs SET name = ?, description = ? WHERE id = ?')
+      .run(name, description, module.id)
     return this.listDefinitions()
   }
 
@@ -329,21 +421,23 @@ export class ModuleService {
     }
 
     const module = this.loadModule(input.moduleKey)
-    if (module.kind !== 'custom') {
-      throw new Error('只能删除自定义模块')
-    }
-
     const rows = this.db
-      .prepare('SELECT photo_paths FROM module_items WHERE module_id = ?')
-      .all(module.id) as { photo_paths: string }[]
-    const photoPaths = Array.from(
-      new Set(rows.flatMap((row) => parsePhotoPaths(row.photo_paths)))
-    )
+      .prepare('SELECT photo_paths, cover_path FROM module_items WHERE module_id = ?')
+      .all(module.id) as { photo_paths: string; cover_path: string | null }[]
+    const filePaths = new Set<string>()
+    for (const row of rows) {
+      for (const path of parsePhotoPaths(row.photo_paths)) {
+        filePaths.add(path)
+      }
+      if (row.cover_path && isValidAttachmentRelativePath(row.cover_path)) {
+        filePaths.add(row.cover_path)
+      }
+    }
 
     this.db.prepare('DELETE FROM module_defs WHERE id = ?').run(module.id)
 
     if (input.deleteFiles) {
-      this.attachments.cleanup({ paths: photoPaths })
+      this.attachments.cleanup({ paths: [...filePaths] })
     }
 
     return this.listDefinitions()
@@ -353,7 +447,8 @@ export class ModuleService {
     const module = this.loadModule(moduleKey)
     const rows = this.db
       .prepare(
-        `SELECT id, module_id, title, record_date, extra_json, reflection, photo_paths, created_at
+        `SELECT id, module_id, title, record_date, extra_json, reflection, photo_paths,
+                cover_path, cover_zoom, cover_offset_x, cover_offset_y, created_at
            FROM module_items
           WHERE module_id = ?
           ORDER BY record_date DESC, id DESC`
@@ -373,8 +468,9 @@ export class ModuleService {
     this.db
       .prepare(
         `INSERT INTO module_items
-           (module_id, title, record_date, extra_json, reflection, photo_paths, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
+           (module_id, title, record_date, extra_json, reflection, photo_paths,
+            cover_path, cover_zoom, cover_offset_x, cover_offset_y, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         module.id,
@@ -383,6 +479,10 @@ export class ModuleService {
         JSON.stringify(normalized.extra),
         normalized.reflection,
         JSON.stringify(normalized.photoPaths),
+        normalized.coverPath,
+        normalized.coverZoom,
+        normalized.coverOffsetX,
+        normalized.coverOffsetY,
         new Date().toISOString()
       )
 
@@ -396,13 +496,14 @@ export class ModuleService {
 
     const module = this.loadModule(input.moduleKey)
     const previous = this.loadItemRow(module.id, input.id)
-    const previousPhotoPaths = parsePhotoPaths(previous.photo_paths)
-    const normalized = this.normalizeItem(module, input)
+    const previousItem = this.readItem(previous, module.key)
+    const normalized = this.normalizeItem(module, input, previousItem)
 
     this.db
       .prepare(
         `UPDATE module_items
-            SET title = ?, record_date = ?, extra_json = ?, reflection = ?, photo_paths = ?
+            SET title = ?, record_date = ?, extra_json = ?, reflection = ?, photo_paths = ?,
+                cover_path = ?, cover_zoom = ?, cover_offset_x = ?, cover_offset_y = ?
           WHERE id = ? AND module_id = ?`
       )
       .run(
@@ -411,13 +512,20 @@ export class ModuleService {
         JSON.stringify(normalized.extra),
         normalized.reflection,
         JSON.stringify(normalized.photoPaths),
+        normalized.coverPath,
+        normalized.coverZoom,
+        normalized.coverOffsetX,
+        normalized.coverOffsetY,
         input.id,
         module.id
       )
 
-    const removedPaths = previousPhotoPaths.filter(
+    const removedPaths = previousItem.photoPaths.filter(
       (path) => !normalized.photoPaths.includes(path)
     )
+    if (previousItem.coverPath && previousItem.coverPath !== normalized.coverPath) {
+      removedPaths.push(previousItem.coverPath)
+    }
     if (removedPaths.length > 0) {
       this.attachments.cleanup({ paths: removedPaths })
     }
@@ -435,14 +543,17 @@ export class ModuleService {
 
     const module = this.loadModule(input.moduleKey)
     const previous = this.loadItemRow(module.id, input.id)
-    const previousPhotoPaths = parsePhotoPaths(previous.photo_paths)
+    const previousPaths = parsePhotoPaths(previous.photo_paths)
+    if (previous.cover_path && isValidAttachmentRelativePath(previous.cover_path)) {
+      previousPaths.push(previous.cover_path)
+    }
 
     this.db
       .prepare('DELETE FROM module_items WHERE id = ? AND module_id = ?')
       .run(input.id, module.id)
 
     if (input.deleteFiles) {
-      this.attachments.cleanup({ paths: previousPhotoPaths })
+      this.attachments.cleanup({ paths: previousPaths })
     }
 
     return this.getPage(module.key)
@@ -455,7 +566,7 @@ export class ModuleService {
 
     const row = this.db
       .prepare(
-        `SELECT id, module_key, name, kind, fields_json, created_at
+        `SELECT id, module_key, name, description, kind, fields_json, created_at
            FROM module_defs
           WHERE module_key = ?`
       )
@@ -474,6 +585,7 @@ export class ModuleService {
       key: row.module_key,
       name: row.name,
       kind: row.kind,
+      description: row.description ?? '',
       fields: parseFieldDefinitions(row.fields_json),
       createdAt: row.created_at
     }
@@ -482,7 +594,8 @@ export class ModuleService {
   private loadItemRow(moduleId: number, itemId: number): ModuleItemRow {
     const row = this.db
       .prepare(
-        `SELECT id, module_id, title, record_date, extra_json, reflection, photo_paths, created_at
+        `SELECT id, module_id, title, record_date, extra_json, reflection, photo_paths,
+                cover_path, cover_zoom, cover_offset_x, cover_offset_y, created_at
            FROM module_items
           WHERE id = ? AND module_id = ?`
       )
@@ -504,17 +617,53 @@ export class ModuleService {
       extra: parseRecordValue(row.extra_json),
       reflection: row.reflection,
       photoPaths: parsePhotoPaths(row.photo_paths),
+      coverPath:
+        row.cover_path && isValidAttachmentRelativePath(row.cover_path) ? row.cover_path : null,
+      coverZoom: Number.isFinite(row.cover_zoom) ? row.cover_zoom : 1,
+      coverOffsetX: Number.isFinite(row.cover_offset_x) ? row.cover_offset_x : 0,
+      coverOffsetY: Number.isFinite(row.cover_offset_y) ? row.cover_offset_y : 0,
       createdAt: row.created_at
     }
   }
 
   private normalizeItem(
     module: ModuleDefinition,
-    input: CreateModuleItemInput
+    input: CreateModuleItemInput,
+    previous?: ModuleItem
   ): NormalizedModuleItem {
     if (!input || !isRecord(input)) {
       throw new Error('记录数据无效')
     }
+
+    const coverPath = normalizeCoverPath(input.coverPath, previous?.coverPath ?? null)
+    const hasCover = coverPath !== null
+    const coverZoom = hasCover
+      ? normalizeCoverNumber(
+          input.coverZoom,
+          previous?.coverZoom ?? 1,
+          '封面缩放',
+          COVER_ZOOM_MIN,
+          COVER_ZOOM_MAX
+        )
+      : 1
+    const coverOffsetX = hasCover
+      ? normalizeCoverNumber(
+          input.coverOffsetX,
+          previous?.coverOffsetX ?? 0,
+          '封面横向位置',
+          -COVER_OFFSET_LIMIT,
+          COVER_OFFSET_LIMIT
+        )
+      : 0
+    const coverOffsetY = hasCover
+      ? normalizeCoverNumber(
+          input.coverOffsetY,
+          previous?.coverOffsetY ?? 0,
+          '封面纵向位置',
+          -COVER_OFFSET_LIMIT,
+          COVER_OFFSET_LIMIT
+        )
+      : 0
 
     const titleLabel = getModuleTitleLabel(module.key)
     if (typeof input.title !== 'string' || input.title.trim() === '') {
@@ -569,7 +718,11 @@ export class ModuleService {
       recordDate,
       extra,
       reflection: reflection.trim(),
-      photoPaths: normalizePhotoPaths(input.photoPaths)
+      photoPaths: normalizePhotoPaths(input.photoPaths),
+      coverPath,
+      coverZoom,
+      coverOffsetX,
+      coverOffsetY
     }
   }
 }

@@ -16,7 +16,7 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
     await page.waitForLoadState('domcontentloaded')
 
     await expect(page.getByTestId('app-title')).toHaveText('电子计划本')
-    await expect(page.getByTestId('schema-version')).toHaveText('2', { timeout: 30_000 })
+    await expect(page.getByTestId('schema-version')).toHaveText('3', { timeout: 30_000 })
     await expect(page.getByTestId('database-path')).toContainText('planner.db')
     await expect(page.getByTestId('startup-error')).toHaveCount(0)
 
@@ -70,7 +70,7 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
     expect(existsSync(join(userDataDir, 'planner-data', 'backups'))).toBe(true)
     expect(existsSync(join(userDataDir, 'databases'))).toBe(false)
 
-    expect(status.schemaVersion).toBe(2)
+    expect(status.schemaVersion).toBe(3)
     expect(status.journalMode).toBe('wal')
     expect(status.foreignKeysEnabled).toBe(true)
     expect(status.tables).toContain('schema_version')
@@ -157,6 +157,7 @@ test('E2E-SMOKE-01 opens the built app with isolated userData, secure window and
       'deleteItem',
       'getDefinitions',
       'createCustomModule',
+      'updateModuleDefinition',
       'deleteCustomModule'
     ])
     expect(exposure.attachmentsMethods).toEqual(['importFiles', 'preview', 'open', 'cleanup'])

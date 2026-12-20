@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { PLANNER_SCOPES, type PlannerScope } from '../../../shared/presets'
 import {
   effectivePlannerScopes,
+  normalizePlannerScopes,
   type CreateHabitInput,
   type CreateRewardInput,
   type HabitOverview,
@@ -123,7 +124,7 @@ export function HabitsPage() {
     }
     const result = await window.planner.habits.create({
       name,
-      scope: effectivePlannerScopes(['daily']),
+      scope: ['daily'],
       restAllowance: defaultAllowance()
     })
     if (!result.ok) {
@@ -141,7 +142,6 @@ export function HabitsPage() {
           <h2 className="page-title" data-testid="page-title">
             习惯管理
           </h2>
-          <p className="page-lead">选好周期与次数，想清楚做完了怎样奖励自己。</p>
         </div>
         <div className="page-heading-side">
           <Link to="/" className="period-back" data-testid="back-home">
@@ -215,13 +215,12 @@ export function HabitsPage() {
 
             {overview.habits.length === 0 ? (
               <div className="period-empty-notebook" data-testid="habits-empty">
-                <p>还没有习惯。先写下一个你想照看的小事情。</p>
+                <p>还没有习惯。</p>
                 <NotebookQuickInput
                   testId="habits-empty-quick"
                   inputTestId="habits-empty-input"
                   ariaLabel="快速写下第一个习惯"
-                  placeholder="写一个习惯，如 早睡…"
-                  hint="回车或点别处保存，默认从每日开始，并显示在周、月、年计划里；完整规则可点新增习惯。"
+                  placeholder="写一个习惯…"
                   onSubmit={quickCreateHabit}
                 />
               </div>
@@ -256,13 +255,11 @@ export function HabitsPage() {
                             )
                             .join(' · ')}
                         </p>
-                        <p className="settings-item-meta">
-                          {boundRewards.length > 0
-                            ? `完成任务给自己一个奖励吧：${boundRewards
-                                .map((reward) => reward.text)
-                                .join('、')}`
-                            : '还没有给自己定下完成后的奖励'}
-                        </p>
+                        {boundRewards.length > 0 && (
+                          <p className="settings-item-meta">
+                            完成任务给自己一个奖励吧：{boundRewards.map((reward) => reward.text).join('、')}
+                          </p>
+                        )}
                       </div>
                       <div className="settings-item-actions">
                         <button
@@ -292,9 +289,6 @@ export function HabitsPage() {
         </div>
       )}
 
-      <p className="settings-footnote">
-        习惯与奖励会和日、周、月、年计划和心愿保持同步；已绑定的奖励可在心愿页编辑或删除。
-      </p>
     </section>
   )
 }
@@ -310,7 +304,7 @@ function HabitEditor({
   onCancel: () => void
   onSaved: (overview: HabitOverview) => void
 }) {
-  const initialScopes = initial ? effectivePlannerScopes(initial.scope) : effectivePlannerScopes(['daily'])
+  const initialScopes = normalizePlannerScopes(initial?.scope ?? ['daily'])
   const [name, setName] = useState(initial?.name ?? '')
   const [scopes, setScopes] = useState<PlannerScope[]>(initialScopes)
   const [restAllowance, setRestAllowance] = useState({
@@ -326,30 +320,24 @@ function HabitEditor({
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const baseScope = PLANNER_SCOPES.find((scope) => scopes.includes(scope))
-  const allowedRewardPeriods = rewardPeriodsForScopes(scopes)
+  const effectiveScopes = effectivePlannerScopes(scopes)
+  const allowedRewardPeriods = rewardPeriodsForScopes(effectiveScopes)
   const boundRewards = initial
     ? rewards.filter(
-        (reward) => initial.rewardIds.includes(reward.id) && scopes.includes(reward.period)
+        (reward) =>
+          initial.rewardIds.includes(reward.id) && effectiveScopes.includes(reward.period)
       )
     : []
 
   function toggleScope(scope: PlannerScope): void {
-    if (scopes.includes(scope)) {
-      if (scope !== baseScope) {
-        return
-      }
-      const nextBase = PLANNER_SCOPES.find(
-        (item) => scopes.includes(item) && item !== scope
-      )
-      const next = nextBase ? effectivePlannerScopes([nextBase]) : []
-      setScopes(next)
-      setRewardPeriod((current) => (next.includes(current) ? current : defaultRewardPeriod(next)))
-      return
-    }
-    const next = effectivePlannerScopes([...scopes, scope])
+    const next = scopes.includes(scope)
+      ? scopes.filter((item) => item !== scope)
+      : [...scopes, scope]
+    const nextEffective = effectivePlannerScopes(next)
     setScopes(next)
-    setRewardPeriod((current) => (next.includes(current) ? current : defaultRewardPeriod(next)))
+    setRewardPeriod((current) =>
+      nextEffective.includes(current) ? current : defaultRewardPeriod(nextEffective)
+    )
   }
 
   function setTarget(scope: PlannerScope, raw: string): void {
@@ -434,31 +422,20 @@ function HabitEditor({
       </label>
 
       <fieldset className="settings-fieldset">
-        <legend>周期（选择较短的周期，会自动包含更长的周期）</legend>
+        <legend>周期</legend>
         <div className="settings-check-grid">
-          {PLANNER_SCOPES.map((scope) => {
-            const checked = scopes.includes(scope)
-            const autoIncluded = checked && scope !== baseScope
-            return (
-              <label className="settings-check" key={scope}>
-                <input
-                  type="checkbox"
-                  data-testid={`habit-scope-${scope}`}
-                  checked={checked}
-                  disabled={autoIncluded}
-                  onChange={() => toggleScope(scope)}
-                />
-                <span>
-                  {SCOPE_LABELS[scope]}
-                  {autoIncluded ? '（自动包含）' : ''}
-                </span>
-              </label>
-            )
-          })}
+          {PLANNER_SCOPES.map((scope) => (
+            <label className="settings-check" key={scope}>
+              <input
+                type="checkbox"
+                data-testid={`habit-scope-${scope}`}
+                checked={scopes.includes(scope)}
+                onChange={() => toggleScope(scope)}
+              />
+              <span>{SCOPE_LABELS[scope]}</span>
+            </label>
+          ))}
         </div>
-        <p className="settings-hint">
-          例如只检查每日，周、月、年也会自动打勾；只看周/月/年时，取消勾选更短的周期即可。
-        </p>
       </fieldset>
 
       <fieldset className="settings-fieldset">
@@ -473,23 +450,19 @@ function HabitEditor({
                 step={1}
                 data-testid={`habit-allowance-${scope}`}
                 value={restAllowance[scope]}
-                disabled={!scopes.includes(scope)}
+                disabled={!effectiveScopes.includes(scope)}
                 onChange={(event) => setTarget(scope, event.target.value)}
               />
               <span>次</span>
             </label>
           ))}
         </div>
-        <p className="settings-hint">
-          周计划完成 1 次记为达成；需要 3 次时，就在这一周累计记录 3 次。
-        </p>
       </fieldset>
 
       <fieldset className="settings-fieldset">
         <legend>完成任务给自己一个奖励吧</legend>
         {boundRewards.length > 0 && (
-          <p className="settings-hint" data-testid="habit-bound-rewards">
-            已有奖励：
+          <p className="settings-item-meta" data-testid="habit-bound-rewards">
             {boundRewards
               .map(
                 (reward) =>
@@ -527,9 +500,6 @@ function HabitEditor({
             </select>
           </label>
         </div>
-        <p className="settings-hint">
-          写一句完成后想对自己说的话；保存后会同步到心愿页。已绑定的奖励可在心愿页编辑或删除。
-        </p>
       </fieldset>
 
       {error && (
@@ -670,10 +640,8 @@ export function RewardEditor({
       </div>
 
       <fieldset className="settings-fieldset">
-        <legend>绑定习惯（只显示能按该周期统计的习惯）</legend>
-        {habits.length === 0 ? (
-          <p className="settings-hint">还没有习惯，可以先创建一个习惯。</p>
-        ) : (
+        <legend>绑定习惯</legend>
+        {habits.length === 0 ? null : (
           <div className="settings-check-list">
             {habits.map((habit) => {
               const compatible = effectivePlannerScopes(habit.scope).includes(period)

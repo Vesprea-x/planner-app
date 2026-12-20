@@ -44,6 +44,7 @@ import type {
   CreateModuleItemInput,
   DeleteCustomModuleInput,
   DeleteModuleItemInput,
+  UpdateModuleDefinitionInput,
   UpdateModuleItemInput
 } from '../shared/modules'
 import type {
@@ -310,6 +311,10 @@ export function registerIpcHandlers(dependencies: IpcHandlerDependencies): void 
   )
   registerSafeHandler(IPC_CHANNELS.modulesGetDefinitions, () =>
     dependencies.modules.listDefinitions()
+  )
+  registerSafeHandler(
+    IPC_CHANNELS.modulesUpdateDefinition,
+    (input: UpdateModuleDefinitionInput) => dependencies.modules.updateModuleDefinition(input)
   )
   registerWishAwareHandler(
     IPC_CHANNELS.modulesCreateCustomModule,

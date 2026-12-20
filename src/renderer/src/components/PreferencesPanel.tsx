@@ -34,12 +34,10 @@ export function PreferencesPanel() {
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>({ base: 'light', schemeId: '' })
   const [themeBusy, setThemeBusy] = useState(false)
   const [themeError, setThemeError] = useState<string | null>(null)
-  const [themeNotice, setThemeNotice] = useState<string | null>(null)
 
   const [backupDraft, setBackupDraft] = useState('')
   const [backupBusy, setBackupBusy] = useState(false)
   const [backupError, setBackupError] = useState<string | null>(null)
-  const [backupNotice, setBackupNotice] = useState<string | null>(null)
 
   const [exportBusy, setExportBusy] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
@@ -93,7 +91,6 @@ export function PreferencesPanel() {
     if (themeBusy) return
     setThemeBusy(true)
     setThemeError(null)
-    setThemeNotice(null)
     try {
       const result = await window.planner.settings.setTheme({
         base: nextBase,
@@ -106,7 +103,6 @@ export function PreferencesPanel() {
       setData(result.data)
       setThemeChoice({ base: result.data.themeBase, schemeId: result.data.themeScheme })
       applyTheme(result.data.themeBase, result.data.themeScheme)
-      setThemeNotice('主题已应用并保存')
     } catch (error) {
       setThemeError(messageOf(error))
     } finally {
@@ -118,7 +114,6 @@ export function PreferencesPanel() {
     if (backupBusy) return
     setBackupBusy(true)
     setBackupError(null)
-    setBackupNotice(null)
     try {
       const result = await window.planner.settings.setBackupDirectory({ directory })
       if (!result.ok) {
@@ -127,7 +122,6 @@ export function PreferencesPanel() {
       }
       setData(result.data.settings)
       setBackupDraft(result.data.settings.backupDirectory)
-      setBackupNotice(backupSummary(result.data.backup))
       await refreshBackupStatus()
     } catch (error) {
       setBackupError(messageOf(error))
@@ -140,7 +134,6 @@ export function PreferencesPanel() {
     if (backupBusy) return
     setBackupBusy(true)
     setBackupError(null)
-    setBackupNotice(null)
     try {
       const result = await window.planner.settings.runBackup()
       if (!result.ok) {
@@ -148,7 +141,6 @@ export function PreferencesPanel() {
         await refreshBackupStatus()
         return
       }
-      setBackupNotice(backupSummary(result.data))
       await refreshBackupStatus()
     } catch (error) {
       setBackupError(messageOf(error))
@@ -233,9 +225,6 @@ export function PreferencesPanel() {
         <div className="preferences-grid">
           <div className="preferences-card" data-testid="theme-preferences">
             <h4>外观主题</h4>
-            <p className="settings-item-meta">
-              选择基础档和配色方案；深色基础档会自动按规则压暗、反转背景，并保证正文可读。
-            </p>
 
             <div className="theme-base-options" role="group" aria-label="基础主题">
               {THEME_BASE_OPTIONS.map((option) => {
@@ -315,16 +304,10 @@ export function PreferencesPanel() {
                 {themeError}
               </div>
             )}
-            <p className="settings-item-meta" data-testid="theme-save-status" aria-live="polite">
-              {themeBusy ? '正在应用主题…' : themeNotice ?? '选择后立即生效并保存'}
-            </p>
           </div>
 
           <div className="preferences-card" data-testid="backup-preferences">
             <h4>本地备份</h4>
-            <p className="settings-item-meta">
-              每天首次打开应用时自动生成一份数据库备份，按本地日期命名；最多保留最近 7 份同名前缀备份。
-            </p>
 
             <label className="module-field">
               <span className="module-field-label">备份目录</span>
@@ -404,14 +387,7 @@ export function PreferencesPanel() {
                 {backupError}
               </div>
             )}
-            <p className="settings-item-meta" data-testid="backup-save-status" aria-live="polite">
-              {backupBusy ? '正在处理备份…' : backupNotice ?? ''}
-            </p>
-
             <h4 className="preferences-subheading">导出与备份文件</h4>
-            <p className="settings-item-meta" data-testid="export-attachment-notice">
-              JSON 导出包含全部业务数据；附件只记录相对路径，需另行备份。
-            </p>
             <div className="preferences-actions">
               <button
                 type="button"
@@ -432,9 +408,11 @@ export function PreferencesPanel() {
                 导出财务 CSV
               </button>
             </div>
-            <p className="settings-item-meta" data-testid="export-status" aria-live="polite">
-              {exportBusy ? '正在导出…' : exportNotice ?? '导出时会弹出保存位置选择'}
-            </p>
+            {(exportBusy || exportNotice) && (
+              <p className="settings-item-meta" data-testid="export-status" aria-live="polite">
+                {exportBusy ? '正在导出…' : exportNotice}
+              </p>
+            )}
             {exportError && (
               <div className="settings-inline-error" role="alert" data-testid="export-error">
                 {exportError}

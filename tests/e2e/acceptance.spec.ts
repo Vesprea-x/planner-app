@@ -85,6 +85,7 @@ async function createHabitViaUi(
   await expect(page.getByTestId('habit-editor')).toBeVisible()
   await page.getByTestId('habit-name-input').fill(name)
   for (const scope of ['weekly', 'monthly', 'yearly'] as const) {
+    await page.getByTestId(`habit-scope-${scope}`).check()
     await page.getByTestId(`habit-allowance-${scope}`).fill(String(allowances[scope]))
   }
   await page.getByTestId('habit-save').click()
@@ -94,7 +95,7 @@ async function createHabitViaUi(
 const allScopes = ['daily', 'weekly', 'monthly', 'yearly'] as const
 
 test.describe('M9 acceptance scenarios', () => {
-  test('E2E-ACPT-01 creates upward-scoped habits with per-period target counts', async ({
+  test('E2E-ACPT-01 creates independently scoped habits with per-period target counts', async ({
     planner
   }) => {
     const { page } = planner

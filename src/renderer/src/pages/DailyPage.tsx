@@ -19,14 +19,6 @@ import { PlanTaskList } from '../components/PlanTaskList'
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const
 const MINI_WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'] as const
 
-const SAVE_LABELS: Record<'idle' | 'pending' | 'saving' | 'saved' | 'error', string> = {
-  idle: '自动保存',
-  pending: '等待保存…',
-  saving: '保存中…',
-  saved: '已保存',
-  error: '保存失败'
-}
-
 function timelineTextsFromNotes(notes: readonly TimelineNote[]): string[] {
   const texts = Array.from({ length: 24 }, () => '')
   for (const note of notes) {
@@ -59,14 +51,11 @@ function SaveStatus({
 }) {
   return (
     <span
-      className={`save-status is-${state.status}`}
+      className="save-status sr-only"
       data-testid={testId}
       data-status={state.status}
-      title={state.error}
-      aria-live="polite"
-    >
-      {SAVE_LABELS[state.status]}
-    </span>
+      aria-hidden="true"
+    />
   )
 }
 
@@ -431,7 +420,6 @@ function DailyBoard({ date }: { date: string }) {
                   <p className="panel-kicker">此刻状态</p>
                   <h3 id="daily-status-title">今日状态</h3>
                 </div>
-                <span className="panel-hint">再点一次可取消</span>
               </header>
 
               {DAILY_STATUS_GROUPS.map((group) => (
@@ -528,13 +516,12 @@ function DailyBoard({ date }: { date: string }) {
 
               {day.habits.length === 0 ? (
                 <div className="daily-empty-notebook" data-testid="daily-habit-empty">
-                  <p>还没有每日习惯，给今天留一行空白吧。</p>
+                  <p>还没有每日习惯。</p>
                   <NotebookQuickInput
                     testId="daily-habit-empty-quick"
                     inputTestId="daily-habit-empty-input"
                     ariaLabel="快速创建一个每日习惯"
                     placeholder="写一个每日习惯，如 早睡…"
-                    hint="回车或点别处保存为每日习惯，默认每天休息额度为 1。"
                     onSubmit={quickCreateHabit}
                   />
                 </div>

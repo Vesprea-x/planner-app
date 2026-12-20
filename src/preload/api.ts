@@ -64,6 +64,7 @@ import type {
   DeleteModuleItemInput,
   ModuleDefinition,
   ModulePageData,
+  UpdateModuleDefinitionInput,
   UpdateModuleItemInput
 } from '../shared/modules'
 import type {
@@ -194,6 +195,8 @@ export function createPlannerApi(
         invoke<ModuleDefinition[]>(IPC_CHANNELS.modulesGetDefinitions),
       createCustomModule: (input: CreateCustomModuleInput) =>
         invoke<ModuleDefinition[]>(IPC_CHANNELS.modulesCreateCustomModule, input),
+      updateModuleDefinition: (input: UpdateModuleDefinitionInput) =>
+        invoke<ModuleDefinition[]>(IPC_CHANNELS.modulesUpdateDefinition, input),
       deleteCustomModule: (input: DeleteCustomModuleInput) =>
         invoke<ModuleDefinition[]>(IPC_CHANNELS.modulesDeleteCustomModule, input)
     },

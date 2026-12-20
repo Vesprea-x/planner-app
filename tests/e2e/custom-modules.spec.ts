@@ -99,7 +99,10 @@ test.describe('M4c custom modules and module deletion', () => {
       { key: 'field_3', label: '烘焙日期', type: 'date', required: false },
       { key: 'field_4', label: '风味', type: 'textarea', required: false }
     ])
-    await expect(page.getByTestId(`custom-module-row-${created?.id}`)).toBeVisible()
+    await expect(page.getByTestId(`module-settings-row-${created?.key}`)).toBeVisible()
+    await expect(page.getByTestId(`module-settings-description-${created?.key}`)).toContainText(
+      '把关于咖啡手记的片段，慢慢收进自己的时间线。'
+    )
     await expect(page.getByTestId(`nav-item-${created?.key}`)).toHaveText('咖啡手记记录')
   })
 
@@ -211,27 +214,28 @@ test.describe('M4c custom modules and module deletion', () => {
 
     await notifyModulesChanged(page)
     await openSettings(page)
-    await expect(page.getByTestId(`custom-module-row-${coffee.id}`)).toBeVisible()
-    await expect(page.getByTestId(`custom-module-row-${plants.id}`)).toBeVisible()
+    await expect(page.getByTestId(`module-settings-row-${coffee.key}`)).toBeVisible()
+    await expect(page.getByTestId(`module-settings-row-${plants.key}`)).toBeVisible()
+    await expect(page.getByTestId('nav-item-books')).toBeVisible()
     await expect(page.getByTestId(`nav-item-${coffee.key}`)).toBeVisible()
     await expect(page.getByTestId(`nav-item-${plants.key}`)).toBeVisible()
 
-    await page.getByTestId(`custom-module-delete-${coffee.id}`).click()
+    await page.getByTestId(`module-settings-delete-${coffee.key}`).click()
     await expect(page.getByTestId('custom-module-delete-dialog')).toBeVisible()
     await expect(page.getByTestId('custom-module-delete-files')).not.toBeChecked()
     await page.getByTestId('custom-module-delete-confirm').click()
     await expect(page.getByTestId('custom-module-delete-dialog')).toHaveCount(0)
-    await expect(page.getByTestId(`custom-module-row-${coffee.id}`)).toHaveCount(0)
+    await expect(page.getByTestId(`module-settings-row-${coffee.key}`)).toHaveCount(0)
     await expect(page.getByTestId(`nav-item-${coffee.key}`)).toHaveCount(0)
     expect(existsSync(coffeePath)).toBe(true)
 
-    await page.getByTestId(`custom-module-delete-${plants.id}`).click()
+    await page.getByTestId(`module-settings-delete-${plants.key}`).click()
     await expect(page.getByTestId('custom-module-delete-dialog')).toBeVisible()
     await expect(page.getByTestId('custom-module-delete-files')).not.toBeChecked()
     await page.getByTestId('custom-module-delete-files').check()
     await page.getByTestId('custom-module-delete-confirm').click()
     await expect(page.getByTestId('custom-module-delete-dialog')).toHaveCount(0)
-    await expect(page.getByTestId('custom-module-empty')).toBeVisible()
+    await expect(page.getByTestId(`module-settings-row-${plants.key}`)).toHaveCount(0)
     await expect(page.getByTestId(`nav-item-${plants.key}`)).toHaveCount(0)
     expect(existsSync(plantPath)).toBe(false)
     expect(existsSync(coffeePath)).toBe(true)
@@ -240,14 +244,22 @@ test.describe('M4c custom modules and module deletion', () => {
     expect(after.some((module) => module.key === coffee.key)).toBe(false)
     expect(after.some((module) => module.key === plants.key)).toBe(false)
 
+    await page.getByTestId('module-settings-delete-books').click()
+    await expect(page.getByTestId('custom-module-delete-dialog')).toBeVisible()
+    await page.getByTestId('custom-module-delete-confirm').click()
+    await expect(page.getByTestId('custom-module-delete-dialog')).toHaveCount(0)
+    await expect(page.getByTestId('module-settings-row-books')).toHaveCount(0)
+    await expect(page.getByTestId('nav-item-books')).toHaveCount(0)
+
+    const readingAgain = await createCustomModule(page, { name: '阅读', fields: [] })
+    await notifyModulesChanged(page)
+    await expect(page.getByTestId(`nav-item-${readingAgain.key}`)).toHaveText('阅读记录')
+
     const presetDelete = await page.evaluate(async () => {
       const planner = (window as unknown as { planner: PlannerApi }).planner
-      return planner.modules.deleteCustomModule({ moduleKey: 'books', deleteFiles: false })
+      return planner.modules.deleteCustomModule({ moduleKey: 'movies', deleteFiles: false })
     })
-    expect(presetDelete.ok).toBe(false)
-    if (!presetDelete.ok) {
-      expect(presetDelete.error.message).toBe('只能删除自定义模块')
-    }
+    expect(presetDelete.ok).toBe(true)
   })
 
   test('E2E-CUSTOM-04 adds a custom module through a modal and lets fields be added or removed', async ({
@@ -283,7 +295,7 @@ test.describe('M4c custom modules and module deletion', () => {
       { key: 'field_1', label: '名字', type: 'text', required: false },
       { key: 'field_2', label: '生日', type: 'date', required: true }
     ])
-    await expect(page.getByTestId(`custom-module-row-${created?.id}`)).toBeVisible()
+    await expect(page.getByTestId(`module-settings-row-${created?.key}`)).toBeVisible()
     await expect(page.getByTestId(`nav-item-${created?.key}`)).toHaveText('宠物记录')
   })
 })

@@ -28,7 +28,6 @@ export function NotebookQuickInput({
   inputTestId,
   ariaLabel,
   placeholder,
-  hint,
   maxLength,
   inputMode = 'text',
   children,
@@ -106,7 +105,6 @@ export function NotebookQuickInput({
           onBlur={handleBlur}
         />
       </div>
-      <p className="notebook-quick-hint">{hint ?? '写完按回车或点别处保存，Esc 取消。'}</p>
       {error && (
         <p
           className="notebook-quick-error"

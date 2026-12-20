@@ -17,9 +17,22 @@ export interface CustomModuleFieldInput {
   required: boolean
 }
 
+export const MAX_MODULE_NAME_LENGTH = 30
+export const MAX_MODULE_DESCRIPTION_LENGTH = 200
+export const COVER_ZOOM_MIN = 1
+export const COVER_ZOOM_MAX = 3
+export const COVER_OFFSET_LIMIT = 80
+
 export interface CreateCustomModuleInput {
   name: string
+  description?: string
   fields: CustomModuleFieldInput[]
+}
+
+export interface UpdateModuleDefinitionInput {
+  moduleKey: string
+  name: string
+  description: string
 }
 
 export interface DeleteCustomModuleInput {
@@ -32,6 +45,7 @@ export interface ModuleDefinition {
   key: string
   name: string
   kind: ModuleKind
+  description: string
   fields: ModuleFieldDefinition[]
   createdAt: string
 }
@@ -45,6 +59,10 @@ export interface ModuleItem {
   extra: Record<string, string | number>
   reflection: string
   photoPaths: string[]
+  coverPath: string | null
+  coverZoom: number
+  coverOffsetX: number
+  coverOffsetY: number
   createdAt: string
 }
 
@@ -60,6 +78,10 @@ export interface CreateModuleItemInput {
   extra: Record<string, unknown>
   reflection?: string
   photoPaths?: string[]
+  coverPath?: string | null
+  coverZoom?: number
+  coverOffsetX?: number
+  coverOffsetY?: number
 }
 
 export interface UpdateModuleItemInput extends CreateModuleItemInput {
@@ -83,6 +105,10 @@ const MODULE_TITLE_LABELS: Readonly<Record<PlannerModuleKey, string>> = {
 
 export function getModuleTitleLabel(moduleKey: string): string {
   return MODULE_TITLE_LABELS[moduleKey as PlannerModuleKey] ?? '名称'
+}
+
+export function defaultModuleDescription(moduleName: string): string {
+  return `把关于${moduleName}的片段，慢慢收进自己的时间线。`
 }
 
 export function getModulePresentation(moduleKey: string): PresetModuleDefinition | undefined {

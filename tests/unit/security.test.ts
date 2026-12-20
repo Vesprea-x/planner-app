@@ -6,6 +6,7 @@ import type {
   CreateModuleItemInput,
   DeleteCustomModuleInput,
   DeleteModuleItemInput,
+  UpdateModuleDefinitionInput,
   UpdateModuleItemInput
 } from '../../src/shared/modules'
 import type {
@@ -94,6 +95,7 @@ describe('M0 bridge and window policy', () => {
       'deleteItem',
       'getDefinitions',
       'createCustomModule',
+      'updateModuleDefinition',
       'deleteCustomModule'
     ])
     expect(Object.keys(api.attachments)).toEqual(['importFiles', 'preview', 'open', 'cleanup'])
@@ -238,8 +240,14 @@ describe('M0 bridge and window policy', () => {
       moduleKey: 'custom-00000000-0000-4000-8000-000000000000',
       deleteFiles: true
     }
+    const moduleDefinitionUpdateInput: UpdateModuleDefinitionInput = {
+      moduleKey: 'books',
+      name: '阅读书单',
+      description: '读过的书都收在这里。'
+    }
     await api.modules.getDefinitions()
     await api.modules.createCustomModule(customModuleCreateInput)
+    await api.modules.updateModuleDefinition(moduleDefinitionUpdateInput)
     await api.modules.deleteCustomModule(customModuleDeleteInput)
 
     const wishCreateInput: CreateWishInput = {
@@ -339,6 +347,7 @@ describe('M0 bridge and window policy', () => {
       { channel: IPC_CHANNELS.financeDeleteRecord, args: [financeDeleteInput] },
       { channel: IPC_CHANNELS.modulesGetDefinitions, args: [] },
       { channel: IPC_CHANNELS.modulesCreateCustomModule, args: [customModuleCreateInput] },
+      { channel: IPC_CHANNELS.modulesUpdateDefinition, args: [moduleDefinitionUpdateInput] },
       { channel: IPC_CHANNELS.modulesDeleteCustomModule, args: [customModuleDeleteInput] },
       { channel: IPC_CHANNELS.wishesGet, args: [] },
       { channel: IPC_CHANNELS.wishesEvaluate, args: [] },

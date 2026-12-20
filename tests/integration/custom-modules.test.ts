@@ -260,15 +260,15 @@ describe('M4c custom modules and module deletion', () => {
     const keptPhoto = addModulePhoto(coffee.key, '一杯拿铁', '拿铁.png')
     const removedPhoto = addModulePhoto(plants.key, '一盆薄荷', '薄荷.png')
 
-    expect(() =>
-      modules.deleteCustomModule({ moduleKey: 'books', deleteFiles: false })
-    ).toThrow('只能删除自定义模块')
+    const presetDefinitions = modules.deleteCustomModule({ moduleKey: 'books', deleteFiles: false })
+    expect(presetDefinitions.some((module) => module.key === 'books')).toBe(false)
+    expect(presetDefinitions.filter((module) => module.kind === 'preset')).toHaveLength(5)
     expect(() =>
       modules.deleteCustomModule({ moduleKey: coffee.key, deleteFiles: 'yes' as unknown as boolean })
     ).toThrow('删除附件选项无效')
 
     const definitions = modules.deleteCustomModule({ moduleKey: coffee.key, deleteFiles: false })
-    expect(definitions).toHaveLength(definitionsBefore.length + 1)
+    expect(definitions).toHaveLength(definitionsBefore.length)
     expect(definitions.some((module) => module.key === coffee.key)).toBe(false)
     expect(attachmentExists(keptPhoto)).toBe(true)
 
@@ -281,6 +281,6 @@ describe('M4c custom modules and module deletion', () => {
     modules.deleteCustomModule({ moduleKey: plants.key, deleteFiles: true })
     expect(attachmentExists(removedPhoto)).toBe(false)
     expect(modules.listDefinitions().some((module) => module.key === plants.key)).toBe(false)
-    expect(modules.listDefinitions().filter((module) => module.kind === 'preset')).toHaveLength(6)
+    expect(modules.listDefinitions().filter((module) => module.kind === 'preset')).toHaveLength(5)
   })
 })

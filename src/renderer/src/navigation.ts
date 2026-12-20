@@ -1,5 +1,6 @@
 import { currentMonthKey, todayKey } from '../../shared/date'
 import { isCustomModuleKey, type ModuleDefinition } from '../../shared/modules'
+import { getModulePresentation } from '../../shared/modules'
 import type { PlannerModuleKey } from '../../shared/presets'
 import { PRESET_MODULES } from '../../shared/presets'
 
@@ -67,15 +68,17 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 export const MODULES_CHANGED_EVENT = 'planner:modules-changed'
 
-export function buildNavItems(customModules: readonly ModuleDefinition[]): NavItem[] {
-  const customItems = customModules
-    .filter((module) => module.kind === 'custom')
-    .map((module) => ({
-      key: module.key as NavKey,
-      label: `${module.name}记录`,
-      glyph: Array.from(module.name.trim())[0] ?? '记'
-    }))
-  return [...PLANNER_ITEMS, MATRIX_ITEM, ...MODULE_ITEMS, ...customItems, ...OTHER_ITEMS]
+export function buildNavItems(modules: readonly ModuleDefinition[]): NavItem[] {
+  const moduleItems = modules.map((module) => ({
+    key: module.key as NavKey,
+    label: `${module.name}记录`,
+    glyph:
+      (getModulePresentation(module.key) &&
+        MODULE_GLYPHS[module.key as PlannerModuleKey]) ||
+      Array.from(module.name.trim())[0] ||
+      '记'
+  }))
+  return [...PLANNER_ITEMS, MATRIX_ITEM, ...moduleItems, ...OTHER_ITEMS]
 }
 
 export function notifyModulesChanged(): void {

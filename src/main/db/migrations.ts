@@ -1,5 +1,10 @@
 import type Database from 'better-sqlite3'
-import { effectivePlannerScopes, parseStoredScopes } from '../../shared/habits'
+import {
+  basePlannerScope,
+  effectivePlannerScopes,
+  parseStoredScopes
+} from '../../shared/habits'
+import { defaultModuleDescription } from '../../shared/modules'
 import { PLANNER_SCOPES, type PlannerScope } from '../../shared/presets'
 
 export interface Migration {
@@ -232,12 +237,45 @@ function createPeriodicPlanSchema(db: Database.Database): void {
   }
 }
 
+function createModuleMetadataAndCoverSchema(db: Database.Database): void {
+  db.exec(`
+    ALTER TABLE module_defs ADD COLUMN description TEXT NOT NULL DEFAULT '';
+    ALTER TABLE module_items ADD COLUMN cover_path TEXT;
+    ALTER TABLE module_items ADD COLUMN cover_zoom REAL NOT NULL DEFAULT 1;
+    ALTER TABLE module_items ADD COLUMN cover_offset_x REAL NOT NULL DEFAULT 0;
+    ALTER TABLE module_items ADD COLUMN cover_offset_y REAL NOT NULL DEFAULT 0;
+  `)
+
+  const modules = db.prepare('SELECT id, name FROM module_defs').all() as {
+    id: number
+    name: string
+  }[]
+  const updateDescription = db.prepare('UPDATE module_defs SET description = ? WHERE id = ?')
+  for (const module of modules) {
+    updateDescription.run(defaultModuleDescription(module.name), module.id)
+  }
+
+  const habits = db.prepare('SELECT id, scope FROM habits').all() as {
+    id: number
+    scope: string
+  }[]
+  const updateScope = db.prepare('UPDATE habits SET scope = ? WHERE id = ?')
+  for (const habit of habits) {
+    updateScope.run(JSON.stringify([basePlannerScope(parseStoredScopes(habit.scope))]), habit.id)
+  }
+}
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'initial_schema', up: createInitialSchema },
   {
     version: 2,
     name: 'periodic_plan_tasks_and_diary',
     up: createPeriodicPlanSchema
+  },
+  {
+    version: 3,
+    name: 'module_metadata_cover_images_and_base_scopes',
+    up: createModuleMetadataAndCoverSchema
   }
 ]
 

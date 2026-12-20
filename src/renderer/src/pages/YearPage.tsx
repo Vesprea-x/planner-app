@@ -219,9 +219,6 @@ function YearEditor({
             )
           })}
         </div>
-        <p className="period-subtle">
-          全年 {data.totalDays} 天 · 月小红花由当月的习惯次数和自己的待办一起点亮。
-        </p>
       </section>
 
       <div className="year-middle">
@@ -245,13 +242,12 @@ function YearEditor({
           />
           {goals.length === 0 ? (
             <div className="period-empty-notebook" data-testid="year-goals-empty">
-              <p>写下今年最想完成的一两件事，让它有一个被看见的位置。</p>
+              <p>还没有年度目标。</p>
               <NotebookQuickInput
                 testId="year-goals-empty-quick"
                 inputTestId="year-goal-empty-input"
                 ariaLabel="快速写下第一个年度目标"
-                placeholder="写下一个年度目标，回车或点别处保存…"
-                hint="回车或点别处保存；也可以点新增目标，继续补充第二条、第三条。"
+                placeholder="写下一个年度目标…"
                 onSubmit={quickAddGoal}
               />
             </div>
@@ -290,7 +286,6 @@ function YearEditor({
           <PeriodPanelHeading
             kicker="这一年的小坚持"
             title="年度习惯"
-            aside={<span className="period-help">按年度目标次数实时汇总</span>}
           />
           <PeriodHabitList
             prefix="year"
@@ -298,7 +293,7 @@ function YearEditor({
             periodKey={data.key}
             habits={data.habits}
             onChanged={onChanged}
-            emptyHint="还没有这年要做的习惯。去习惯管理里创建一个包含年计划的习惯吧。"
+            emptyHint="还没有这年要做的习惯。"
           />
           <PeriodRewardList prefix="year" rewards={data.rewards} />
           <PlanTaskList

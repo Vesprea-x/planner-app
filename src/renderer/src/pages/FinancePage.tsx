@@ -230,7 +230,7 @@ export function FinancePage() {
 
           {data.records.length === 0 ? (
             <p className="finance-empty-text" data-testid="finance-empty">
-              这一页还是空白，点一下「记一笔」开始记录。
+              这个月还没有记账。
             </p>
           ) : (
             <div className="finance-table-wrap" data-testid="finance-list">

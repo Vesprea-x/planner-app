@@ -4,11 +4,10 @@ import { Link } from 'react-router-dom'
 import type { ModuleDefinition } from '../../../shared/modules'
 import { notifyModulesChanged } from '../navigation'
 import { PreferencesPanel } from '../components/PreferencesPanel'
-import { NotebookQuickInput } from '../components/NotebookQuickInput'
 import { CustomModuleEditor } from './SettingsPage'
 
 /**
- * Appearance, backup, export and custom module management still live here, but
+ * Appearance, backup, export and record-module management still live here, but
  * the old “设置” page is no longer part of the main navigation. Habits and
  * rewards moved to their own page, and the diary took the old settings slot.
  */
@@ -17,7 +16,8 @@ export function PreferencesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
-  const [moduleEditing, setModuleEditing] = useState(false)
+  const [moduleEditorOpen, setModuleEditorOpen] = useState(false)
+  const [moduleEditTarget, setModuleEditTarget] = useState<ModuleDefinition | null>(null)
   const [moduleDeleteTarget, setModuleDeleteTarget] = useState<ModuleDefinition | null>(null)
   const [moduleDeleteFiles, setModuleDeleteFiles] = useState(false)
   const [moduleDeleteBusy, setModuleDeleteBusy] = useState(false)
@@ -58,17 +58,21 @@ export function PreferencesPage() {
     }
   }, [reloadToken])
 
-  async function quickCreateModule(name: string): Promise<void> {
-    if (!window.planner) {
-      throw new Error('未检测到桌面桥接接口')
-    }
-    const result = await window.planner.modules.createCustomModule({ name, fields: [] })
-    if (!result.ok) {
-      throw new Error(result.error.message)
-    }
-    setModules(result.data)
+  function openCreateModule(): void {
     setPageError(null)
-    notifyModulesChanged()
+    setModuleEditTarget(null)
+    setModuleEditorOpen(true)
+  }
+
+  function openEditModule(module: ModuleDefinition): void {
+    setPageError(null)
+    setModuleEditTarget(module)
+    setModuleEditorOpen(true)
+  }
+
+  function closeModuleEditor(): void {
+    setModuleEditorOpen(false)
+    setModuleEditTarget(null)
   }
 
   async function confirmModuleDelete(): Promise<void> {
@@ -89,19 +93,19 @@ export function PreferencesPage() {
       setModules(result.data)
       setModuleDeleteTarget(null)
       setModuleDeleteFiles(false)
+      setPageError(null)
       notifyModulesChanged()
     } finally {
       setModuleDeleteBusy(false)
     }
   }
 
-  function moduleCreated(next: ModuleDefinition[]): void {
+  function moduleSaved(next: ModuleDefinition[]): void {
     setModules(next)
-    setModuleEditing(false)
+    closeModuleEditor()
+    setPageError(null)
     notifyModulesChanged()
   }
-
-  const customModules = modules.filter((module) => module.kind === 'custom')
 
   return (
     <section className="page-surface period-page settings-page preferences-page" data-testid="preferences-page">
@@ -111,7 +115,6 @@ export function PreferencesPage() {
           <h2 className="page-title" data-testid="page-title">
             偏好设置
           </h2>
-          <p className="page-lead">把主题、备份和记录方式调成你喜欢的样子。</p>
         </div>
         <div className="page-heading-side">
           <Link to="/" className="period-back" data-testid="back-home">
@@ -135,7 +138,7 @@ export function PreferencesPage() {
       {loading ? (
         <div className="period-panel period-loading-panel" data-testid="preferences-loading">
           <Spin />
-          <span>正在整理偏好设置…</span>
+          <span>正在加载偏好设置…</span>
         </div>
       ) : error ? (
         <div className="period-panel period-error-panel" data-testid="preferences-error">
@@ -156,7 +159,6 @@ export function PreferencesPage() {
           >
             <header className="period-panel-heading">
               <div>
-                <p className="period-panel-kicker">自己的记录方式</p>
                 <h3>记录模块</h3>
               </div>
               <div className="period-panel-aside">
@@ -164,55 +166,62 @@ export function PreferencesPage() {
                   type="button"
                   className="period-action-button"
                   data-testid="custom-module-add"
-                  onClick={() => setModuleEditing(true)}
+                  onClick={openCreateModule}
                 >
                   添加模块
                 </button>
               </div>
             </header>
 
-            {customModules.length === 0 ? (
-              <div className="period-empty-notebook" data-testid="custom-module-empty">
-                <p>还没有自定义模块。把正在坚持的小事情也写进来吧。</p>
-                <NotebookQuickInput
-                  testId="custom-module-empty-quick"
-                  inputTestId="custom-module-empty-input"
-                  ariaLabel="快速写下第一个自定义模块名称"
-                  placeholder="写一个模块名，如 咖啡手记…"
-                  hint="回车或点别处保存为只使用固定字段的模块；自定义字段可点添加模块。"
-                  onSubmit={quickCreateModule}
-                />
+            {modules.length === 0 ? (
+              <div className="period-empty-notebook" data-testid="module-settings-empty">
+                <p>还没有记录模块。</p>
               </div>
             ) : (
-              <div className="settings-list" data-testid="custom-module-list">
-                {customModules.map((module) => (
+              <div className="settings-list" data-testid="module-settings-list">
+                {modules.map((module) => (
                   <article
                     className="settings-item"
-                    data-testid={`custom-module-row-${module.id}`}
+                    data-module-key={module.key}
+                    data-module-kind={module.kind}
+                    data-testid={`module-settings-row-${module.key}`}
                     key={module.id}
                   >
                     <div className="settings-item-main">
                       <h4>{module.name}</h4>
                       <div className="settings-chip-row">
-                        <span className="settings-chip">自定义模块</span>
                         <span className="settings-chip">
-                          {module.fields.length > 0
-                            ? `${module.fields.length} 个自定义字段`
-                            : '只使用固定字段'}
+                          {module.kind === 'preset' ? '默认模块' : '自定义模块'}
+                        </span>
+                        <span className="settings-chip">
+                          {module.fields.length > 0 ? `${module.fields.length} 个字段` : '固定字段'}
                         </span>
                       </div>
-                      <p className="settings-item-meta">
-                        自定义字段：
-                        {module.fields.length > 0
-                          ? module.fields.map((field) => field.label).join('、')
-                          : '暂无，使用名称、日期、感悟和附件'}
+                      <p
+                        className="settings-item-meta"
+                        data-testid={`module-settings-description-${module.key}`}
+                      >
+                        {module.description}
                       </p>
+                      {module.fields.length > 0 && (
+                        <p className="settings-item-meta">
+                          {module.fields.map((field) => field.label).join('、')}
+                        </p>
+                      )}
                     </div>
                     <div className="settings-item-actions">
                       <button
                         type="button"
+                        className="settings-link-button"
+                        data-testid={`module-settings-edit-${module.key}`}
+                        onClick={() => openEditModule(module)}
+                      >
+                        编辑
+                      </button>
+                      <button
+                        type="button"
                         className="settings-link-button is-danger"
-                        data-testid={`custom-module-delete-${module.id}`}
+                        data-testid={`module-settings-delete-${module.key}`}
                         onClick={() => {
                           setModuleDeleteTarget(module)
                           setModuleDeleteFiles(false)
@@ -226,20 +235,17 @@ export function PreferencesPage() {
                 ))}
               </div>
             )}
-
-            <p className="custom-module-note">
-              阅读、观影、运动、美食、学习、旅行和财务是内置模块，不能删除。
-            </p>
           </section>
 
           <PreferencesPanel />
         </div>
       )}
 
-      {moduleEditing && (
+      {moduleEditorOpen && (
         <CustomModuleEditor
-          onCancel={() => setModuleEditing(false)}
-          onSaved={moduleCreated}
+          initialModule={moduleEditTarget ?? undefined}
+          onCancel={closeModuleEditor}
+          onSaved={moduleSaved}
         />
       )}
 
@@ -300,8 +306,6 @@ export function PreferencesPage() {
           </div>
         </div>
       )}
-
-      <p className="settings-footnote">主题、备份和导出只作用于这台电脑上的计划本数据。</p>
     </section>
   )
 }

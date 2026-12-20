@@ -472,11 +472,6 @@ export function WishesPage() {
                   返回列表
                 </button>
               </div>
-              <p className="wish-inline-hint">
-                {editingWish
-                  ? '调整心愿内容或达成条件，保存后会重新计算达成状态。'
-                  : '像记一笔账一样写下愿望，再选一个把它点亮的条件。'}
-              </p>
               <WishEditor
                 key={editingWish ? `edit-${editingWish.id}` : 'new'}
                 initialWish={editingWish ?? undefined}
@@ -495,9 +490,6 @@ export function WishesPage() {
             <div className="module-empty-notebook wish-empty" data-testid="wish-empty">
               <div>
                 <h3>还没有心愿。</h3>
-                <p className="module-empty-copy">
-                  写下一个具体的愿望，再选一个能把它点亮的小条件。
-                </p>
               </div>
             </div>
           ) : (
@@ -648,7 +640,6 @@ export function WishesPage() {
           >
             <div>
               <h3 id="wish-reward-title">编辑习惯奖励</h3>
-              <p>奖励由习惯管理统一维护，保存后会同步到心愿页。</p>
             </div>
             <RewardEditor
               initial={rewardEditing}
@@ -801,7 +792,6 @@ function WishEditor({ initialWish, habits, modules, onSaved, onCancel }: WishEdi
               setDraft((previous) => ({ ...previous, content: event.target.value }))
             }
           />
-          <p className="wish-condition-hint">最多 200 字，写下一个让你想认真完成的目标。</p>
         </div>
 
         <div className="module-field module-field-wide">
@@ -830,9 +820,7 @@ function WishEditor({ initialWish, habits, modules, onSaved, onCancel }: WishEdi
         {isHabit && (
           <div className="module-field module-field-wide wish-condition-box">
             <span className="module-field-label">关联习惯<span className="module-required">*</span></span>
-            {habits.length === 0 ? (
-              <p className="wish-condition-hint">请先在设置里创建习惯。</p>
-            ) : (
+            {habits.length > 0 && (
               <div className="wish-habit-options" role="group" aria-label="选择关联习惯">
                 {habits.map((habit) => {
                   const checked = draft.habitIds.includes(habit.id)
@@ -877,11 +865,6 @@ function WishEditor({ initialWish, habits, modules, onSaved, onCancel }: WishEdi
                     </option>
                   ))}
                 </select>
-                <p className="wish-condition-hint">
-                  {draft.period === 'daily'
-                    ? '每日按当天日计划小红花口径判定：所有每日习惯都完成或休息时才达成。'
-                    : '周期必须位于所有关联习惯的有效范围内，且只选一个。'}
-                </p>
               </div>
               <div className="module-field">
                 <label className="module-checkbox-line">
@@ -899,9 +882,6 @@ function WishEditor({ initialWish, habits, modules, onSaved, onCancel }: WishEdi
                   />
                   <span>全部关联习惯均需全勤</span>
                 </label>
-                <p className="wish-condition-hint">
-                  不勾选表示任一关联习惯全勤即可；每日心愿按全局日计划小红花判定。
-                </p>
               </div>
             </div>
           </div>
@@ -909,9 +889,6 @@ function WishEditor({ initialWish, habits, modules, onSaved, onCancel }: WishEdi
 
         {isModule && (
           <div className="module-field module-field-wide wish-condition-box">
-            <p className="wish-condition-hint">
-              按记录的完成日期所属年份计数，不按创建时间。
-            </p>
             <div className="module-editor-fields">
               <div className="module-field">
                 <label className="module-field-label" htmlFor="wish-condition-module">
@@ -969,9 +946,6 @@ function WishEditor({ initialWish, habits, modules, onSaved, onCancel }: WishEdi
 
         {isFinance && (
           <div className="module-field module-field-wide wish-condition-box">
-            <p className="wish-condition-hint">
-              收入按当前自然{ FINANCE_PERIOD_LABELS[draft.financePeriod] }实时判断；支出按最近一个完整自然{ FINANCE_PERIOD_LABELS[draft.financePeriod] }判断，周期结束后才判定。
-            </p>
             <div className="module-editor-fields">
               <div className="module-field">
                 <label className="module-field-label" htmlFor="wish-condition-finance-type">
@@ -1035,23 +1009,11 @@ function WishEditor({ initialWish, habits, modules, onSaved, onCancel }: WishEdi
                     }))
                   }
                 />
-                <p className="wish-condition-hint">
-                  {draft.financeType === 'income'
-                    ? '收入目标：实际收入达到或超过该金额即达成。'
-                    : '支出目标：实际支出不超过该金额即达成。'}
-                </p>
               </div>
             </div>
           </div>
         )}
 
-        {draft.triggerType === 'manual' && (
-          <div className="module-field module-field-wide wish-condition-box">
-            <p className="wish-condition-hint">
-              手动心愿不会自动判定，在心愿卡片上点击“标记达成”来记录达成状态。
-            </p>
-          </div>
-        )}
       </div>
 
       {error && (

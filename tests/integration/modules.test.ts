@@ -538,4 +538,82 @@ describe('M4a preset record modules and attachments', () => {
     modules.deleteItem({ moduleKey: 'books', id: idC, deleteFiles: false })
     expect(existsSync(thirdAbsolute)).toBe(true)
   })
+
+  it('IT-MODULE-12 keeps cover transforms and cleans up cover files', () => {
+    const coverPath = attachments.importFiles({
+      files: [upload('cover.png')],
+      existingCount: 0
+    }).paths[0]!
+    const coverAbsolute = join(handle!.paths.attachments, getAttachmentFileName(coverPath))
+
+    const withCover = modules.createItem({
+      moduleKey: 'books',
+      title: '带封面的书',
+      extra: { book_type: '文学', finish_date: '2026-12-21' },
+      coverPath,
+      coverZoom: 1.5,
+      coverOffsetX: 20,
+      coverOffsetY: -15
+    })
+    const item = withCover.items[0]!
+    expect(item.coverPath).toBe(coverPath)
+    expect(item.coverZoom).toBe(1.5)
+    expect(item.coverOffsetX).toBe(20)
+    expect(item.coverOffsetY).toBe(-15)
+    expect(existsSync(coverAbsolute)).toBe(true)
+
+    const preserved = modules.updateItem({
+      id: item.id,
+      moduleKey: 'books',
+      title: '带封面的书（修订）',
+      extra: { book_type: '文学', finish_date: '2026-12-21' }
+    })
+    expect(preserved.items[0]).toMatchObject({
+      title: '带封面的书（修订）',
+      coverPath,
+      coverZoom: 1.5,
+      coverOffsetX: 20,
+      coverOffsetY: -15
+    })
+
+    reopen()
+    const persisted = modules.getPage('books').items.find((entry) => entry.id === item.id)
+    expect(persisted).toMatchObject({
+      coverPath,
+      coverZoom: 1.5,
+      coverOffsetX: 20,
+      coverOffsetY: -15
+    })
+    expect(existsSync(coverAbsolute)).toBe(true)
+
+    const cleared = modules.updateItem({
+      id: item.id,
+      moduleKey: 'books',
+      title: '带封面的书（修订）',
+      extra: { book_type: '文学', finish_date: '2026-12-21' },
+      coverPath: null
+    })
+    expect(cleared.items[0]).toMatchObject({
+      coverPath: null,
+      coverZoom: 1,
+      coverOffsetX: 0,
+      coverOffsetY: 0
+    })
+    expect(existsSync(coverAbsolute)).toBe(false)
+  })
+
+  it('IT-MODULE-13 updates preset module name/description without changing its fields', () => {
+    const before = modules.listDefinitions().find((entry) => entry.key === 'books')!
+    const updated = modules.updateModuleDefinition({
+      moduleKey: 'books',
+      name: '阅读笔记',
+      description: '读过的书，都收在这里。'
+    })
+    const books = updated.find((entry) => entry.key === 'books')!
+    expect(books.name).toBe('阅读笔记')
+    expect(books.description).toBe('读过的书，都收在这里。')
+    expect(books.kind).toBe('preset')
+    expect(books.fields).toEqual(before.fields)
+    expect(updated).toHaveLength(6)
+  })
 })

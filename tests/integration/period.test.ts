@@ -83,7 +83,7 @@ describe('M3 period progress, notes and yearly goals', () => {
       {
         habitId,
         name: '阅读',
-        scope: ['weekly', 'monthly', 'yearly'],
+        scope: ['weekly'],
         period: 'weekly',
         count: 2,
         target: 3,
@@ -136,7 +136,7 @@ describe('M3 period progress, notes and yearly goals', () => {
       {
         habitId,
         name: '跑步',
-        scope: ['monthly', 'yearly'],
+        scope: ['monthly'],
         period: 'monthly',
         count: 2,
         target: 2,

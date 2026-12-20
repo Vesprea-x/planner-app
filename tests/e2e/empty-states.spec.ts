@@ -110,9 +110,13 @@ test.describe('M9 revised empty states', () => {
       .toEqual(['完成一次半程马拉松'])
 
     await openSettings(page)
-    await expect(page.getByTestId('custom-module-empty-input')).toBeVisible({ timeout: 30_000 })
-    await page.getByTestId('custom-module-empty-input').fill('咖啡手记')
-    await page.getByTestId('custom-module-empty-input').press('Enter')
+    await page.getByTestId('custom-module-add').click()
+    await expect(page.getByTestId('custom-module-modal')).toBeVisible({ timeout: 30_000 })
+    await page.getByTestId('custom-module-name-input').fill('咖啡手记')
+    await page.getByTestId('custom-module-field-remove-0').click()
+    await page.getByTestId('custom-module-save').click()
+    await expect(page.getByTestId('custom-module-modal')).toHaveCount(0)
+    await expect(page.getByTestId('custom-module-form-error')).toHaveCount(0)
     await expect
       .poll(async () =>
         (await getModuleDefinitions(page)).some(

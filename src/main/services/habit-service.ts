@@ -1,8 +1,8 @@
 import type Database from 'better-sqlite3'
 import {
-  effectivePlannerScopes,
   habitIncludesScope,
   isPlannerScope,
+  normalizePlannerScopes,
   parseStoredScopes,
   type CreateHabitInput,
   type CreateRewardInput,
@@ -94,7 +94,7 @@ function parseInputScopes(value: unknown): PlannerScope[] {
       throw new Error('习惯周期参数无效')
     }
   }
-  return effectivePlannerScopes(value as PlannerScope[])
+  return normalizePlannerScopes(value as PlannerScope[])
 }
 
 function parseRestAllowance(value: unknown): HabitRestAllowance {

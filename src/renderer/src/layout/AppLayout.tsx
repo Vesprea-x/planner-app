@@ -23,7 +23,7 @@ export interface AppLayoutProps {
 
 export function AppLayout({ info, status, children }: AppLayoutProps) {
   const [collapsed, setCollapsed] = useState(false)
-  const [customModules, setCustomModules] = useState<ModuleDefinition[]>([])
+  const [modules, setModules] = useState<ModuleDefinition[]>([])
   const location = useLocation()
   const navigate = useNavigate()
   const activeKey = getActiveNavKey(location.pathname)
@@ -38,7 +38,7 @@ export function AppLayout({ info, status, children }: AppLayoutProps) {
       try {
         const result = await window.planner.modules.getDefinitions()
         if (active && result.ok) {
-          setCustomModules(result.data.filter((module) => module.kind === 'custom'))
+          setModules(result.data)
         }
       } catch {
         // Navigation still works for built-in pages when module definitions cannot load.
@@ -58,7 +58,7 @@ export function AppLayout({ info, status, children }: AppLayoutProps) {
 
   const menuItems = useMemo(
     () =>
-      buildNavItems(customModules).map((item) => ({
+      buildNavItems(modules).map((item) => ({
         key: item.key,
         title: item.label,
         icon: (
@@ -68,7 +68,7 @@ export function AppLayout({ info, status, children }: AppLayoutProps) {
         ),
         label: <span data-testid={`nav-item-${item.key}`}>{item.label}</span>
       })),
-    [customModules]
+    [modules]
   )
 
   return (

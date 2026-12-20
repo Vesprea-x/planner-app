@@ -4799,3 +4799,150 @@ select:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Record-cover cards: a fixed portrait frame, with centered title/date below. */
+.module-record-card {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: center;
+}
+
+.record-cover-frame {
+  display: block;
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--planner-primary-soft);
+}
+
+.record-cover-default,
+.record-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.record-cover-image {
+  object-fit: contain;
+  transform-origin: center;
+  will-change: transform;
+  user-select: none;
+}
+
+.module-record-caption {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 68px;
+  padding: 8px 16px 10px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.module-record-caption .record-card-title,
+.module-record-caption .record-card-date {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.module-record-caption .record-card-title {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.module-record-add {
+  min-height: 360px;
+  aspect-ratio: 3 / 4;
+}
+
+.module-record-add .record-add-circle {
+  margin-bottom: 2px;
+}
+
+/* Cover picker in the record editor. */
+.module-cover-editor {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.module-cover-preview {
+  display: grid;
+  place-items: center;
+  flex: 0 0 148px;
+  width: 148px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid rgba(var(--planner-primary-rgb), 0.14);
+  border-radius: 14px;
+  background: var(--planner-primary-soft);
+  box-shadow: 0 8px 20px rgba(var(--planner-shadow-rgb), 0.08);
+}
+
+.module-cover-preview .record-cover-default {
+  width: 100%;
+  height: 100%;
+}
+
+.module-cover-controls {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.module-cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.module-cover-adjust {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.module-cover-adjust label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--planner-muted);
+  font-size: 12px;
+}
+
+.module-cover-adjust input[type='range'] {
+  width: 100%;
+  accent-color: var(--planner-primary);
+}
+
+@media (max-width: 760px) {
+  .module-cover-editor {
+    flex-direction: column;
+  }
+
+  .module-cover-preview {
+    flex-basis: auto;
+    width: 128px;
+  }
+
+  .module-cover-adjust {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3'
+import { defaultModuleDescription } from '../../shared/modules'
 import { DEFAULT_HABITS, PRESET_MODULES } from '../../shared/presets'
 import { DEFAULT_SETTINGS, SETTING_KEYS } from '../../shared/settings'
 
@@ -23,11 +24,17 @@ export function seedDatabase(db: Database.Database): boolean {
     const now = new Date().toISOString()
 
     const insertModule = db.prepare(
-      `INSERT OR IGNORE INTO module_defs (module_key, name, kind, fields_json, created_at)
-       VALUES (?, ?, 'preset', ?, ?)`
+      `INSERT OR IGNORE INTO module_defs (module_key, name, description, kind, fields_json, created_at)
+       VALUES (?, ?, ?, 'preset', ?, ?)`
     )
     for (const module of PRESET_MODULES) {
-      insertModule.run(module.key, module.name, JSON.stringify(module.fields), now)
+      insertModule.run(
+        module.key,
+        module.name,
+        defaultModuleDescription(module.name),
+        JSON.stringify(module.fields),
+        now
+      )
     }
 
     const insertHabit = db.prepare(

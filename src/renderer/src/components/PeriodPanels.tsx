@@ -12,19 +12,6 @@ const PERIOD_LABELS: Record<PeriodViewScope, string> = {
   yearly: '本年'
 }
 
-export function saveStateText(status: DebouncedSaveState['status']): string {
-  if (status === 'pending') {
-    return '等待保存…'
-  }
-  if (status === 'saving') {
-    return '保存中…'
-  }
-  if (status === 'error') {
-    return '保存失败'
-  }
-  return '已保存'
-}
-
 export function SaveIndicator({
   testId,
   state
@@ -34,13 +21,11 @@ export function SaveIndicator({
 }) {
   return (
     <span
-      className={`save-status is-${state.status}`}
+      className="save-status sr-only"
       data-testid={testId}
       data-status={state.status}
-      title={state.error ?? saveStateText(state.status)}
-    >
-      {saveStateText(state.status)}
-    </span>
+      aria-hidden="true"
+    />
   )
 }
 

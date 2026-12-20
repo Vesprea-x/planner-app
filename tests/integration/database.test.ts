@@ -136,7 +136,7 @@ describe('M0 SQLite baseline', () => {
     expect(JSON.parse(persisted?.value ?? 'null')).toEqual({ ok: true })
     expect(handle.connection.pragma('foreign_keys', { simple: true })).toBe(1)
     expect(String(handle.connection.pragma('journal_mode', { simple: true })).toLowerCase()).toBe('wal')
-    expect(handle.getSchemaVersion()).toBe(2)
+    expect(handle.getSchemaVersion()).toBe(3)
   })
 
   it('IT-SCHEMA-01 creates the required tables, constraints, cascades, indexes and rollback-safe migrations', () => {
@@ -147,7 +147,7 @@ describe('M0 SQLite baseline', () => {
     const versions = db
       .prepare('SELECT version, applied_at FROM schema_version ORDER BY version')
       .all() as { version: number; applied_at: string }[]
-    expect(versions.map((item) => item.version)).toEqual([1, 2])
+    expect(versions.map((item) => item.version)).toEqual([1, 2, 3])
     expect(versions.every((item) => typeof item.applied_at === 'string')).toBe(true)
     expect(db.pragma('foreign_key_check')).toEqual([])
 
