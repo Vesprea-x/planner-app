@@ -913,29 +913,12 @@ function ModuleViewer({
   const fields = module.fields
     .map((field) => ({ field, value: item.extra[field.key] }))
     .filter(({ value }) => value !== undefined && String(value).trim() !== '')
+  const notesTitle = module.key === 'books' ? '读书笔记' : '感悟'
 
   return (
     <article className="module-viewer period-panel" data-testid="module-view">
-      <div className="module-editor-heading">
-        <div>
-          <p className="period-panel-kicker">记录内容</p>
-          <h3 data-testid="module-view-title">{item.title}</h3>
-          <p className="module-viewer-date" data-testid="module-view-date">
-            {item.recordDate}
-          </p>
-        </div>
-        <button
-          className="module-form-cancel"
-          data-testid="module-view-back"
-          type="button"
-          onClick={onBack}
-        >
-          返回列表
-        </button>
-      </div>
-
       <div className="module-viewer-layout">
-        <div className="module-cover-preview module-viewer-cover">
+        <div className="module-cover-preview module-viewer-cover" data-testid="module-view-cover">
           <ModuleCoverArt
             path={item.coverPath}
             zoom={item.coverZoom}
@@ -944,7 +927,21 @@ function ModuleViewer({
           />
         </div>
 
-        <div className="module-viewer-content">
+        <div className="module-viewer-info" data-testid="module-view-info">
+          <div className="module-viewer-title-row">
+            <h3 className="module-viewer-title" data-testid="module-view-title">
+              {item.title}
+            </h3>
+            <button
+              className="module-form-cancel"
+              data-testid="module-view-back"
+              type="button"
+              onClick={onBack}
+            >
+              返回列表
+            </button>
+          </div>
+
           {fields.length > 0 && (
             <dl className="module-viewer-fields" data-testid="module-view-fields">
               {fields.map(({ field, value }) => (
@@ -955,15 +952,20 @@ function ModuleViewer({
               ))}
             </dl>
           )}
-
-          {item.reflection.trim() !== '' && (
-            <section className="module-viewer-reflection">
-              <h4>感想</h4>
-              <p data-testid="module-view-reflection">{item.reflection}</p>
-            </section>
-          )}
         </div>
       </div>
+
+      <section className="module-viewer-notes" data-testid="module-view-notes">
+        <h4 className="module-viewer-notes-title" data-testid="module-view-notes-title">
+          {notesTitle}
+        </h4>
+        <p
+          className="diary-content-view module-viewer-notes-paper"
+          data-testid="module-view-reflection"
+        >
+          {item.reflection}
+        </p>
+      </section>
 
       {item.photoPaths.length > 0 && (
         <div className="module-attachments">

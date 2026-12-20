@@ -36,7 +36,8 @@ test.describe('M11 viewers, compact cards and plan layout', () => {
       await createModuleItem(page, {
         moduleKey: 'books',
         title: `书 ${index}`,
-        extra: { book_type: '小说', finish_date: `2026-12-${String(index).padStart(2, '0')}` }
+        extra: { book_type: '小说', finish_date: `2026-12-${String(index).padStart(2, '0')}` },
+        reflection: '第一行读书笔记\n第二行继续'
       })
     }
     await page.reload()
@@ -78,7 +79,35 @@ test.describe('M11 viewers, compact cards and plan layout', () => {
     await firstRecord.click()
     await expect(page.getByTestId('module-view')).toBeVisible()
     await expect(page.getByTestId('module-view-title')).toHaveText('书 7')
+    await expect(page.getByTestId('module-view-field-book_type')).toHaveText('小说')
+    await expect(page.getByTestId('module-view-field-finish_date')).toHaveText('2026-12-07')
+    await expect(page.getByTestId('module-view-notes-title')).toHaveText('读书笔记')
+    await expect(page.getByTestId('module-view-reflection')).toContainText('第一行读书笔记')
     await expect(page.locator('[data-testid="module-view"] input, [data-testid="module-view"] textarea')).toHaveCount(0)
+
+    const detail = await page.evaluate(() => {
+      const view = document.querySelector('[data-testid="module-view"]') as HTMLElement
+      const cover = view.querySelector('[data-testid="module-view-cover"]')!.getBoundingClientRect()
+      const info = view.querySelector('[data-testid="module-view-info"]')!.getBoundingClientRect()
+      const notes = view.querySelector('[data-testid="module-view-notes"]')!.getBoundingClientRect()
+      const paper = view.querySelector('[data-testid="module-view-reflection"]') as HTMLElement
+      const paperStyle = getComputedStyle(paper)
+      return {
+        cover,
+        info,
+        notesTop: notes.top,
+        paperLineHeight: paperStyle.lineHeight,
+        paperBackgroundSize: paperStyle.backgroundSize
+      }
+    })
+    expect(detail.info.left).toBeGreaterThan(detail.cover.right - 0.5)
+    expect(Math.abs(detail.info.top - detail.cover.top)).toBeLessThanOrEqual(2)
+    expect(detail.notesTop).toBeGreaterThanOrEqual(
+      Math.max(detail.cover.bottom, detail.info.bottom) - 0.5
+    )
+    expect(detail.paperLineHeight).toBe('32px')
+    expect(detail.paperBackgroundSize).toContain('100% 32px')
+
     await page.getByTestId('module-view-edit').click()
     await expect(page.getByTestId('module-editor')).toBeVisible()
     await page.getByTestId('module-cancel-bottom').click()
@@ -172,7 +201,14 @@ test.describe('M11 viewers, compact cards and plan layout', () => {
     await page.getByTestId('diary-add').click()
     await page.getByTestId('diary-date-input').fill('2026-12-19')
     await page.getByTestId('diary-title-input').fill('纸上的线')
-    await page.getByTestId('diary-content-input').fill('第一行\n第二行\n第三行')
+    const diaryContent = page.getByTestId('diary-content-input')
+    await diaryContent.fill('第一行\n第二行\n第三行')
+    const editorStyle = await diaryContent.evaluate((element) => {
+      const computed = getComputedStyle(element)
+      return { lineHeight: computed.lineHeight, backgroundSize: computed.backgroundSize }
+    })
+    expect(editorStyle.lineHeight).toBe('32px')
+    expect(editorStyle.backgroundSize).toContain('100% 32px')
     await page.getByTestId('diary-save').click()
     await page.locator('[data-testid^="diary-card-"]').first().click()
     await expect(page.getByTestId('diary-view')).toBeVisible()
