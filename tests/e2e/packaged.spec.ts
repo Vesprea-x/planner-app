@@ -73,7 +73,7 @@ async function verifyPackagedApp(
     expect(page, `${label} should open its planner window`).toBeTruthy()
     await page.waitForSelector('[data-testid="home-page"]', { timeout: 30000 })
 
-    await expect(page.locator('[data-testid="schema-version"]')).toHaveText('4')
+    await expect(page.locator('[data-testid="schema-version"]')).toHaveText('5')
     await expect(page.locator('[data-testid="database-path"]')).toContainText(
       path.join(userDataDir, 'planner-data', 'planner.db'),
     )
@@ -98,7 +98,7 @@ async function verifyPackagedApp(
     })
     expect(status.ok).toBe(true)
     if (!status.ok) throw new Error(status.error.message)
-    expect(status.data.schemaVersion).toBe(4)
+    expect(status.data.schemaVersion).toBe(5)
     expect(status.data.journalMode.toLowerCase()).toBe('wal')
     expect(status.data.foreignKeysEnabled).toBe(true)
     expect(status.data.tables).toEqual(expect.arrayContaining([
@@ -112,7 +112,7 @@ async function verifyPackagedApp(
     })
     expect(overview.ok).toBe(true)
     if (!overview.ok) throw new Error(overview.error.message)
-    expect(overview.data.habits.map((habit) => habit.name)).toEqual(['读书', '运动', '喝水'])
+    expect(overview.data.habits.map((habit) => habit.name)).toEqual(['读书', '运动'])
 
     const backupsPath = path.join(userDataDir, 'planner-data', 'backups')
     await expect.poll(

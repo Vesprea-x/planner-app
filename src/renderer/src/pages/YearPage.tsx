@@ -11,7 +11,7 @@ import {
   SaveIndicator
 } from '../components/PeriodPanels'
 import { NotebookQuickInput } from '../components/NotebookQuickInput'
-import { YearPicker } from '../components/PeriodPickers'
+import { YearNavigator } from '../components/PeriodPickers'
 import { PlanTaskList } from '../components/PlanTaskList'
 
 function createGoalId(): string {
@@ -70,6 +70,11 @@ function YearBoard({ yearKey }: { yearKey: string }) {
     }
   }, [yearKey, reloadToken])
 
+  const numericYear = Number(yearKey)
+  const goToYear = (year: number): void => {
+    navigate(`/year/${String(year).padStart(4, '0')}`)
+  }
+
   return (
     <section className="page-surface period-page year-page" data-testid="year-page">
       <header className="page-heading">
@@ -78,18 +83,12 @@ function YearBoard({ yearKey }: { yearKey: string }) {
             年计划
           </h2>
           <p className="page-lead">把一整年的期待，放在可以看见的地方。</p>
-          <div className="period-facts-row">
-            <dl className="period-facts">
-              <div>
-                <dt>年份</dt>
-                <dd data-testid="year-key">{String(Number(yearKey))}</dd>
-              </div>
-            </dl>
-            <YearPicker
-              value={Number(yearKey)}
-              onChange={(year) => navigate(`/year/${String(year).padStart(4, '0')}`)}
-            />
-          </div>
+          <YearNavigator
+            year={numericYear}
+            onChange={goToYear}
+            onPrevious={() => goToYear(Math.max(1, numericYear - 1))}
+            onNext={() => goToYear(Math.min(9999, numericYear + 1))}
+          />
         </div>
         <div className="page-heading-side">
           {data?.periodFlower && (

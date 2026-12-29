@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Popover } from 'antd'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   formatChineseDate,
   getMonthGrid,
@@ -10,7 +9,7 @@ import {
   todayKey,
   toMonthKey
 } from '../../../shared/date'
-import { buildYearOptions } from '../components/PeriodPickers'
+import { MonthNavigator } from '../components/PeriodPickers'
 
 interface CalendarView {
   year: number
@@ -20,6 +19,7 @@ interface CalendarView {
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
 
 export function HomeCalendar() {
+  const navigate = useNavigate()
   const [today] = useState(() => todayKey())
   const [view, setView] = useState<CalendarView>(() => {
     const parts = parseDateKey(today)
@@ -28,59 +28,16 @@ export function HomeCalendar() {
       ? { year: parts.year, month: parts.month }
       : { year: now.getFullYear(), month: now.getMonth() + 1 }
   })
-  const [pickerOpen, setPickerOpen] = useState(false)
 
-  const todayParts = parseDateKey(today)
-  const currentYear = todayParts?.year ?? view.year
   const weeks = getMonthGrid(view.year, view.month)
   const monthKey = toMonthKey(view.year, view.month)
   const todayLabel = formatChineseDate(today, getWeekdayIndex(today))
-  const yearOptions = buildYearOptions(view.year, currentYear)
   const atFirstMonth = view.year === 1 && view.month === 1
   const atLastMonth = view.year === 9999 && view.month === 12
 
   const changeMonth = (delta: number) => {
     setView((current) => shiftMonth(current.year, current.month, delta))
   }
-
-  const pickerContent = (
-    <div className="calendar-picker" data-testid="calendar-picker">
-      <label className="picker-field">
-        <span>年份</span>
-        <select
-          data-testid="calendar-year-select"
-          value={view.year}
-          onChange={(event) => {
-            const year = Number(event.target.value)
-            setView((current) => ({ ...current, year }))
-          }}
-        >
-          {yearOptions.map((year) => (
-            <option key={year} value={year}>
-              {year} 年
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="picker-field">
-        <span>月份</span>
-        <select
-          data-testid="calendar-month-select"
-          value={view.month}
-          onChange={(event) => {
-            const month = Number(event.target.value)
-            setView((current) => ({ ...current, month }))
-          }}
-        >
-          {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
-            <option key={month} value={month}>
-              {month} 月
-            </option>
-          ))}
-        </select>
-      </label>
-    </div>
-  )
 
   return (
     <section className="page-surface" data-testid="home-page">
@@ -98,72 +55,21 @@ export function HomeCalendar() {
 
       <div className="calendar-panel">
         <div className="calendar-toolbar">
-          <button
-            type="button"
-            className="calendar-nav-button"
-            data-testid="calendar-prev"
-            aria-label="上一月"
-            title="上一月"
-            disabled={atFirstMonth}
-            onClick={() => changeMonth(-1)}
-          >
-            <span aria-hidden="true">▲</span>
-          </button>
-
-          <div className="calendar-title-group">
-            <Link
-              className="calendar-title-link"
-              data-testid="calendar-year"
-              data-year={view.year}
-              to={`/year/${String(view.year).padStart(4, '0')}`}
-              aria-label={`打开 ${view.year} 年的年计划`}
-            >
-              <span>{view.year}</span>
-              <small>年</small>
-            </Link>
-            <Link
-              className="calendar-title-link"
-              data-testid="calendar-month"
-              data-month={view.month}
-              to={`/month/${monthKey}`}
-              aria-label={`打开 ${view.year} 年 ${view.month} 月的月计划`}
-            >
-              <span>{view.month}</span>
-              <small>月</small>
-            </Link>
-
-            <Popover
-              content={pickerContent}
-              trigger="click"
-              open={pickerOpen}
-              onOpenChange={setPickerOpen}
-              placement="bottom"
-              arrow={false}
-              rootClassName="calendar-picker-popover"
-            >
-              <button
-                type="button"
-                className="calendar-picker-trigger"
-                data-testid="calendar-picker-trigger"
-                aria-label="选择年份和月份"
-                title="选择年份和月份"
-              >
-                <span aria-hidden="true">▾</span>
-              </button>
-            </Popover>
-          </div>
-
-          <button
-            type="button"
-            className="calendar-nav-button calendar-nav-next"
-            data-testid="calendar-next"
-            aria-label="下一月"
-            title="下一月"
-            disabled={atLastMonth}
-            onClick={() => changeMonth(1)}
-          >
-            <span aria-hidden="true">▼</span>
-          </button>
+          <MonthNavigator
+            year={view.year}
+            month={view.month}
+            testIdPrefix="calendar"
+            onYearChange={(year) => setView((current) => ({ ...current, year }))}
+            onMonthChange={(month) => setView((current) => ({ ...current, month }))}
+            onYearDoubleClick={() =>
+              navigate(`/year/${String(view.year).padStart(4, '0')}`)
+            }
+            onMonthDoubleClick={() => navigate(`/month/${monthKey}`)}
+            onPrevious={() => changeMonth(-1)}
+            onNext={() => changeMonth(1)}
+            previousDisabled={atFirstMonth}
+            nextDisabled={atLastMonth}
+          />
         </div>
 
         <div className="calendar-weekdays">

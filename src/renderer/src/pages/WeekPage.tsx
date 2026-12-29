@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Alert, Spin } from 'antd'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { getWeekStart, resolveWeekParam } from '../../../shared/date'
+import { addDays, getWeekStart, resolveWeekParam } from '../../../shared/date'
 import type { WeekPageData } from '../../../shared/period'
 import { useDebouncedSave } from '../hooks/useDebouncedSave'
 import {
@@ -10,7 +10,7 @@ import {
   PeriodRewardList,
   SaveIndicator
 } from '../components/PeriodPanels'
-import { WeekPicker } from '../components/PeriodPickers'
+import { WeekNavigator } from '../components/PeriodPickers'
 import { PlanTaskList } from '../components/PlanTaskList'
 
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const
@@ -76,22 +76,13 @@ function WeekBoard({ date }: { date: string }) {
             周计划
           </h2>
           <p className="page-lead">从周一到周日，把这一周慢慢排开。</p>
-          <div className="period-facts-row">
-            <dl className="period-facts">
-              <div>
-                <dt>周一</dt>
-                <dd data-testid="week-start">{weekStart}</dd>
-              </div>
-              <div>
-                <dt>周日</dt>
-                <dd data-testid="week-end">{data?.weekEnd ?? weekStart}</dd>
-              </div>
-            </dl>
-            <WeekPicker
-              value={weekStart}
-              onChange={(nextDate) => navigate(`/week/${getWeekStart(nextDate)}`)}
-            />
-          </div>
+          <WeekNavigator
+            weekStart={weekStart}
+            weekEnd={data?.weekEnd}
+            onChange={(nextDate) => navigate(`/week/${getWeekStart(nextDate)}`)}
+            onPrevious={() => navigate(`/week/${getWeekStart(addDays(weekStart, -7))}`)}
+            onNext={() => navigate(`/week/${getWeekStart(addDays(weekStart, 7))}`)}
+          />
         </div>
         <div className="page-heading-side">
           {data?.periodFlower && (

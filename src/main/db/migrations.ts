@@ -276,6 +276,25 @@ function createSingleHabitScopeSchema(db: Database.Database): void {
   }
 }
 
+/**
+ * Earlier seeds created 读书 / 运动 / 喝水 in one transaction, so their
+ * timestamps are identical. Remove only the seeded water habit; a water habit
+ * the user created later is left untouched.
+ */
+function removeDefaultWaterHabit(db: Database.Database): void {
+  db.prepare(
+    `DELETE FROM habits
+     WHERE name = '喝水'
+       AND EXISTS (
+         SELECT 1
+         FROM habits AS sibling
+         WHERE sibling.id <> habits.id
+           AND sibling.name IN ('读书', '运动')
+           AND sibling.created_at = habits.created_at
+       )`
+  ).run()
+}
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'initial_schema', up: createInitialSchema },
   {
@@ -292,6 +311,11 @@ export const MIGRATIONS: readonly Migration[] = [
     version: 4,
     name: 'single_habit_period',
     up: createSingleHabitScopeSchema
+  },
+  {
+    version: 5,
+    name: 'remove_default_water_habit',
+    up: removeDefaultWaterHabit
   }
 ]
 

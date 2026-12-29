@@ -26,17 +26,18 @@ test.describe('M1 route contract', () => {
     const year = Number(await page.getByTestId('calendar-year').getAttribute('data-year'))
     const month = Number(await page.getByTestId('calendar-month').getAttribute('data-month'))
 
-    await page.getByTestId('calendar-year').click()
+    await page.getByTestId('calendar-year').dblclick()
     await expectHash(page, `/year/${String(year).padStart(4, '0')}`)
     await expect(page.getByTestId('year-page')).toBeVisible()
     await expect(page.getByTestId('year-key')).toHaveText(String(year))
 
     await page.getByTestId('back-home').click()
     await expect(page.getByTestId('home-page')).toBeVisible()
-    await page.getByTestId('calendar-month').click()
+    await page.getByTestId('calendar-month').dblclick()
     await expectHash(page, `/month/${toMonthKey(year, month)}`)
     await expect(page.getByTestId('month-page')).toBeVisible()
-    await expect(page.getByTestId('month-key')).toHaveText(toMonthKey(year, month))
+    await expect(page.getByTestId('month-fact-year')).toHaveAttribute('data-year', String(year))
+    await expect(page.getByTestId('month-fact-month')).toHaveAttribute('data-month', String(month))
 
     await page.getByTestId('back-home').click()
     await expect(page.getByTestId('home-page')).toBeVisible()
@@ -100,17 +101,24 @@ test.describe('M1 route contract', () => {
     await openHash(page, '/month/2024-02')
     await expect(page.getByTestId('month-page')).toBeVisible()
     await expectHash(page, '/month/2024-02')
-    await expect(page.getByTestId('month-key')).toHaveText('2024-02')
+    await expect(page.getByTestId('month-fact-year')).toHaveAttribute('data-year', '2024')
+    await expect(page.getByTestId('month-fact-month')).toHaveAttribute('data-month', '2')
 
     await openHash(page, '/month/2025-13')
     await expect(page.getByTestId('month-page')).toBeVisible()
     await expectHash(page, `/month/${month}`)
-    await expect(page.getByTestId('month-key')).toHaveText(month)
+    await expect(page.getByTestId('month-fact-month')).toHaveAttribute(
+      'data-month',
+      String(Number(month.slice(5, 7)))
+    )
 
     await openHash(page, '/month')
     await expect(page.getByTestId('month-page')).toBeVisible()
     await expectHash(page, `/month/${month}`)
-    await expect(page.getByTestId('month-key')).toHaveText(month)
+    await expect(page.getByTestId('month-fact-month')).toHaveAttribute(
+      'data-month',
+      String(Number(month.slice(5, 7)))
+    )
 
     await openHash(page, '/year/2024')
     await expect(page.getByTestId('year-page')).toBeVisible()

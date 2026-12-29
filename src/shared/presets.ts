@@ -117,13 +117,5 @@ export const DEFAULT_HABITS: readonly DefaultHabit[] = [
     restAllowanceWeekly: 1,
     restAllowanceMonthly: 1,
     restAllowanceYearly: 1
-  },
-  {
-    name: '喝水',
-    scope: ['daily'],
-    restAllowanceDaily: 1,
-    restAllowanceWeekly: 1,
-    restAllowanceMonthly: 1,
-    restAllowanceYearly: 1
   }
 ]

@@ -19,12 +19,9 @@ test.describe('M3 monthly view', () => {
     const overview = await getHabitOverview(page)
     const reading = findHabitByName(overview, '读书')
     const sports = findHabitByName(overview, '运动')
-    const water = findHabitByName(overview, '喝水')
 
     await setHabitStates(page, reading.id, ['2026-12-15', '2026-12-16', '2026-12-17'], 'done')
     await setHabitStates(page, sports.id, ['2026-12-15', '2026-12-16'], 'done')
-    await setHabitStates(page, water.id, ['2026-12-15'], 'done')
-    await setHabitStates(page, water.id, ['2026-12-16'], 'rest')
 
     await openMonth(page, '2026-12')
     await expect(page.getByTestId('month-day-2026-12-15')).toContainText('15')
@@ -81,7 +78,7 @@ test.describe('M3 monthly view', () => {
     await expect(page.getByTestId(`month-reward-${reward.id}`)).toContainText(
       '本月完成晨跑，吃顿好的吧！'
     )
-    await expect(page.locator('.month-todo-panel .period-habit')).toHaveCount(4)
+    await expect(page.locator('.month-todo-panel .period-habit')).toHaveCount(3)
 
     await page.getByTestId(`month-habit-minus-${habit.id}`).click()
     await expect(page.getByTestId(`month-aggregate-${habit.id}`)).toHaveText(

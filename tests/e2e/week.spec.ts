@@ -92,7 +92,7 @@ test.describe('M9 weekly view', () => {
       '本周已记录 2 / 2 次'
     )
     await expect(page.getByTestId(`week-habit-flower-${habit.id}`)).toBeVisible()
-    await expect(page.locator('.week-todo-panel .period-habit')).toHaveCount(4)
+    await expect(page.locator('.week-todo-panel .period-habit')).toHaveCount(3)
 
     const tableBox = await page.locator('.week-table-panel').boundingBox()
     const sideBox = await page.locator('.week-side').boundingBox()

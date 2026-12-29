@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Alert, Spin } from 'antd'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import type { AppInfo, DatabaseStatus } from '../../shared/ipc'
+import { currentMonthKey, todayKey } from '../../shared/date'
 import { AppLayout } from './layout/AppLayout'
 import { DailyPage } from './pages/DailyPage'
 import { DiaryPage } from './pages/DiaryPage'
@@ -15,12 +16,21 @@ import { PreferencesPage } from './pages/PreferencesPage'
 import { WeekPage } from './pages/WeekPage'
 import { WishesPage } from './pages/WishesPage'
 import { YearPage } from './pages/YearPage'
-import {
-  DayIndexRedirect,
-  MonthIndexRedirect,
-  WeekIndexRedirect,
-  YearIndexRedirect
-} from './pages/PlaceholderPages'
+function DayIndexRedirect(): ReactNode {
+  return <Navigate to={`/day/${todayKey()}`} replace />
+}
+
+function WeekIndexRedirect(): ReactNode {
+  return <Navigate to={`/week/${todayKey()}`} replace />
+}
+
+function MonthIndexRedirect(): ReactNode {
+  return <Navigate to={`/month/${currentMonthKey()}`} replace />
+}
+
+function YearIndexRedirect(): ReactNode {
+  return <Navigate to={`/year/${new Date().getFullYear()}`} replace />
+}
 
 interface StartupState {
   loading: boolean

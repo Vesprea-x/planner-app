@@ -518,10 +518,10 @@ select:focus-visible {
 }
 
 .calendar-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 8px;
   margin-bottom: 18px;
 }
 
@@ -909,7 +909,7 @@ select:focus-visible {
   }
 
   .calendar-toolbar {
-    grid-template-columns: auto 1fr auto;
+    justify-content: center;
   }
 
   .calendar-nav-button {
@@ -5228,4 +5228,265 @@ select:focus-visible {
   color: var(--planner-text);
   font: inherit;
   font-size: 13px;
+}
+
+/* ---------- date navigation ---------- */
+.date-navigator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.date-step-button {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--planner-line);
+  border-radius: 50%;
+  background: var(--planner-panel);
+  color: color-mix(in srgb, var(--planner-primary) 55%, var(--planner-text));
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.date-step-button:hover:not(:disabled) {
+  border-color: rgba(var(--planner-primary-rgb), 0.28);
+  background: var(--planner-primary-soft);
+  color: var(--planner-primary-strong);
+}
+
+.date-step-button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.date-picker-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(var(--planner-primary-rgb), 0.06);
+}
+
+.date-picker-button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--planner-text);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.date-picker-button:hover {
+  background: var(--planner-panel);
+  color: var(--planner-primary-strong);
+}
+
+.date-picker-button small {
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.calendar-toolbar .date-picker-controls {
+  gap: 0;
+  padding: 3px;
+}
+
+.calendar-toolbar .date-picker-button {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.calendar-toolbar .date-picker-button small {
+  font-size: 11px;
+}
+
+.period-facts .date-picker-controls {
+  padding: 0;
+  background: transparent;
+}
+
+.period-facts .date-picker-button,
+.week-facts .date-picker-button,
+.year-facts .date-picker-button {
+  padding: 0 2px;
+  font-size: 12px;
+}
+
+.period-facts .date-picker-button small {
+  font-size: 9px;
+}
+
+.mini-calendar-navigator {
+  gap: 2px;
+}
+
+.mini-calendar-navigator .date-picker-controls {
+  padding: 0;
+  background: transparent;
+}
+
+.mini-calendar-navigator .date-picker-button {
+  padding: 2px 4px;
+  font-size: 14px;
+}
+
+.mini-calendar-navigator .date-picker-button small {
+  font-size: 9px;
+}
+
+.mini-calendar-navigator .date-step-button {
+  width: 22px;
+  height: 22px;
+  font-size: 8px;
+}
+
+.month-calendar-navigator .date-picker-controls {
+  padding: 0;
+  background: transparent;
+}
+
+.month-calendar-navigator .date-picker-button {
+  padding: 2px 5px;
+  font-size: 16px;
+}
+
+.month-calendar-navigator .date-picker-button small {
+  font-size: 10px;
+}
+
+.week-facts-row,
+.year-facts-row {
+  align-items: center;
+}
+
+.week-facts dd,
+.year-facts dd {
+  display: flex;
+  align-items: center;
+}
+
+.date-option-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 260px;
+  min-width: 208px;
+  overflow-y: auto;
+}
+
+.date-option-button {
+  padding: 7px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--planner-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.date-option-button:hover,
+.date-option-button.is-current {
+  border-color: rgba(var(--planner-primary-rgb), 0.22);
+  background: var(--planner-primary-soft);
+  color: var(--planner-primary-strong);
+  font-weight: 600;
+}
+
+.date-calendar-panel {
+  min-width: 262px;
+  gap: 10px;
+}
+
+.date-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.date-calendar-head .date-step-button {
+  width: 26px;
+  height: 26px;
+  font-size: 9px;
+}
+
+.date-calendar-title {
+  color: var(--planner-text);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.date-calendar-weekdays,
+.date-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+
+.date-calendar-weekdays span {
+  color: color-mix(in srgb, var(--planner-panel) 35%, var(--planner-text) 65%);
+  font-size: 10px;
+}
+
+.date-calendar-day {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--planner-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+}
+
+.date-calendar-day:hover {
+  background: var(--planner-primary-soft);
+  color: var(--planner-primary-strong);
+}
+
+.date-calendar-day.is-outside {
+  color: color-mix(in srgb, var(--planner-panel) 45%, var(--planner-text) 55%);
+  opacity: 0.55;
+}
+
+.date-calendar-day.is-current-week {
+  background: rgba(var(--planner-primary-rgb), 0.12);
+  color: var(--planner-primary-strong);
+  font-weight: 700;
+}
+
+.daily-date-step {
+  width: 24px;
+  height: 24px;
+  font-size: 9px;
 }

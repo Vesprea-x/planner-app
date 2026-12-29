@@ -10,11 +10,18 @@ import {
   type HabitDayState,
   type TimelineNote
 } from '../../../shared/daily'
-import { getMonthGrid, getWeekdayIndex, parseDateKey, resolveDayParam } from '../../../shared/date'
+import {
+  addDays,
+  getMonthGrid,
+  getWeekdayIndex,
+  parseDateKey,
+  resolveDayParam,
+  shiftMonth
+} from '../../../shared/date'
 import type { IpcResult } from '../../../shared/ipc'
 import { useDebouncedSave } from '../hooks/useDebouncedSave'
 import { NotebookQuickInput } from '../components/NotebookQuickInput'
-import { MonthYearPicker } from '../components/PeriodPickers'
+import { MonthNavigator } from '../components/PeriodPickers'
 import { PlanTaskList } from '../components/PlanTaskList'
 
 const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const
@@ -95,14 +102,17 @@ function DailyMiniCalendar({ date }: { date: string }) {
             </span>
           </div>
           <div className="mini-calendar-heading">
-            <h3 className="mini-calendar-month" data-testid="mini-calendar-month">
-              {view.year} 年 {view.month} 月
-            </h3>
-            <MonthYearPicker
+            <MonthNavigator
               year={view.year}
               month={view.month}
               testIdPrefix="day-calendar"
-              onChange={(year, month) => setView({ year, month })}
+              className="mini-calendar-navigator"
+              onYearChange={(year) => setView((current) => ({ ...current, year }))}
+              onMonthChange={(month) => setView((current) => ({ ...current, month }))}
+              onPrevious={() =>
+                setView((current) => shiftMonth(current.year, current.month, -1))
+              }
+              onNext={() => setView((current) => shiftMonth(current.year, current.month, 1))}
             />
           </div>
         </div>
@@ -379,7 +389,25 @@ function DailyBoard({ date }: { date: string }) {
             日计划
           </h2>
           <p className="page-lead daily-date-line">
+            <Link
+              to={`/day/${addDays(date, -1)}`}
+              className="date-step-button daily-date-step"
+              data-testid="day-prev"
+              aria-label="前一天"
+              title="前一天"
+            >
+              <span aria-hidden="true">▲</span>
+            </Link>
             <span data-testid="day-date">{date}</span>
+            <Link
+              to={`/day/${addDays(date, 1)}`}
+              className="date-step-button daily-date-step"
+              data-testid="day-next"
+              aria-label="后一天"
+              title="后一天"
+            >
+              <span aria-hidden="true">▼</span>
+            </Link>
             <span className="daily-weekday">{WEEKDAY_LABELS[getWeekdayIndex(date)]}</span>
             {day?.dailyFlower && (
               <span className="daily-flower" data-testid="day-flower" aria-label="今日全部完成">

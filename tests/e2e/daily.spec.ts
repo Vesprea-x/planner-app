@@ -69,7 +69,8 @@ test.describe('M2 daily plan', () => {
     const { page } = planner
     await openDay(page, DATE)
 
-    await expect(page.getByTestId('mini-calendar-month')).toHaveText('2026 年 12 月')
+    await expect(page.getByTestId('day-calendar-year')).toHaveAttribute('data-year', '2026')
+    await expect(page.getByTestId('day-calendar-month')).toHaveAttribute('data-month', '12')
     await expect(page.getByTestId('mini-calendar-selected')).toHaveText(DATE)
     const selected = page.getByTestId(`mini-calendar-day-${DATE}`)
     await expect(selected).toHaveClass(/\bis-selected\b/)
@@ -78,7 +79,8 @@ test.describe('M2 daily plan', () => {
 
     const nextDate = '2027-01-03'
     await openDay(page, nextDate)
-    await expect(page.getByTestId('mini-calendar-month')).toHaveText('2027 年 1 月')
+    await expect(page.getByTestId('day-calendar-year')).toHaveAttribute('data-year', '2027')
+    await expect(page.getByTestId('day-calendar-month')).toHaveAttribute('data-month', '1')
     await expect(page.getByTestId('mini-calendar-selected')).toHaveText(nextDate)
     await expect(page.getByTestId(`mini-calendar-day-${nextDate}`)).toHaveAttribute(
       'aria-current',
@@ -179,7 +181,7 @@ test.describe('M2 daily plan', () => {
     await openDay(page, DATE)
 
     const data = await getDaily(page, DATE)
-    expect(data.habits.map((habit) => habit.name)).toEqual(['读书', '运动', '喝水'])
+    expect(data.habits.map((habit) => habit.name)).toEqual(['读书', '运动'])
     const reading = findHabit(data, '读书')
 
     await expect(page.locator('.habit-checkbox:checked')).toHaveCount(0)
@@ -262,17 +264,17 @@ test.describe('M2 daily plan', () => {
     await openDay(page, DATE)
 
     const data = await getDaily(page, DATE)
-    const [first, second, third] = data.habits
+    const [first, second] = data.habits
     await expect(page.getByTestId('day-flower')).toHaveCount(0)
     await expect(page.locator('[data-testid^="habit-flower-"]')).toHaveCount(0)
 
-    for (const habit of [first, second, third]) {
+    for (const habit of [first, second]) {
       await page.getByTestId(`habit-checkbox-${habit.id}`).click()
       await expect(page.getByTestId(`habit-checkbox-${habit.id}`)).toBeChecked()
     }
 
     await expect(page.getByTestId('day-flower')).toBeVisible()
-    await expect(page.locator('[data-testid^="habit-flower-"]')).toHaveCount(3)
+    await expect(page.locator('[data-testid^="habit-flower-"]')).toHaveCount(2)
 
     await page.getByTestId(`habit-rest-${first.id}`).click()
     await expect(page.getByTestId(`habit-row-${first.id}`)).toHaveAttribute('data-state', 'rest')

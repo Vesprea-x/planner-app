@@ -9,6 +9,7 @@ import {
 } from '../../src/shared/date'
 import { findHabit, getDaily, openDay } from './daily-helpers'
 import {
+  createHabit,
   findHabitByName,
   getHabitOverview,
   setHabitStates
@@ -69,7 +70,12 @@ test.describe('M6 monthly habit matrix', () => {
     const overview = await getHabitOverview(page)
     const reading = findHabitByName(overview, '读书')
     const sport = findHabitByName(overview, '运动')
-    const water = findHabitByName(overview, '喝水')
+    const extraOverview = await createHabit(page, {
+      name: '散步',
+      scope: ['daily'],
+      restAllowance: { daily: 1, weekly: 1, monthly: 1, yearly: 1 }
+    })
+    const walk = findHabitByName(extraOverview, '散步')
 
     await setHabitStates(page, reading.id, [date], 'done')
     await setHabitStates(page, sport.id, [date], 'rest')
@@ -77,7 +83,7 @@ test.describe('M6 monthly habit matrix', () => {
     await openMatrix(page)
     const readingCell = page.getByTestId(`matrix-cell-${date}-${reading.id}`)
     const sportCell = page.getByTestId(`matrix-cell-${date}-${sport.id}`)
-    const waterCell = page.getByTestId(`matrix-cell-${date}-${water.id}`)
+    const walkCell = page.getByTestId(`matrix-cell-${date}-${walk.id}`)
 
     await expect(readingCell).toHaveText(MATRIX_DONE_SYMBOL)
     await expect(readingCell).toHaveAttribute('data-done', 'true')
@@ -87,9 +93,9 @@ test.describe('M6 monthly habit matrix', () => {
     await expect(sportCell).toHaveAttribute('data-done', 'true')
     await expect(sportCell).toHaveClass(/\bis-done\b/)
 
-    await expect(waterCell).toHaveText(MATRIX_MISSED_SYMBOL)
-    await expect(waterCell).toHaveAttribute('data-done', 'false')
-    await expect(waterCell).toHaveClass(/\bis-missed\b/)
+    await expect(walkCell).toHaveText(MATRIX_MISSED_SYMBOL)
+    await expect(walkCell).toHaveAttribute('data-done', 'false')
+    await expect(walkCell).toHaveClass(/\bis-missed\b/)
   })
 
   test('E2E-MATRIX-03 reflects day-page checkbox and rest toggles in the matrix', async ({

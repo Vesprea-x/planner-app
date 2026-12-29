@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Alert, Spin } from 'antd'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { getMonthGrid, resolveMonthParam, toMonthKey } from '../../../shared/date'
+import { getMonthGrid, resolveMonthParam, shiftMonth, toMonthKey } from '../../../shared/date'
 import type { MonthPageData } from '../../../shared/period'
 import { useDebouncedSave } from '../hooks/useDebouncedSave'
 import {
@@ -10,7 +10,7 @@ import {
   PeriodRewardList,
   SaveIndicator
 } from '../components/PeriodPanels'
-import { MonthYearPicker } from '../components/PeriodPickers'
+import { MonthNavigator, YearMonthControls } from '../components/PeriodPickers'
 import { PlanTaskList } from '../components/PlanTaskList'
 
 const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'] as const
@@ -81,13 +81,16 @@ function MonthBoard({ monthKey }: { monthKey: string }) {
             <div>
               <dt>年月</dt>
               <dd>
-                <MonthYearPicker
+                <YearMonthControls
                   year={factYear}
                   month={factMonth}
                   testIdPrefix="month-fact"
-                  showValue
-                  valueTestId="month-key"
-                  onChange={(year, month) => navigate(`/month/${toMonthKey(year, month)}`)}
+                  onYearChange={(year) =>
+                    navigate(`/month/${toMonthKey(year, factMonth)}`)
+                  }
+                  onMonthChange={(month) =>
+                    navigate(`/month/${toMonthKey(factYear, month)}`)
+                  }
                 />
               </dd>
             </div>
@@ -159,17 +162,28 @@ function MonthEditor({
   return (
     <div className="period-grid month-layout">
       <section className="period-panel month-calendar-panel">
-        <PeriodPanelHeading
-          title={`${data.year} 年 ${data.month} 月`}
-          titleAction={
-            <MonthYearPicker
-              year={data.year}
-              month={data.month}
-              testIdPrefix="month-calendar"
-              onChange={(year, month) => navigate(`/month/${toMonthKey(year, month)}`)}
-            />
-          }
-        />
+        <header className="period-panel-heading month-calendar-heading">
+          <MonthNavigator
+            year={data.year}
+            month={data.month}
+            testIdPrefix="month-calendar"
+            className="month-calendar-navigator"
+            onYearChange={(year) =>
+              navigate(`/month/${toMonthKey(year, data.month)}`)
+            }
+            onMonthChange={(month) =>
+              navigate(`/month/${toMonthKey(data.year, month)}`)
+            }
+            onPrevious={() => {
+              const previous = shiftMonth(data.year, data.month, -1)
+              navigate(`/month/${toMonthKey(previous.year, previous.month)}`)
+            }}
+            onNext={() => {
+              const next = shiftMonth(data.year, data.month, 1)
+              navigate(`/month/${toMonthKey(next.year, next.month)}`)
+            }}
+          />
+        </header>
         <div className="month-weekdays" aria-hidden="true">
           {WEEKDAY_LABELS.map((label) => (
             <span key={label}>{label}</span>

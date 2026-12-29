@@ -133,7 +133,7 @@ describe('M8 business persistence', () => {
     handle = openPlannerDatabase(temp.dir)
     const restartedDb = handle.connection
 
-    expect(handle.getSchemaVersion()).toBe(4)
+    expect(handle.getSchemaVersion()).toBe(5)
     expect(restartedDb.pragma('foreign_key_check')).toEqual([])
 
     const persistedDaily = new DailyService(restartedDb).getDay('2026-12-19')

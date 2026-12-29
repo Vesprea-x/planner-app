@@ -3,7 +3,12 @@ import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { openPlannerDatabase, type PlannerDatabaseHandle } from '../../src/main/db/database'
-import { configureConnection, runMigrations, type Migration } from '../../src/main/db/migrations'
+import {
+  MIGRATIONS,
+  configureConnection,
+  runMigrations,
+  type Migration
+} from '../../src/main/db/migrations'
 import { resolvePlannerPaths } from '../../src/main/db/paths'
 import {
   DEFAULT_HABITS,
@@ -136,7 +141,7 @@ describe('M0 SQLite baseline', () => {
     expect(JSON.parse(persisted?.value ?? 'null')).toEqual({ ok: true })
     expect(handle.connection.pragma('foreign_keys', { simple: true })).toBe(1)
     expect(String(handle.connection.pragma('journal_mode', { simple: true })).toLowerCase()).toBe('wal')
-    expect(handle.getSchemaVersion()).toBe(4)
+    expect(handle.getSchemaVersion()).toBe(5)
   })
 
   it('IT-SCHEMA-01 creates the required tables, constraints, cascades, indexes and rollback-safe migrations', () => {
@@ -147,7 +152,7 @@ describe('M0 SQLite baseline', () => {
     const versions = db
       .prepare('SELECT version, applied_at FROM schema_version ORDER BY version')
       .all() as { version: number; applied_at: string }[]
-    expect(versions.map((item) => item.version)).toEqual([1, 2, 3, 4])
+    expect(versions.map((item) => item.version)).toEqual([1, 2, 3, 4, 5])
     expect(versions.every((item) => typeof item.applied_at === 'string')).toBe(true)
     expect(db.pragma('foreign_key_check')).toEqual([])
 
@@ -280,6 +285,38 @@ describe('M0 SQLite baseline', () => {
         .prepare('SELECT version FROM schema_version ORDER BY version')
         .all() as { version: number }[]
       expect(rollbackVersions.map((row) => row.version)).toEqual([1])
+    } finally {
+      raw.close()
+    }
+  })
+
+  it('IT-MIGRATE-05 removes only the seeded water habit', () => {
+    const raw = new Database(join(temp.dir, 'water-migration.db'))
+    try {
+      configureConnection(raw)
+      runMigrations(raw, MIGRATIONS.slice(0, 4))
+      const insert = raw.prepare(
+        `INSERT INTO habits (
+           name, scope, rest_allowance_daily, rest_allowance_weekly,
+           rest_allowance_monthly, rest_allowance_yearly, created_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+      )
+      const seededAt = '2026-12-20T04:22:06.580Z'
+      insert.run('读书', JSON.stringify(['daily']), 1, 1, 1, 1, seededAt)
+      insert.run('运动', JSON.stringify(['daily']), 1, 1, 1, 1, seededAt)
+      insert.run('喝水', JSON.stringify(['daily']), 1, 1, 1, 1, seededAt)
+      insert.run('喝水', JSON.stringify(['daily']), 1, 1, 1, 1, '2026-12-21T00:00:00.000Z')
+
+      runMigrations(raw, MIGRATIONS)
+
+      const habits = raw
+        .prepare('SELECT name, created_at FROM habits ORDER BY id')
+        .all() as { name: string; created_at: string }[]
+      expect(habits).toEqual([
+        { name: '读书', created_at: seededAt },
+        { name: '运动', created_at: seededAt },
+        { name: '喝水', created_at: '2026-12-21T00:00:00.000Z' }
+      ])
     } finally {
       raw.close()
     }

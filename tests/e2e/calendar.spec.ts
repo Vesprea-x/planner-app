@@ -115,7 +115,7 @@ test.describe('M1 home calendar', () => {
     planner
   }) => {
     const { page } = planner
-    const controlIds: string[] = ['calendar-year', 'calendar-month', 'calendar-picker-trigger']
+    const controlIds: string[] = ['calendar-year', 'calendar-month', 'calendar-prev', 'calendar-next']
 
     const controls = await page.evaluate((ids) => {
       return ids.map((id) => {
@@ -154,12 +154,12 @@ test.describe('M1 home calendar', () => {
       }
     }
 
-    await page.getByTestId('calendar-picker-trigger').click()
-    await expect(page.getByTestId('calendar-picker')).toBeVisible()
+    await page.getByTestId('calendar-year').click()
+    await expect(page.getByTestId('calendar-year-picker')).toBeVisible()
     await expect(page.getByTestId('home-page')).toBeVisible()
 
-    await page.getByTestId('calendar-picker-trigger').click()
-    await expect(page.getByTestId('calendar-picker')).toBeHidden()
+    await page.getByTestId('calendar-year').click()
+    await expect(page.getByTestId('calendar-year-picker')).toBeHidden()
   })
 
   test('E2E-CAL-06 every week row jumps to its Monday as the week start', async ({

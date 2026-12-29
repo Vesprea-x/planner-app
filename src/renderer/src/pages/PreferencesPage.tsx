@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import type { ModuleDefinition } from '../../../shared/modules'
 import { notifyModulesChanged } from '../navigation'
 import { PreferencesPanel } from '../components/PreferencesPanel'
-import { CustomModuleEditor } from './SettingsPage'
+import { CustomModuleEditor } from '../components/CustomModuleEditor'
 
 /**
  * Appearance, backup, export and record-module management still live here, but

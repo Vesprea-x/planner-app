@@ -69,12 +69,9 @@ describe('M6 monthly habit matrix', () => {
     const weeklyOnlyId = createHabit('仅每周', ['weekly'])
     const readingId = habitId('读书')
     const sportId = habitId('运动')
-    const waterId = habitId('喝水')
 
     daily.setHabitState({ habitId: readingId, date: '2027-02-03', state: 'done' })
     daily.setHabitState({ habitId: sportId, date: '2027-02-04', state: 'rest' })
-    daily.setHabitState({ habitId: waterId, date: '2027-01-31', state: 'done' })
-    daily.setHabitState({ habitId: waterId, date: '2027-03-01', state: 'done' })
     daily.setHabitState({ habitId: customId, date: '2027-02-05', state: 'done' })
 
     const matrix = aggregation.getMatrix('2027-02')
@@ -87,7 +84,7 @@ describe('M6 monthly habit matrix', () => {
       )
     )
     // Daily-base habits appear in the matrix; weekly-only habits do not.
-    expect(matrix.habits.map((habit) => habit.name)).toEqual(['读书', '运动', '喝水', '静坐'])
+    expect(matrix.habits.map((habit) => habit.name)).toEqual(['读书', '运动', '静坐'])
     expect(matrix.habits.some((habit) => habit.id === weeklyOnlyId)).toBe(false)
     expect(matrix.days.every((row) => row.cells.length === matrix.habits.length)).toBe(true)
 
@@ -95,7 +92,7 @@ describe('M6 monthly habit matrix', () => {
     expect(cellDone(matrix, '2027-02-04', sportId)).toBe(true)
     expect(cellDone(matrix, '2027-02-05', customId)).toBe(true)
     expect(cellDone(matrix, '2027-02-02', readingId)).toBe(false)
-    expect(cellDone(matrix, '2027-02-01', waterId)).toBe(false)
+    expect(cellDone(matrix, '2027-02-01', readingId)).toBe(false)
     expect(cellDone(matrix, '2027-02-03', customId)).toBe(false)
 
     const doneCount = matrix.days.reduce(

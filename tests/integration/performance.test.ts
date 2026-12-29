@@ -53,21 +53,18 @@ describe('M7 performance baseline', () => {
 
   it('IT-PERF-01 keeps p95 query latency under 200ms with 500 habit logs', () => {
     const habits = handle.connection
-      .prepare('SELECT id FROM habits ORDER BY id LIMIT 3')
+      .prepare('SELECT id FROM habits ORDER BY id LIMIT 2')
       .all() as HabitIdRow[]
-    expect(habits).toHaveLength(3)
+    expect(habits).toHaveLength(2)
 
     const dates = Array.from({ length: 365 }, (_, index) => addDays('2026-01-01', index))
     const insert = handle.connection.prepare(
       'INSERT INTO habit_logs (habit_id, date, completed, is_rest_day) VALUES (?, ?, 1, 0)'
     )
     handle.connection.transaction(() => {
-      for (let index = 0; index < 135; index += 1) {
+      for (let index = 0; index < 250; index += 1) {
         insert.run(habits[0].id, dates[index])
         insert.run(habits[1].id, dates[index])
-      }
-      for (let index = 135; index < 365; index += 1) {
-        insert.run(habits[2].id, dates[index])
       }
     })()
 
