@@ -96,9 +96,16 @@ test.describe('M9 revamped planning and diary flows', () => {
     await expect.poll(async () => (await getDaily(page, date)).tasks[0]!.completed).toBe(true)
     await expect(page.getByTestId('day-flower')).toBeVisible()
 
-    await page.getByTestId(`daily-task-wish-${added.id}`).click()
-    await expect(page.getByTestId(`daily-task-wish-${added.id}`)).toHaveText('已记心愿')
-    await expect(page.getByTestId(`daily-task-wish-${added.id}`)).toBeDisabled()
+    const dailyWishButton = page.getByTestId(`daily-task-wish-${added.id}`)
+    await expect(dailyWishButton).toHaveText('+')
+    await expect(dailyWishButton).toHaveAttribute('aria-label', '记到心愿')
+    const dailyWishBox = await dailyWishButton.boundingBox()
+    expect(dailyWishBox).not.toBeNull()
+    expect(dailyWishBox!.width).toBeLessThanOrEqual(24)
+    await dailyWishButton.click()
+    await expect(dailyWishButton).toBeDisabled()
+    await expect(dailyWishButton).toHaveText('+')
+    await expect(dailyWishButton).toHaveAttribute('aria-label', '已记入心愿')
     await expect.poll(async () => (await getWishes(page)).some((wish) => wish.content === '给妈妈打电话')).toBe(true)
 
     await page.getByTestId(`daily-task-delete-${added.id}`).click()
@@ -136,7 +143,8 @@ test.describe('M9 revamped planning and diary flows', () => {
     await expect(page.getByTestId('week-flower')).toBeVisible()
 
     await page.getByTestId(`week-task-wish-${task.id}`).click()
-    await expect(page.getByTestId(`week-task-wish-${task.id}`)).toHaveText('已记心愿')
+    await expect(page.getByTestId(`week-task-wish-${task.id}`)).toBeDisabled()
+    await expect(page.getByTestId(`week-task-wish-${task.id}`)).toHaveText('+')
     await expect.poll(async () => (await getWishes(page)).some((wish) => wish.content === '写周复盘')).toBe(true)
   })
 
@@ -163,7 +171,8 @@ test.describe('M9 revamped planning and diary flows', () => {
     await page.getByTestId(`year-task-checkbox-${yearTask.id}`).click()
     await expect.poll(async () => (await getYear(page, '2026')).tasks[0]!.completed).toBe(true)
     await page.getByTestId(`year-task-wish-${yearTask.id}`).click()
-    await expect(page.getByTestId(`year-task-wish-${yearTask.id}`)).toHaveText('已记心愿')
+    await expect(page.getByTestId(`year-task-wish-${yearTask.id}`)).toBeDisabled()
+    await expect(page.getByTestId(`year-task-wish-${yearTask.id}`)).toHaveText('+')
     await expect.poll(async () => (await getWishes(page)).some((wish) => wish.content === '读完十二本书')).toBe(true)
   })
 

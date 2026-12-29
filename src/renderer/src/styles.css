@@ -4501,15 +4501,20 @@ select:focus-visible {
 }
 
 .plan-task-wish {
-  min-height: 26px;
-  padding: 0 9px;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
   border: 1px solid rgba(var(--planner-secondary-rgb), 0.35);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--planner-secondary-soft);
   color: color-mix(in srgb, var(--planner-secondary) 55%, var(--planner-text));
   cursor: pointer;
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
 }
 

@@ -130,10 +130,11 @@ export function PlanTaskList({
                 className={`plan-task-wish${task.wishId !== null ? ' is-linked' : ''}`}
                 data-testid={`${prefix}-task-wish-${task.id}`}
                 disabled={pendingId !== null || task.wishId !== null}
+                aria-label={task.wishId !== null ? '已记入心愿' : '记到心愿'}
                 title={task.wishId !== null ? '已记入心愿' : '记到心愿'}
                 onClick={() => recordToWish(task)}
               >
-                {task.wishId !== null ? '已记心愿' : '记到心愿'}
+                +
               </button>
               <button
                 type="button"
